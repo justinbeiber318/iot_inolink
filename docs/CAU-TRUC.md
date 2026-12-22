@@ -66,7 +66,9 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build
 │   ├── package.json, tsconfig.json  tsconfig trỏ paths về thu-vien/src/index.ts
-│   ├── index.html                   5 mục: chọn chức năng, kho bài, đọc bảng, file .hlm, module giả
+│   ├── index.html                   menu trái, 5 trang: kho bài, bảng và Dự đoán, file .hlm, module giả, Tự chơi
+│   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
+│   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật

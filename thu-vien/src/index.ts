@@ -34,13 +34,27 @@ export {
   type ThongTinCot,
 } from './modules/du-doan/index.js';
 export {
+  CAC_HUONG,
+  chayThu,
   datO,
+  huanLuyenQ,
   kiemTraBanCo,
+  luatMacDinh,
+  soBuocToiDa,
   taoBanCo,
+  thamSoMacDinh,
   timO,
   type BanCo,
+  type BangQ,
+  type Huong,
+  type KetQuaHuanLuyenQ,
   type KetQuaKiemTraBanCo,
+  type KetThucLuot,
   type LoaiO,
+  type LuatThuong,
+  type Luot,
+  type ThamSoHoc,
+  type TuyChonHuanLuyenQ,
   type ViTri,
 } from './modules/tu-choi/index.js';
 export {

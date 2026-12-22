@@ -16,7 +16,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.tuChoi.soLuot).toEqual({ canhBanNhoToiDa: 6, banNho: 200, banLon: 500 });
     expect(CAU_HINH.tuChoi.alpha).toBe(0.5);
     expect(CAU_HINH.tuChoi.gamma).toBe(0.95);
-    expect(CAU_HINH.tuChoi.epsilon).toEqual({ dau: 1, cuoi: 0.05, chayThu: 0 });
+    expect(CAU_HINH.tuChoi.epsilon).toEqual({ dau: 1, cuoi: 0.05, chayThu: 0, giamHetSauTiLe: 0.5 });
   });
 
   it('BR-D03, BR-D04, BR-D05: ít nhất 20 dòng, cây sâu 3, tối đa 4, giấu 20%', () => {

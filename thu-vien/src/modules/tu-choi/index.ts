@@ -9,3 +9,19 @@ export {
   type LoaiO,
   type ViTri,
 } from './ban-co.js';
+export {
+  CAC_HUONG,
+  chayThu,
+  huanLuyenQ,
+  luatMacDinh,
+  soBuocToiDa,
+  thamSoMacDinh,
+  type BangQ,
+  type Huong,
+  type KetQuaHuanLuyenQ,
+  type KetThucLuot,
+  type LuatThuong,
+  type Luot,
+  type ThamSoHoc,
+  type TuyChonHuanLuyenQ,
+} from './q-learning.js';
