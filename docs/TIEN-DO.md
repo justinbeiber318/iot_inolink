@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** đã lập git repo và xếp đủ tài liệu (docs/, docs/ba/, .claude/), chưa chạy khảo sát
-- **Bước tiếp theo:** 0.1, chạy `/trien-khai khao-sat`. Repo chưa có code; H1 đã trả lời (Q6: làm lại Nhìn, Đọc). Còn hỏi H2: có backend JS cũ không
+- **Làm tới bước:** 0.1 Xong
+- **Bước tiếp theo:** 1.1: tạo `package.json` gốc (npm workspaces), `thu-vien/` với `tsconfig.json`, `eslint.config.js` (chặn `@tensorflow/*` ngoài `src/ml/`), `vitest.config.ts`, `src/chung/khuon-module.ts`, `loi.ts`, `cau-hinh.ts`
 - **Đang vướng:** không
 - **Code đang dở, test đang đỏ:** không
 
@@ -14,7 +14,7 @@
 
 | Phần | Xong |
 | --- | --- |
-| Giai đoạn 0. Khảo sát | 0/1 |
+| Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 0/7 |
 | 2A. Tự chơi | 0/4 |
 | 2B. Dự đoán | 0/5 |
@@ -22,9 +22,9 @@
 | 2F. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
-| Giai đoạn 3. Backend Python | 0/4 |
+| Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **0/44** |
+| **Tổng** | **1/43** |
 
 ## Từng việc
 
@@ -34,7 +34,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 0.1 | Khảo sát repo, sửa phần cuối CLAUDE.md và docs/CAU-TRUC.md, trả lời H1, H2 | Chưa | |  |
+| 0.1 | Khảo sát repo, sửa phần cuối CLAUDE.md và docs/CAU-TRUC.md, trả lời H1, H2 | Xong | 2026-12-22 | Không có code cũ (Q6, Q8); P22–P24 đã đồng ý |
 
 ### Giai đoạn 1. Nền móng của thư viện
 
@@ -110,9 +110,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung | Chưa | |  |
-| 3.2 | Chuyển các API của backend JS đang được dùng | Chưa | | Chờ H2 |
-| 3.3 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
-| 3.4 | Docker, Nginx phát mô hình nền, HTTPS | Chưa | |  |
+| 3.2 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
+| 3.3 | Docker, Nginx phát mô hình nền, HTTPS | Chưa | |  |
 
 ### Giai đoạn 4. Bàn giao
 
@@ -130,6 +129,8 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 0.1 | Người dùng đồng ý P22–P24, không có backend JS (Q8): bỏ việc 3.2 cũ, đánh số lại 3.2–3.3; 0.1 Xong | Chưa có test | Làm 1.1 |
+| 2026-12-22 | 0.1 | Khảo sát: repo chỉ có tài liệu, không có code cũ hay backend JS; công cụ trên máy; TS phải là 6.0.x; ghi P22–P24, lệnh dự kiến | Chưa có test (chưa có code) | Chờ đồng ý P22–P24, H2; rồi làm 1.1 |
 | 2026-12-22 | 0.1 | Thêm skill review-code, security-audit (đã đối chiếu bản gốc Cloudflare ff8913c), docs/threat-model.md (thêm Nhìn, Đọc), việc 4.5, P21 | Test skill: 463 qua, 43 trượt do Windows, 50 bỏ qua | Hỏi H2, chạy khảo sát |
 | 2026-12-22 | 0.1 | Ghi Q6 (làm lại Nhìn, Đọc), Q7 (remote GitHub), P17–P20; viết docs/DAC-TA-NHIN-DOC.md; thêm 2C Đọc, 2D Nhìn, đánh số lại Chia nhóm 2E, Nghe 2F | Chưa có test | Hỏi H2, chạy khảo sát |
 | 2026-12-22 | 0.1 | git init (nhánh main, Git LFS cho mô hình), .gitignore, .gitattributes; gộp bộ tài liệu mới vào gốc repo, đặt file BA .docx vào docs/ba/ | Chưa có test | Chạy khảo sát; hỏi H1, H2 |

@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Đây là cấu trúc dự kiến. Sau `/trien-khai khao-sat`, sửa lại theo repo thật nếu repo đã có cách đặt riêng.
+Khảo sát 22/12/2026: repo chưa có code, phần tài liệu và `.claude/` đã đúng như cây dưới. Phần code là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/

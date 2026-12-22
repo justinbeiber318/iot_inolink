@@ -61,9 +61,8 @@ Thứ tự theo P19. Đọc và Nhìn đặc tả ở `docs/DAC-TA-NHIN-DOC.md`.
 
 ## Giai đoạn 3. Backend Python
 - 3.1 API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung (UC-S1, P13, P14)
-- 3.2 Chuyển các API của backend JS đang được dùng (H2)
-- 3.3 Nối thư viện với backend, thử trên trang test
-- 3.4 Docker, Nginx phát mô hình nền, HTTPS (NFR-08)
+- 3.2 Nối thư viện với backend, thử trên trang test
+- 3.3 Docker, Nginx phát mô hình nền, HTTPS (NFR-08)
 
 ## Giai đoạn 4. Bàn giao
 - 4.1 Tài liệu dùng thư viện và API cho người làm web thật (H3)

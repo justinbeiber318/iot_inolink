@@ -13,6 +13,7 @@ File này **thắng BA** ở những chỗ khác nhau. Chỗ không nhắc tới
 | Q5 | Web cho máy tính trước. Đóng gói app để sau. |
 | Q6 | Làm lại Dạy máy nhìn và Dạy máy đọc bằng TF.js trong thư viện, theo khuôn chung, đặc tả ở `docs/DAC-TA-NHIN-DOC.md`. Không bọc code cũ. Thay cho BA mục 1.1 "không sửa logic" và mục 12.1 "bọc Dạy máy nhìn". |
 | Q7 | Mã nguồn đặt tại https://github.com/justinbeiber318/iot_inolink, nhánh chính `main`. |
+| Q8 | Chưa có hệ thống nào đang chạy: không có web, backend JS hay dữ liệu cũ. Làm mới toàn bộ, không cần tương thích ngược. Thay cho BA mục 3 "phần trang web hiện tại đã có sẵn thì giữ nguyên". (22/12/2026) |
 
 ## 2. Phương án đang dùng
 
@@ -41,6 +42,9 @@ Do Claude đề xuất để có cái mà làm. Người dùng đổi lúc nào 
 | P19 | Thứ tự làm khi thêm Nhìn, Đọc | Tự chơi → Dự đoán → Đọc → Nhìn → Chia nhóm → Nghe. Đọc là chức năng TF.js đầu tiên mà chưa cần mô hình nền, nên kiểm được bộ phân loại chung trước; Nhìn mang MobileNet vào để Chia nhóm dùng lại; Nghe khó nhất làm sau cùng. |
 | P20 | Đọc bảng Excel/CSV cho cả Dự đoán và Đọc | Đặt `doc-bang.ts` ở `chung/` ngay từ đầu, vì module không được import module khác. |
 | P21 | BA chưa có bước review và mô hình mối đe dọa | Review mỗi việc bằng `/review-code`. `docs/threat-model.md` là bản nháp, chủ dự án cần đọc các chỗ `(assumed)`. |
+| P22 | Bộ công cụ (khảo sát 22/12/2026) | npm workspaces, không cần cài pnpm. TF.js 4.22.0 cho `tfjs`, `tfjs-backend-webgpu`, `tfjs-backend-wasm`, vẫn là bản mới nhất. **TypeScript 6.0.x**, không dùng 7.x vì `typescript-eslint` 8.77 chỉ hỗ trợ dưới 6.1. ESLint 10 với typescript-eslint, Vitest 5, Vite 8 cho trang test, Playwright cho 4.2. Test TF.js trong Node chạy trên backend WASM, không dùng `tfjs-node` vì phải biên dịch native trên Windows. Backend: venv và pip, khóa phiên bản trong `requirements.txt`. |
+| P23 | Đọc zip: BA chọn JSZip, quy tắc 6 cần đếm byte thật khi giải nén | Người dùng đồng ý 22/12/2026. Dùng fflate (giải nén theo luồng, đếm được byte thật, không phụ thuộc gì). JSZip giải nén cả file vào bộ nhớ rồi mới biết kích thước. |
+| P24 | Lấy mô hình nền ở đâu | Không dùng gói `@tensorflow-models/mobilenet` vì mặc định tải từ trang ngoài. Tải bản TF.js của MobileNet v2 và YAMNet một lần, để ở `public-models/` qua Git LFS, nạp bằng `tf.loadGraphModel` từ địa chỉ của mình. GitHub cho 1 GB LFS miễn phí, hai mô hình khoảng 30 MB. |
 
 ## 3. Khuôn module
 
@@ -63,6 +67,7 @@ interface ModuleChucNang<DuLieu, MoHinh, Mau, KetQua> {
 ## 4. Còn phải hỏi
 
 - ~~**H1.** Code Dạy máy đọc và Dạy máy nhìn nằm ở đâu?~~ Đã trả lời 22/12/2026: không dùng code cũ, làm lại theo Q6.
-- **H2.** Backend JS hiện có những API nào đang được dùng? Cần danh sách để chuyển sang Python không sót.
+- ~~**H2.** Backend JS hiện có những API nào đang được dùng? Cần danh sách để chuyển sang Python không sót.~~
+  Đã trả lời 22/12/2026: không có backend JS (Q8). Bỏ việc chuyển API cũ.
 - **H3.** Web thật dùng framework gì, có import được gói npm không?
 - **H4.** Máy yếu nhất cần chạy được là máy nào?
