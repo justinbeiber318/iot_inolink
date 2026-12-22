@@ -54,7 +54,7 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 
 Cây thư mục và chỗ đặt code mới: `docs/CAU-TRUC.md`. Đọc trước khi tạo file.
 
-Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên.
+Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên. `npm install` cần vào được cả `registry.npmjs.org` và `cdn.sheetjs.com` (SheetJS cài từ đó, P28).
 
 | Việc | Lệnh | Có từ |
 | --- | --- | --- |

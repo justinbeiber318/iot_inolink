@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1) và `chung/hlm/` (việc 1.4) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
 
 ```
 <gốc repo>/
@@ -37,7 +37,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1) và `chung/hlm/` 
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
 │   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, index.ts
-│   │   │   ├── du-doan/             cay-quyet-dinh.ts, index.ts
+│   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
 │   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
@@ -47,7 +47,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1) và `chung/hlm/` 
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
 │   │       ├── ngau-nhien.ts        bộ sinh số có seed
-│   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20)
+│   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
 │   │       │                        bao-loi.ts, index.ts

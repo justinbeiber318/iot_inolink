@@ -20,7 +20,24 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('BR-D03, BR-D04, BR-D05: ít nhất 20 dòng, cây sâu 3, tối đa 4, giấu 20%', () => {
-    expect(CAU_HINH.duDoan).toEqual({ soDongToiThieu: 20, doSauMacDinh: 3, doSauToiDa: 4, tiLeKiemTra: 0.2 });
+    expect(CAU_HINH.duDoan).toMatchObject({ soDongToiThieu: 20, doSauMacDinh: 3, doSauToiDa: 4, tiLeKiemTra: 0.2 });
+  });
+
+  it('BR-D01, P29: cột chữ tối đa 20 giá trị, cột cần đoán tối đa 20 lớp, báo tối đa 100 ô lỗi', () => {
+    expect(CAU_HINH.duDoan).toMatchObject({ soGiaTriChuToiDa: 20, soLopToiDa: 20, soLoiBaoToiDa: 100 });
+  });
+
+  it('P29: giới hạn bảng số liệu', () => {
+    expect(CAU_HINH.bang).toEqual({
+      dungLuongFileToiDa: 5 * MB,
+      dungLuongGiaiNenToiDa: 50 * MB,
+      soDongToiDa: 5000,
+      soCotToiDa: 50,
+      doDaiTenCotToiDa: 100,
+      doDaiOToiDa: 500,
+      dongDuPhong: 100,
+      soMucXlsxToiDa: 10_000,
+    });
   });
 
   it('BR-G01, BR-G02, UC-G3: K từ 2 đến 8, ít nhất 3×K mẫu, gợi ý K từ 2 đến 6', () => {

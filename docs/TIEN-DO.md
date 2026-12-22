@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.4 Xong (Huy): `chung/hlm/` đọc ghi .hlm, chống zip bomb, đối chiếu mục lục và CRC-32
-- **Bước tiếp theo:** Huy làm 2B.2: đọc .xlsx, .xls, .csv ở `thu-vien/src/chung/doc-bang.ts` (P20, người A cần cho 2C.2). SheetJS cài từ cdn.sheetjs.com, khóa bản, hỏi trước khi thêm (quy tắc 7). Người A làm 1.2 (`thu-vien/src/ml/backend.ts`)
+- **Làm tới bước:** 2B.2 Xong (Huy): `chung/doc-bang.ts` đọc .xlsx/.xls/.csv bằng SheetJS 0.20.3, `modules/du-doan/kiem-tra-bang.ts` chọn cột và chỉ ô lỗi
+- **Bước tiếp theo:** Huy làm 1.5 (IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()`) theo PHAN-CONG, hoặc 2A.1 (bàn cờ). Người A làm 1.2. Đọc (2C.2) dùng `docBang(…, 'UC-V2')`
 - **Đang vướng:** không
 - **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -18,14 +18,14 @@
 | Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 2/7 |
 | 2A. Tự chơi | 0/4 |
-| 2B. Dự đoán | 0/5 |
+| 2B. Dự đoán | 1/5 |
 | 2C. Đọc | 0/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **3/43** |
+| **Tổng** | **4/43** |
 
 ## Từng việc
 
@@ -63,7 +63,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 2B.1 | Cây quyết định và đối chiếu scikit-learn | Chưa | |  |
-| 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Chưa | |  |
+| 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Xong | 2026-12-22 | P28, P29; chưa thử trên trình duyệt thật |
 | 2B.3 | Độ chính xác, bảng đúng/sai, độ quan trọng của cột | Chưa | |  |
 | 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Chưa | |  |
 | 2B.5 | Xuất/nhập (BR-D06) và nghiệm thu mục 7.4 | Chưa | |  |
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 2B.2 | SheetJS 0.20.3 từ cdn (P28); doc-bang (chặn zip bomb theo mục lục như SheetJS, kích thước khai báo, ZIP64, CSV UTF-8 tự chọn dấu phân cách, không cắt dòng âm thầm, cột thật trong file); kiem-tra-bang (BR-D01–D03, UC-D2, UC-D3 3a/3b, số mơ hồ, viết khác nhau); review đủ 5 vai, sửa 1 nghiêm trọng, 1 lỗ bảo mật, nhiều cảnh báo; P29 | 228 qua, 0 trượt; typecheck, lint, build qua | 1.5 hoặc 2A.1 |
 | 2026-12-22 | 1.4 | chung/hlm: taoFileHlm, docFileHlm (fflate theo luồng, đếm byte thật, Zod strict, tên tệp, phiên bản, chức năng, mô hình nền, mục lục và CRC-32); review đủ 5 vai, sửa 2 cảnh báo file hỏng/cắt cụt và các gợi ý; P27 | 146 qua, 0 trượt; typecheck, lint, build qua | 2B.2 |
 | 2026-12-22 | 1.1 | npm workspaces, thu-vien (TS 6.0 NodeNext, ESLint 10, Vitest 5), khuôn module, LoiHuanLuyenMay và baoCaoLoi, CAU_HINH, luật ESLint kiến trúc; review đủ 5 vai, sửa 13 điểm; P25, P26; lập PHAN-CONG.xlsx | 72 qua, 0 trượt; typecheck, lint, build qua | Làm 1.2 (A) và 1.4 (B) song song |
 | 2026-12-22 | 0.1 | Người dùng đồng ý P22–P24, không có backend JS (Q8): bỏ việc 3.2 cũ, đánh số lại 3.2–3.3; 0.1 Xong | Chưa có test | Làm 1.1 |

@@ -30,6 +30,20 @@ export const CAU_HINH = dongBang({
     doSauMacDinh: 3, // BR-D04
     doSauToiDa: 4, // BR-D04
     tiLeKiemTra: 0.2, // BR-D05
+    soGiaTriChuToiDa: 20, // BR-D01 "một số giá trị cố định", P29
+    soLopToiDa: 20, // P29: cột cần đoán tối đa 20 giá trị khác nhau
+    soLoiBaoToiDa: 100, // P29: báo tối đa 100 ô lỗi một lần
+  },
+  /** Đọc bảng .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P29). */
+  bang: {
+    dungLuongFileToiDa: 5 * MB,
+    dungLuongGiaiNenToiDa: 50 * MB, // .xlsx là zip: chặn zip bomb trước khi đưa cho SheetJS
+    soDongToiDa: 5000, // không tính dòng tiêu đề
+    soCotToiDa: 50,
+    doDaiTenCotToiDa: 100,
+    doDaiOToiDa: 500,
+    dongDuPhong: 100, // dòng trống và tiêu đề phía trên bảng được chừa thêm khi đọc
+    soMucXlsxToiDa: 10_000, // số mục trong mục lục của file .xlsx
   },
   chiaNhom: {
     kNhoNhat: 2, // BR-G01

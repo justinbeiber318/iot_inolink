@@ -54,6 +54,16 @@ describe('NFR-14, quy tắc 1.2: chỉ lớp ML import TensorFlow.js', () => {
   });
 });
 
+describe('P28: SheetJS chỉ dùng trong chung/doc-bang.ts', () => {
+  const IMPORT_XLSX = "import * as XLSX from 'xlsx';\nexport const a = XLSX;\n";
+  it.each(['src/modules/du-doan/index.ts', 'src/chung/hlm/doc.ts', 'src/index.ts', 'src/ml/backend.ts'])('chặn ở %s', async (duongDan) => {
+    expect(await cacLuatBiPham(IMPORT_XLSX, duongDan)).toContain('no-restricted-imports');
+  });
+  it('cho phép ở chung/doc-bang.ts', async () => {
+    expect(await cacLuatBiPham(IMPORT_XLSX, 'src/chung/doc-bang.ts')).toEqual([]);
+  });
+});
+
 describe('P1, quy tắc 1.3: thư viện không phụ thuộc giao diện', () => {
   it.each([
     ["import React from 'react';\nexport const a = React;\n", 'src/modules/tu-choi/index.ts'],

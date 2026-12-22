@@ -28,14 +28,14 @@ Thứ tự theo P19. Đọc và Nhìn đặc tả ở `docs/DAC-TA-NHIN-DOC.md`.
 
 ### 2B. Dự đoán (BA mục 7)
 - 2B.1 Cây quyết định và đối chiếu scikit-learn (BR-D04, D05)
-- 2B.2 Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi (UC-D1, D2, BR-D01 đến D03, D07)
+- 2B.2 Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi (UC-D1, D2, UC-D3 luồng 1a, 3a, 3b, BR-D01 đến D03, D07, P28, P29)
 - 2B.3 Độ chính xác, bảng đúng/sai, độ quan trọng của cột (UC-D3)
 - 2B.4 Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi (UC-D4, D5)
 - 2B.5 Xuất/nhập (BR-D06) và nghiệm thu mục 7.4
 
 ### 2C. Đọc (làm lại, mục V)
 - 2C.1 Chuẩn hóa NFC, tách tiếng và cặp hai tiếng, lập từ điển, biến câu thành dãy số; một hàm cho cả huấn luyện và đọc thử (BR-V03 đến V05, P17)
-- 2C.2 Quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts`, câu trùng ở hai lớp (UC-V1, V2, BR-V01, V02, V07, V08, P20)
+- 2C.2 Quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã lỗi `UC-V2`, câu trùng ở hai lớp (UC-V1, V2, BR-V01, V02, V07, V08, P20)
 - 2C.3 Bộ phân loại nhỏ dùng chung `ml/bo-phan-loai.ts`, chạy trên 3 backend, số tensor không tăng (UC-V3)
 - 2C.4 Đọc thử: % từng lớp, 3 từ máy dựa vào, câu toàn từ lạ (UC-V4, BR-V06)
 - 2C.5 Xuất/nhập kèm từ điển (BR-V09) và nghiệm thu mục V.4

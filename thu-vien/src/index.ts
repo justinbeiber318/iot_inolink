@@ -22,6 +22,16 @@ export {
   type MaLoi,
   type ViTriLoi,
 } from './chung/loi.js';
+export { docBang, taoBang, tenO, type Bang, type GiaTriO } from './chung/doc-bang.js';
+export {
+  chuanBiBangDuDoan,
+  phanTichCot,
+  type BangDuDoan,
+  type CotDauVao,
+  type KieuCot,
+  type LuaChonCot,
+  type ThongTinCot,
+} from './modules/du-doan/index.js';
 export {
   docFileHlm,
   taoFileHlm,
