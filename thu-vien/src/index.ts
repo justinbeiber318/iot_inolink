@@ -13,6 +13,36 @@ export {
   type TienTrien,
 } from './chung/khuon-module.js';
 export {
+  kiemTraCauHinhMay,
+  type KetQuaCauHinhMay,
+  type KhaNangMay,
+  type MoiTruongMay,
+} from './chung/kiem-tra-may.js';
+export {
+  backendDangDung,
+  datLaiLopMl,
+  khoiDongBackend,
+  thongTinBoNho,
+  THU_TU_BACKEND,
+  type KetQuaBackend,
+  type LanThuBackend,
+  type LyDoBackendHong,
+  type TenBackend,
+  type TuyChonBackend,
+} from './ml/backend.js';
+export {
+  CAC_MO_HINH_NEN,
+  caiDatMoHinhNen,
+  napMoHinhNen,
+  type BoDemMoHinh,
+  type CaiDatMoHinhNen,
+  type MaMoHinhNen,
+  type MoTaMoHinhNen,
+  type TepMoHinh,
+  type ThongTinMoHinhNen,
+  type TuyChonNap,
+} from './ml/mo-hinh-nen.js';
+export {
   baoCaoLoi,
   LoiHuanLuyenMay,
   loiDaDung,

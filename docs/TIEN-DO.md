@@ -5,10 +5,10 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.1 Xong. Phân công 2 người ở `docs/PHAN-CONG.xlsx`
-- **Bước tiếp theo:** Người A làm 1.2 (lớp ML: chọn và tự chuyển backend WebGPU → WebGL → WASM, dọn tensor, kiểm tra cấu hình máy) trong `thu-vien/src/ml/backend.ts`, cần cài `@tensorflow/tfjs`, `tfjs-backend-webgpu`, `tfjs-backend-wasm` bản 4.22.0. Người B (Huy) làm 1.4 (file .hlm bằng fflate) rồi 2B.2 (`chung/doc-bang.ts`)
+- **Làm tới bước:** 1.1, 1.2, 1.3 Xong. Phân công 2 người ở `docs/PHAN-CONG.xlsx`
+- **Bước tiếp theo:** Hoàng (A) làm 1.6: chạy nền không đơ trang, tiến độ, dừng (NFR-04), dùng `TienTrien` và `nemLoiNeuDaDung` ở `chung/khuon-module.ts`. Huy (B) làm 1.4 rồi 2B.2. Cho Huy: Nginx (3.3) và trang test (1.7, Vite) phải phát `public-models/` ở `/mo-hinh-nen/` (P28). **Thư mục hiện không có `.git`**: cần lấy lại repo từ GitHub (Q7) trước khi mở PR; `public-models/**/*.bin` phải đi qua Git LFS
 - **Đang vướng:** không
-- **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
+- **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
 
 ## Tổng quan
@@ -16,7 +16,7 @@
 | Phần | Xong |
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
-| Giai đoạn 1. Nền móng của thư viện | 1/7 |
+| Giai đoạn 1. Nền móng của thư viện | 3/7 |
 | 2A. Tự chơi | 0/4 |
 | 2B. Dự đoán | 0/5 |
 | 2C. Đọc | 0/5 |
@@ -25,7 +25,7 @@
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **2/43** |
+| **Tổng** | **4/43** |
 
 ## Từng việc
 
@@ -42,8 +42,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 1.1 | Khung thư viện TypeScript, khuôn module, kiểu lỗi chung, file cấu hình, luật ESLint | Xong | 2026-12-22 | Review Đạt sau khi sửa; P25, P26 |
-| 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Chưa | |  |
-| 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Chưa | |  |
+| 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Xong | 2026-12-22 | Hoàng. Review Đạt, cần lưu ý; P27. Chưa kiểm: WebGPU, WebGL thật (test dùng backend giả), Safari, máy yếu, gate security-audit (không có git) |
+| 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Xong | 2026-12-22 | Hoàng. Review Đạt, cần lưu ý; P28, I10. Chưa kiểm: Cache Storage và fetch thật trên trình duyệt (test dùng bản giả), WebGPU/WebGL thật, gate security-audit (không có git) |
 | 1.4 | Đọc và ghi file `.hlm` | Chưa | |  |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Chưa | |  |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Chưa | |  |
@@ -130,6 +130,8 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 1.3 | Tải MobileNet v2 và YAMNet (TF.js, Kaggle) vào `public-models/` kèm README; `ml/mo-hinh-nen.ts`: kiểm số byte + SHA-256, Cache Storage, tiến độ, Dừng, dùng chung khi gọi đồng thời, tạo lại khi đổi backend; review 5 vai, sửa 7 cảnh báo (dispose nhầm khi đổi backend giữa chừng, giữ thừa 25 MB, tiến độ đứng 100%, test không kiểm đúng...); P28 | 151 qua, 0 trượt; typecheck, lint qua | Làm 1.6 (A). Lấy lại `.git` |
+| 2026-12-22 | 1.2 | Cài TF.js 4.22.0 khóa cứng; `ml/backend.ts` (chọn WebGPU → WebGL → WASM bằng phép tính thật, hạn giờ, chayCoDuPhong, gỡ backend hỏng, datLaiLopMl, thongTinBoNho), `chung/kiem-tra-may.ts`; review 5 vai, sửa 1 nghiêm trọng (đặt lại giữa chừng làm việc tự chạy lại) và 4 cảnh báo; P27, I11 | 125 qua, 0 trượt; typecheck, lint, build qua | Làm 1.3 (A). Lấy lại `.git` |
 | 2026-12-22 | 1.1 | npm workspaces, thu-vien (TS 6.0 NodeNext, ESLint 10, Vitest 5), khuôn module, LoiHuanLuyenMay và baoCaoLoi, CAU_HINH, luật ESLint kiến trúc; review đủ 5 vai, sửa 13 điểm; P25, P26; lập PHAN-CONG.xlsx | 72 qua, 0 trượt; typecheck, lint, build qua | Làm 1.2 (A) và 1.4 (B) song song |
 | 2026-12-22 | 0.1 | Người dùng đồng ý P22–P24, không có backend JS (Q8): bỏ việc 3.2 cũ, đánh số lại 3.2–3.3; 0.1 Xong | Chưa có test | Làm 1.1 |
 | 2026-12-22 | 0.1 | Khảo sát: repo chỉ có tài liệu, không có code cũ hay backend JS; công cụ trên máy; TS phải là 6.0.x; ghi P22–P24, lệnh dự kiến | Chưa có test (chưa có code) | Chờ đồng ý P22–P24, H2; rồi làm 1.1 |

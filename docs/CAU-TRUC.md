@@ -31,8 +31,8 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   ├── src/
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
-│   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi
-│   │   │   ├── mo-hinh-nen.ts       nạp và lưu đệm YAMNet, MobileNet
+│   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
+│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P28)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
@@ -46,6 +46,7 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
+│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P27)
 │   │       ├── ngau-nhien.ts        bộ sinh số có seed
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20)
 │   │       ├── hlm/                 xuất, nhập, kiểm tra, chuyển phiên bản
@@ -64,7 +65,9 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   └── .env.example
 │
 ├── web-test/                        trang test tạm, không chứa logic
-├── public-models/                   YAMNet, MobileNet do server mình phát
+├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
+│   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
+│   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
 └── tools/doi-chieu/                 script Python so với scikit-learn
 ```
 

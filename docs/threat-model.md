@@ -79,7 +79,8 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P1
 - input: file mô hình, phiên bản thư viện
 - invariants:
-  - I10 Mô hình nền chỉ tải từ địa chỉ của mình (assumed). Enforced: `thu-vien/src/ml/mo-hinh-nen.ts`.
+  - I10 Mô hình nền chỉ tải từ địa chỉ cùng origin với trang, không theo chuyển hướng (với `taiTep` mặc định), và mỗi file phải đúng số byte và SHA-256 ghi sẵn trong thư viện trước khi dùng hay lưu đệm. Enforced: `thu-vien/src/ml/mo-hinh-nen.ts` (`CAC_MO_HINH_NEN` đóng băng sâu, `duongDanGoc`, `taiQuaMang`, `dungTep`), test ở `thu-vien/tests/ml/mo-hinh-nen.test.ts`.
+  - I11 File `.wasm` của TF.js chỉ lấy cùng origin với trang: đường dẫn truyền vào được phân giải bằng `URL` rồi so origin trước khi gọi `setWasmPaths`; không truyền thì TF.js lấy cạnh file script, không có CDN mặc định (đã đọc `tfjs-backend-wasm` 4.22.0). Enforced: `thu-vien/src/ml/backend.ts` (`laDuongDanCungMay`), test ở `thu-vien/tests/ml/backend.test.ts`.
 - sinks: nạp mô hình, chạy script
 
 ## Global invariants
