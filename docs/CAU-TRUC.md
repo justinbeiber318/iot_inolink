@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Khảo sát 22/12/2026: repo chưa có code, phần tài liệu và `.claude/` đã đúng như cây dưới. Phần code là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
 
 ```
 <gốc repo>/
@@ -15,12 +15,19 @@ Khảo sát 22/12/2026: repo chưa có code, phần tài liệu và `.claude/` �
 │   ├── CAU-TRUC.md                  file này
 │   ├── TIEN-DO.md                   làm tới đâu, nhật ký từng phiên
 │   ├── KE-HOACH.md                  việc cần làm, chi tiết
+│   ├── PHAN-CONG.xlsx               chia 43 việc cho 2 người, ước tính ngày công
 │   ├── threat-model.md              mô hình mối đe dọa, security-audit đọc file này
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
 │
+├── package.json                     npm workspaces, lệnh build/test/lint/check cho cả repo
 ├── thu-vien/                        PHẦN CHÍNH: học máy, chạy trong trình duyệt
+│   ├── package.json
+│   ├── eslint.config.js             luật kiến trúc, có danh sách CAC_MODULE
+│   ├── tsconfig.json                kiểm kiểu src và tests
+│   ├── tsconfig.build.json          build src ra dist/ (không commit)
+│   ├── vitest.config.ts
 │   ├── src/
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
@@ -44,6 +51,7 @@ Khảo sát 22/12/2026: repo chưa có code, phần tài liệu và `.claude/` �
 │   │       ├── hlm/                 xuất, nhập, kiểm tra, chuyển phiên bản
 │   │       └── luu-tru/             IndexedDB, trạng thái đã xuất, ketThuc()
 │   └── tests/                       đặt tên theo src, tên test có mã BR
+│       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js
 │       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
 │
 ├── backend/                         Python, chỉ lưu và mở file .hlm
@@ -79,5 +87,8 @@ Nguồn: https://github.com/cloudflare/security-audit-skill, bản ff8913c ngày
 
 - File và thư mục TypeScript: chữ thường, không dấu, nối bằng `-`. Python: nối bằng `_`.
 - Mỗi module chỉ mở ra ngoài qua `index.ts` của nó.
+- Tên file cấu hình công cụ (`eslint.config.js`, `tsconfig.build.json`, `vitest.config.ts`) và đuôi `.test.ts` theo công cụ.
+- Import trong `thu-vien/src/` ghi đuôi `.js` để bản build chạy được như ES module.
+- Thêm chức năng mới thì thêm tên vào cả `CAC_MODULE` trong `thu-vien/eslint.config.js` và `CAC_CHUC_NANG` trong `src/chung/khuon-module.ts`, nếu không luật "module không import module khác" sẽ không áp cho nó.
 - Chỉ tạo file khi làm tới việc cần nó, không dựng sẵn hàng loạt file rỗng.
 - File mô hình lớn không commit thẳng vào git. Dùng Git LFS hoặc script tải.

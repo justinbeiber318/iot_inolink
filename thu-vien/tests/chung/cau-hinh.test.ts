@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import { CAU_HINH } from '../../src/chung/cau-hinh.js';
+
+const MB = 1024 * 1024;
+
+describe('P16: mọi con số mặc định nằm trong một file, đúng BA và QUYET-DINH', () => {
+  it('BR-C01: bàn cờ từ 5×5 đến 10×10', () => {
+    expect(CAU_HINH.tuChoi.canhBan).toEqual({ nhoNhat: 5, lonNhat: 10 });
+  });
+
+  it('BR-C03, P3: tới đích +10, mỗi bước −1, đâm vật cản −50 (không phải −10)', () => {
+    expect(CAU_HINH.tuChoi.diem).toEqual({ toiDich: 10, moiBuoc: -1, dam: -50 });
+  });
+
+  it('P4, BR-C05: 200 lượt cho bàn tới 6×6, 500 lượt cho bàn lớn hơn; alpha, gamma, epsilon, chạy thử epsilon 0', () => {
+    expect(CAU_HINH.tuChoi.soLuot).toEqual({ canhBanNhoToiDa: 6, banNho: 200, banLon: 500 });
+    expect(CAU_HINH.tuChoi.alpha).toBe(0.5);
+    expect(CAU_HINH.tuChoi.gamma).toBe(0.95);
+    expect(CAU_HINH.tuChoi.epsilon).toEqual({ dau: 1, cuoi: 0.05, chayThu: 0 });
+  });
+
+  it('BR-D03, BR-D04, BR-D05: ít nhất 20 dòng, cây sâu 3, tối đa 4, giấu 20%', () => {
+    expect(CAU_HINH.duDoan).toEqual({ soDongToiThieu: 20, doSauMacDinh: 3, doSauToiDa: 4, tiLeKiemTra: 0.2 });
+  });
+
+  it('BR-G01, BR-G02, UC-G3: K từ 2 đến 8, ít nhất 3×K mẫu, gợi ý K từ 2 đến 6', () => {
+    expect(CAU_HINH.chiaNhom).toEqual({ kNhoNhat: 2, kLonNhat: 8, soMauMoiNhom: 3, goiYK: { tu: 2, den: 6 } });
+  });
+
+  it('BR-N01 đến BR-N06, P11: Nghe', () => {
+    expect(CAU_HINH.nghe).toEqual({
+      tenLopNen: 'Tiếng ồn nền',
+      soLopToiThieu: 2,
+      soMauToiThieu: 8,
+      doDaiMauGiay: 1,
+      tanSoLayMau: 16_000,
+      doanThuaToiThieuGiay: 0.5,
+      nguongTinCay: 0.8,
+    });
+  });
+
+  it('BR-H01 đến BR-H07, P18: Nhìn', () => {
+    expect(CAU_HINH.nhin).toEqual({
+      soLopToiThieu: 2,
+      soMauToiThieu: 8,
+      canhAnh: 224,
+      dungLuongAnhToiDa: 10 * MB,
+      dinhDangAnh: ['image/jpeg', 'image/png', 'image/webp'],
+      nguongTinCay: 0.8,
+      khungHinhMoiGiayToiDa: 10,
+    });
+  });
+
+  it('BR-V01 đến BR-V05, đặc tả V.1: Đọc', () => {
+    expect(CAU_HINH.doc).toEqual({
+      soLopToiThieu: 2,
+      soCauToiThieu: 5,
+      doDaiCau: { nhoNhat: 1, lonNhat: 300 },
+      tuDienToiDa: 5000,
+      soTuDuaVao: 3,
+    });
+  });
+
+  it('P10, BA 10.1: file .hlm phiên bản 1, tối đa 50 MB nén, 200 MB giải nén, 2.000 file bên trong', () => {
+    expect(CAU_HINH.fileHlm).toEqual({
+      phienBanDinhDang: 1,
+      dungLuongNenToiDa: 50 * MB,
+      dungLuongGiaiNenToiDa: 200 * MB,
+      soTepToiDa: 2000,
+    });
+  });
+
+  it('BR-S05, P7: vùng khách tự xóa sau 4 giờ', () => {
+    expect(CAU_HINH.luuTru.vungKhachHetHanGio).toBe(4);
+  });
+
+  it('không sửa được lúc chạy, kể cả lớp bên trong', () => {
+    expect(Object.isFrozen(CAU_HINH)).toBe(true);
+    expect(Object.isFrozen(CAU_HINH.tuChoi.diem)).toBe(true);
+    expect(Object.isFrozen(CAU_HINH.nhin.dinhDangAnh)).toBe(true);
+    expect(() => {
+      (CAU_HINH.tuChoi.diem as { dam: number }).dam = -10;
+    }).toThrow(TypeError);
+  });
+});

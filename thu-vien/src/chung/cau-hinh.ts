@@ -1,0 +1,76 @@
+/**
+ * Mọi con số mặc định của thư viện (P16). Số ghi "đề xuất" trong BA lấy đúng như BA;
+ * số đã đổi ghi mã quyết định bên cạnh. Đổi số thì sửa ở đây và ghi vào docs/QUYET-DINH.md.
+ * File này không import gì, để lớp ML dùng được.
+ */
+
+const MB = 1024 * 1024;
+
+type ChiDoc<T> = { readonly [K in keyof T]: ChiDoc<T[K]> };
+
+function dongBang<T extends object>(giaTri: T): ChiDoc<T> {
+  for (const con of Object.values(giaTri)) {
+    if (typeof con === 'object' && con !== null) dongBang(con as object);
+  }
+  return Object.freeze(giaTri);
+}
+
+export const CAU_HINH = dongBang({
+  tuChoi: {
+    canhBan: { nhoNhat: 5, lonNhat: 10 }, // BR-C01
+    diem: { toiDich: 10, moiBuoc: -1, dam: -50 }, // BR-C03, P3 (BA ghi −10), P5: ra ngoài bàn tính như đâm
+    soLuot: { canhBanNhoToiDa: 6, banNho: 200, banLon: 500 }, // P4
+    alpha: 0.5, // P4
+    gamma: 0.95, // P4
+    epsilon: { dau: 1, cuoi: 0.05, chayThu: 0 }, // P4, BR-C05
+    // BR-C04 chưa có số bước tối đa mỗi lượt: chốt ở việc 2A.2.
+  },
+  duDoan: {
+    soDongToiThieu: 20, // BR-D03
+    doSauMacDinh: 3, // BR-D04
+    doSauToiDa: 4, // BR-D04
+    tiLeKiemTra: 0.2, // BR-D05
+  },
+  chiaNhom: {
+    kNhoNhat: 2, // BR-G01
+    kLonNhat: 8, // BR-G01
+    soMauMoiNhom: 3, // BR-G02, P9: ít nhất 3 × K mẫu
+    goiYK: { tu: 2, den: 6 }, // UC-G3
+  },
+  nghe: {
+    tenLopNen: 'Tiếng ồn nền', // BR-N01
+    soLopToiThieu: 2, // BR-N02
+    soMauToiThieu: 8, // BR-N03
+    doDaiMauGiay: 1, // BR-N04
+    tanSoLayMau: 16_000, // BR-N05
+    doanThuaToiThieuGiay: 0.5, // P11
+    nguongTinCay: 0.8, // BR-N06
+  },
+  nhin: {
+    soLopToiThieu: 2, // BR-H01
+    soMauToiThieu: 8, // BR-H02
+    canhAnh: 224, // BR-H03, P18
+    dungLuongAnhToiDa: 10 * MB, // BR-H04
+    dinhDangAnh: ['image/jpeg', 'image/png', 'image/webp'], // BR-H04
+    nguongTinCay: 0.8, // BR-H05
+    khungHinhMoiGiayToiDa: 10, // BR-H07
+  },
+  doc: {
+    soLopToiThieu: 2, // BR-V01
+    soCauToiThieu: 5, // BR-V02
+    doDaiCau: { nhoNhat: 1, lonNhat: 300 }, // BR-V03
+    tuDienToiDa: 5000, // BR-V05
+    soTuDuaVao: 3, // V.1 bước 4
+  },
+  fileHlm: {
+    phienBanDinhDang: 1, // BA 10.1
+    dungLuongNenToiDa: 50 * MB, // BR-X05, P10
+    dungLuongGiaiNenToiDa: 200 * MB, // BR-X05, P10
+    soTepToiDa: 2000, // BR-X05, P10
+  },
+  luuTru: {
+    vungKhachHetHanGio: 4, // BR-S05, P7
+  },
+});
+
+export type CauHinh = typeof CAU_HINH;

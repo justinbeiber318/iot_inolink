@@ -54,15 +54,16 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 
 Cây thư mục và chỗ đặt code mới: `docs/CAU-TRUC.md`. Đọc trước khi tạo file.
 
-Khảo sát 22/12/2026: repo chỉ có tài liệu, **chưa có lệnh nào chạy được**. Việc 1.1 tạo các lệnh dưới đây; làm xong 1.1 thì sửa bảng này thành lệnh thật.
+Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên.
 
-| Việc | Lệnh dự kiến, chạy ở gốc repo |
-| --- | --- |
-| Trang test | `npm run dev` |
-| Build thư viện | `npm run build` |
-| Test | `npm test` |
-| Kiểm tra kiểu | `npm run typecheck` |
-| Lint | `npm run lint` |
-| Test backend | `cd backend && python -m pytest` |
+| Việc | Lệnh | Có từ |
+| --- | --- | --- |
+| Kiểm tra hết trước khi ghi Xong (kiểu, lint, test) | `npm run check` | 1.1 |
+| Test | `npm test` | 1.1 |
+| Kiểm tra kiểu | `npm run typecheck` | 1.1 |
+| Lint (gồm luật kiến trúc ở `thu-vien/eslint.config.js`) | `npm run lint` | 1.1 |
+| Build thư viện ra `thu-vien/dist/` | `npm run build` | 1.1 |
+| Trang test | `npm run dev` | chưa có, việc 1.7 |
+| Test backend | `cd backend && python -m pytest` | chưa có, việc 3.1 |
 
 Máy dev: Windows 11, Node 22.19, npm 10.9 (không có pnpm), Python 3.11 và pip (không có uv), Docker 29, Git LFS 3.7. Shell có cả PowerShell và Git Bash. Công cụ và phiên bản khóa: P22 trong `docs/QUYET-DINH.md`.

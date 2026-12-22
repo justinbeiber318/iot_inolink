@@ -1,0 +1,18 @@
+{
+  "name": "huan-luyen-may",
+  "private": true,
+  "description": "Huấn luyện máy: thư viện học máy chạy trong trình duyệt và backend lưu bài",
+  "workspaces": [
+    "thu-vien"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "npm run build --workspace thu-vien",
+    "test": "npm test --workspace thu-vien",
+    "typecheck": "npm run typecheck --workspace thu-vien",
+    "lint": "npm run lint --workspace thu-vien",
+    "check": "npm run typecheck && npm run lint && npm test"
+  }
+}

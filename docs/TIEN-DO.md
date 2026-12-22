@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 0.1 Xong
-- **Bước tiếp theo:** 1.1: tạo `package.json` gốc (npm workspaces), `thu-vien/` với `tsconfig.json`, `eslint.config.js` (chặn `@tensorflow/*` ngoài `src/ml/`), `vitest.config.ts`, `src/chung/khuon-module.ts`, `loi.ts`, `cau-hinh.ts`
+- **Làm tới bước:** 1.1 Xong. Phân công 2 người ở `docs/PHAN-CONG.xlsx`
+- **Bước tiếp theo:** Người A làm 1.2 (lớp ML: chọn và tự chuyển backend WebGPU → WebGL → WASM, dọn tensor, kiểm tra cấu hình máy) trong `thu-vien/src/ml/backend.ts`, cần cài `@tensorflow/tfjs`, `tfjs-backend-webgpu`, `tfjs-backend-wasm` bản 4.22.0. Người B làm 1.4 (file .hlm bằng fflate) rồi 2B.2 (`chung/doc-bang.ts`)
 - **Đang vướng:** không
 - **Code đang dở, test đang đỏ:** không
 
@@ -15,16 +15,16 @@
 | Phần | Xong |
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
-| Giai đoạn 1. Nền móng của thư viện | 0/7 |
+| Giai đoạn 1. Nền móng của thư viện | 1/7 |
 | 2A. Tự chơi | 0/4 |
 | 2B. Dự đoán | 0/5 |
-| 2E. Đọc | 0/5 |
-| 2F. Nhìn | 0/4 |
+| 2C. Đọc | 0/5 |
+| 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **1/43** |
+| **Tổng** | **2/43** |
 
 ## Từng việc
 
@@ -40,7 +40,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 1.1 | Khung thư viện TypeScript, khuôn module, kiểu lỗi chung, file cấu hình, luật ESLint | Chưa | |  |
+| 1.1 | Khung thư viện TypeScript, khuôn module, kiểu lỗi chung, file cấu hình, luật ESLint | Xong | 2026-12-22 | Review Đạt sau khi sửa; P25, P26 |
 | 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Chưa | |  |
 | 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Chưa | |  |
 | 1.4 | Đọc và ghi file `.hlm` | Chưa | |  |
@@ -129,6 +129,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 1.1 | npm workspaces, thu-vien (TS 6.0 NodeNext, ESLint 10, Vitest 5), khuôn module, LoiHuanLuyenMay và baoCaoLoi, CAU_HINH, luật ESLint kiến trúc; review đủ 5 vai, sửa 13 điểm; P25, P26; lập PHAN-CONG.xlsx | 72 qua, 0 trượt; typecheck, lint, build qua | Làm 1.2 (A) và 1.4 (B) song song |
 | 2026-12-22 | 0.1 | Người dùng đồng ý P22–P24, không có backend JS (Q8): bỏ việc 3.2 cũ, đánh số lại 3.2–3.3; 0.1 Xong | Chưa có test | Làm 1.1 |
 | 2026-12-22 | 0.1 | Khảo sát: repo chỉ có tài liệu, không có code cũ hay backend JS; công cụ trên máy; TS phải là 6.0.x; ghi P22–P24, lệnh dự kiến | Chưa có test (chưa có code) | Chờ đồng ý P22–P24, H2; rồi làm 1.1 |
 | 2026-12-22 | 0.1 | Thêm skill review-code, security-audit (đã đối chiếu bản gốc Cloudflare ff8913c), docs/threat-model.md (thêm Nhìn, Đọc), việc 4.5, P21 | Test skill: 463 qua, 43 trượt do Windows, 50 bỏ qua | Hỏi H2, chạy khảo sát |

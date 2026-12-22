@@ -1,7 +1,7 @@
 # Threat model: Huấn luyện máy
 <!-- threat-model-format: 1 -->
 
-Bản nháp do Claude viết từ BA và `docs/DAC-TA-NHIN-DOC.md` khi chưa có code. Chỗ ghi `(assumed)` là phỏng đoán, chủ dự án cần đọc và sửa. Đường dẫn theo `docs/CAU-TRUC.md`.
+Bản nháp do Claude viết từ BA và `docs/DAC-TA-NHIN-DOC.md` lúc mới có khung thư viện (việc 1.1). Chỗ ghi `(assumed)` là phỏng đoán, chủ dự án cần đọc và sửa. Đường dẫn theo `docs/CAU-TRUC.md`.
 
 ## System
 Thư viện TypeScript chạy học máy trong trình duyệt của học sinh, và một backend FastAPI chỉ lưu, trả, xóa file `.hlm`.
@@ -83,4 +83,4 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - sinks: nạp mô hình, chạy script
 
 ## Global invariants
-- G1 Không log ảnh, âm thanh, bảng số, tên lớp hay nội dung file (assumed). Enforced: `.claude/rules/quy-tac.md` mục 1.
+- G1 Không log ảnh, âm thanh, bảng số, tên lớp hay nội dung file. Enforced: `thu-vien/eslint.config.js` (cấm `console` trong `src/`), `thu-vien/src/chung/loi.ts` (câu báo và vị trí không nằm trong `message` hay JSON, `baoCaoLoi` bỏ mọi chữ).

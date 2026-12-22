@@ -20,7 +20,7 @@ Mã BR, NFR, UC tra trong `docs/ba/`; riêng BR-H, BR-V, UC-H, UC-V tra trong `d
 
 ## 3. Kiến trúc
 
-- Phụ thuộc chỉ đi xuống: trang test → module → phần chung → lớp ML → TF.js. Module không import module khác.
+- Phụ thuộc chỉ đi xuống: trang test → module → phần chung → lớp ML → TF.js. Module không import module khác. Ngoại lệ duy nhất: lớp ML được dùng ba file lá của phần chung (P25).
 - Mọi module theo khuôn ở mục 3 của `docs/QUYET-DINH.md`.
 - Cây quyết định, Q-learning, K-means, PCA, tách từ và từ điển của Đọc là hàm TypeScript thuần, không đụng DOM hay TF.js.
 - Ngẫu nhiên lấy từ bộ sinh số có seed, không gọi thẳng `Math.random()`.
