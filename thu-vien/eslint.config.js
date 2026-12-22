@@ -20,6 +20,12 @@ const CHAN_GIAO_DIEN = {
   message: 'Thư viện không phụ thuộc giao diện: trả dữ liệu để vẽ, không tự vẽ (quy tắc 1.3).',
 };
 
+/** SheetJS lớn, chỉ nạp bằng import() trong chung/doc-bang.ts lúc học sinh mở file (P28). */
+const CHAN_XLSX = {
+  group: ['xlsx', 'xlsx/*'],
+  message: 'Chỉ chung/doc-bang.ts được dùng SheetJS, và chỉ bằng import() lúc mở file (P28).',
+};
+
 const CHAN_MODULE = {
   regex: '(^|/)modules(/|$)',
   message: 'Phụ thuộc chỉ đi xuống: phần chung và lớp ML không import module chức năng (quy tắc 3).',
@@ -75,7 +81,7 @@ export default tseslint.config(
   {
     files: ['src/**/*.ts'],
     rules: {
-      'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN),
+      'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN, CHAN_XLSX),
       'no-restricted-properties': [
         'error',
         { object: 'Math', property: 'random', message: 'Dùng bộ sinh số có seed ở chung/ngau-nhien.ts (quy tắc 3).' },
@@ -88,19 +94,23 @@ export default tseslint.config(
   },
   {
     files: ['src/chung/**/*.ts'],
+    rules: { 'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN, CHAN_MODULE, KHONG_QUA_CUA_CHUNG, CHAN_XLSX) },
+  },
+  {
+    files: ['src/chung/doc-bang.ts'],
     rules: { 'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN, CHAN_MODULE, KHONG_QUA_CUA_CHUNG) },
   },
   {
     files: ['src/ml/**/*.ts'],
     rules: {
-      'no-restricted-imports': luatImport(CHAN_GIAO_DIEN, CHAN_MODULE, ML_CHI_DUNG_CHUNG, KHONG_QUA_CUA_CHUNG),
+      'no-restricted-imports': luatImport(CHAN_GIAO_DIEN, CHAN_MODULE, ML_CHI_DUNG_CHUNG, KHONG_QUA_CUA_CHUNG, CHAN_XLSX),
       'no-restricted-syntax': 'off',
     },
   },
   ...CAC_MODULE.map((ten) => ({
     files: [`src/modules/${ten}/**/*.ts`],
     rules: {
-      'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN, chanModuleKhac(ten), MODULE_KHONG_QUA_CUA_CHUNG),
+      'no-restricted-imports': luatImport(CHAN_TFJS, CHAN_GIAO_DIEN, chanModuleKhac(ten), MODULE_KHONG_QUA_CUA_CHUNG, CHAN_XLSX),
     },
   })),
 );

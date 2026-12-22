@@ -113,7 +113,7 @@ export function lichSuThuBackend(): readonly LanThuBackend[] {
 
 /**
  * Chạy một việc dùng TF.js. Lỗi giữa chừng mà không phải `LoiHuanLuyenMay` thì coi là backend
- * hỏng (P27): bỏ backend đó, chuyển xuống backend sau và chạy lại `viec` từ đầu. `viec` phải tự
+ * hỏng (P32): bỏ backend đó, chuyển xuống backend sau và chạy lại `viec` từ đầu. `viec` phải tự
  * tạo lại mọi tensor nó cần, không dùng tensor của lần chạy trước.
  *
  * Lỗi dữ liệu và `DA-DUNG` được ném ra ngay. Hỏng hết backend thì ném `NFR-02`.

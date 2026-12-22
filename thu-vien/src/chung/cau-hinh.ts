@@ -30,6 +30,20 @@ export const CAU_HINH = dongBang({
     doSauMacDinh: 3, // BR-D04
     doSauToiDa: 4, // BR-D04
     tiLeKiemTra: 0.2, // BR-D05
+    soGiaTriChuToiDa: 20, // BR-D01 "một số giá trị cố định", P29
+    soLopToiDa: 20, // P29: cột cần đoán tối đa 20 giá trị khác nhau
+    soLoiBaoToiDa: 100, // P29: báo tối đa 100 ô lỗi một lần
+  },
+  /** Đọc bảng .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P29). */
+  bang: {
+    dungLuongFileToiDa: 5 * MB,
+    dungLuongGiaiNenToiDa: 50 * MB, // .xlsx là zip: chặn zip bomb trước khi đưa cho SheetJS
+    soDongToiDa: 5000, // không tính dòng tiêu đề
+    soCotToiDa: 50,
+    doDaiTenCotToiDa: 100,
+    doDaiOToiDa: 500,
+    dongDuPhong: 100, // dòng trống và tiêu đề phía trên bảng được chừa thêm khi đọc
+    soMucXlsxToiDa: 10_000, // số mục trong mục lục của file .xlsx
   },
   chiaNhom: {
     kNhoNhat: 2, // BR-G01
@@ -64,20 +78,36 @@ export const CAU_HINH = dongBang({
   },
   fileHlm: {
     phienBanDinhDang: 1, // BA 10.1
+    phienBanUngDung: '0.1.0', // BA 10.1 appVersion, trùng version trong thu-vien/package.json
     dungLuongNenToiDa: 50 * MB, // BR-X05, P10
     dungLuongGiaiNenToiDa: 200 * MB, // BR-X05, P10
     soTepToiDa: 2000, // BR-X05, P10
+    dungLuongManifestToiDa: 64 * 1024, // P27
+    soLopToiDa: 100, // P27
+    doDaiTenLopToiDa: 100, // P27
+    doDaiTenTepToiDa: 255, // P27
+    doSauTenTepToiDa: 8, // P27
+    manhGiaiNen: 16 * 1024, // P27: đẩy vào bộ giải nén từng mảnh, mỗi lần ra tối đa khoảng 16 MB
+  },
+  /** BR-X01: mô hình nền mỗi chức năng được dùng; null là không dùng. Mã theo BA 10.1, P18. */
+  moHinhNen: {
+    nghe: ['yamnet-v1'],
+    nhin: ['mobilenet-v2-1.0-224'],
+    'chia-nhom': [null, 'mobilenet-v2-1.0-224'], // bảng số không dùng, ảnh dùng MobileNet
+    doc: [null], // P17
+    'du-doan': [null],
+    'tu-choi': [null],
   },
   luuTru: {
     vungKhachHetHanGio: 4, // BR-S05, P7
   },
   may: {
-    thoiGianThuBackendMs: 10_000, // NFR-02, P27: quá thì coi backend đó hỏng
-    ramCanhBaoGB: 4, // NFR-05, P27: dưới mức này thì cảnh báo, không chặn. Chờ H4
+    thoiGianThuBackendMs: 10_000, // NFR-02, P32: quá thì coi backend đó hỏng
+    ramCanhBaoGB: 4, // NFR-05, P32: dưới mức này thì cảnh báo, không chặn. Chờ H4
   },
-  moHinhNen: {
-    duongDanGoc: '/mo-hinh-nen/', // NFR-11, P28: Nginx phát public-models/ ở đây, web thật đổi được
-    tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P28: tên kho Cache Storage trên máy học sinh
+  taiMoHinhNen: {
+    duongDanGoc: '/mo-hinh-nen/', // NFR-11, P33: Nginx phát public-models/ ở đây, web thật đổi được
+    tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P33: tên kho Cache Storage trên máy học sinh
   },
 });
 

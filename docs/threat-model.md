@@ -6,7 +6,7 @@ Bản nháp do Claude viết từ BA và `docs/DAC-TA-NHIN-DOC.md` lúc mới c�
 ## System
 Thư viện TypeScript chạy học máy trong trình duyệt của học sinh, và một backend FastAPI chỉ lưu, trả, xóa file `.hlm`.
 Web thật import thư viện, server thật gọi backend bằng một khóa API chung. Chưa có tài khoản và phân quyền người dùng.
-Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/` và `docs/` không đưa lên bản thật.
+Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/` và `docs/` không đưa lên bản thật (assumed: `npm run build` chỉ build `thu-vien`, `web-test` không có lệnh build; CI và deploy ở việc 4.2 phải loại `web-test`).
 
 ## Principals
 - P1 Người gửi file: bất kỳ ai đưa file `.hlm`, Excel, ảnh, âm thanh, câu chữ cho học sinh. Controls: toàn bộ nội dung file. Trusted for: nothing.
@@ -42,9 +42,11 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P1
 - input: zip, manifest, tham số mô hình, tên lớp, mẫu đính kèm
 - invariants:
-  - I1 Dừng giải nén khi số byte thật vượt giới hạn, không dựa vào kích thước ghi trong zip (assumed). Enforced: `thu-vien/src/chung/hlm/`.
-  - I2 Mọi JSON đi qua Zod trước khi dùng, kích thước mảng được kiểm tra trước khi cấp bộ nhớ (assumed). Enforced: `thu-vien/src/chung/hlm/`.
-  - I3 Dự án đang mở chỉ bị thay khi file mới đã hợp lệ hoàn toàn (assumed). Enforced: `thu-vien/src/chung/hlm/`.
+  - I1 Dừng giải nén khi số byte thật vượt giới hạn, không dựa vào kích thước ghi trong zip. Enforced: `thu-vien/src/chung/hlm/doc.ts` (`giaiNen`).
+  - I2 Mọi JSON đi qua Zod trước khi dùng, kích thước mảng được kiểm tra trước khi cấp bộ nhớ. Enforced: `thu-vien/src/chung/hlm/manifest.ts`, `doc.ts` (`docManifest`). Nội dung `model/` do module của từng chức năng kiểm khi `moGoiMoHinh`; nội dung `samples/` do module hoặc người gọi kiểm khi dùng (assumed).
+  - I3 Dự án đang mở chỉ bị thay khi file mới đã hợp lệ hoàn toàn. Enforced: `thu-vien/src/chung/hlm/doc.ts` không đụng dự án đang mở; người gọi chỉ thay khi `docFileHlm` trả kết quả **và** `moGoiMoHinh` của module chạy xong không lỗi (assumed cho người gọi, kiểm ở 1.5 và các việc xuất/nhập của module).
+  - I12 Tệp đã giải nén khớp mục lục ở cuối zip về số lượng, tên, kích thước và CRC-32; file hỏng hay bị cắt cụt không được nhận âm thầm. Enforced: `thu-vien/src/chung/hlm/muc-luc.ts`.
+  - I11 Tên tệp bên trong .hlm chỉ ở `manifest.json`, `model/`, `samples/`; không có đoạn rỗng, `.`, `..`, `__proto__`, `constructor`, `prototype`; không có `\`, `:`, ký tự điều khiển; hai tệp trùng tên bị từ chối. Enforced: `thu-vien/src/chung/hlm/ten-tep.ts` (`phanLoaiTenTep`), `doc.ts` (`giaiNen`, kiểm trùng tên).
 - sinks: cấp bộ nhớ, tạo tensor, trả tên lớp cho giao diện vẽ
 
 ### S2 Đọc bảng, ảnh, âm thanh, câu chữ
@@ -52,7 +54,9 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P1, P2
 - input: file Excel/CSV, ảnh, khung hình webcam, âm thanh, câu mẫu, tên cột, tên lớp
 - invariants:
-  - I4 Tên cột, tên lớp, tên nhóm luôn được hiển thị dạng text (assumed). Enforced: `web-test/`.
+  - I4 Tên cột, tên lớp, tên nhóm luôn được hiển thị dạng text. Enforced: `web-test/eslint.config.js` (cấm innerHTML, outerHTML, insertAdjacentHTML, document.write/writeln, setHTMLUnsafe, createContextualFragment; chỉ áp cho `src/**/*.ts`), có test ở `web-test/tests/quy-tac-eslint.test.ts`. Giao diện thật phải giữ luật này (assumed).
+  - I13 File bảng tối đa 5 MB; .xlsx là zip nên đếm byte giải nén thật theo đúng đường SheetJS đọc (mục lục cuối file, từng offset, tới hết luồng nén, cộng dồn mọi mục), dừng ở 50 MB trước khi đưa cho SheetJS; kích thước khai báo không quá 50 MB, không nhận ZIP64; số dòng tính theo dòng tuyệt đối trong trang, dùng `!fullref` (.xlsx/.xls, dựa vào `<dimension>` của file) hoặc việc đọc chạm dòng cuối cho phép (CSV), nên không âm thầm bỏ dòng; file .xlsx ghi `<dimension>` thiếu thì có thể bị cắt (assumed hiếm, Excel và LibreOffice ghi đúng); tối đa 50 cột, ô 500 ký tự; không tính công thức, không đọc macro. Enforced: `thu-vien/src/chung/doc-bang.ts`.
+  - I14 Bảng chỉ trả mảng, không dùng tên cột làm khóa object. Enforced: `thu-vien/src/chung/doc-bang.ts` (`Bang`), `thu-vien/src/modules/du-doan/kiem-tra-bang.ts` (dùng `Set`, `Map`, `indexOf`).
 - sinks: DOM, thư viện đọc Excel
 
 ### S3 Dữ liệu trên máy
@@ -60,8 +64,8 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P2
 - input: thao tác mở lại, bắt đầu mới, kết thúc
 - invariants:
-  - I5 `ketThuc()` xóa mọi mẫu, mô hình và bản nháp của vùng hiện tại (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
-  - I6 Còn bài cũ trong vùng khách thì chỉ báo là có, không trả nội dung trước khi người dùng chọn Tiếp tục (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
+  - I5 `ketThuc()` xóa mọi mẫu, mô hình và bản nháp đã ghi qua `KhoBai` (xóa cả cơ sở dữ liệu IndexedDB của vùng), thu hồi object URL đã ghi nhớ; kết nối ở tab khác cùng vùng tự đóng nên việc xóa không bị kẹt; lần ghi đang chạy dở lúc Kết thúc không làm bài sống lại (số thế hệ). Dữ liệu trong bộ nhớ (mô hình đang mở, tensor) do module hoặc giao diện dọn khi Kết thúc (assumed). Enforced: `thu-vien/src/chung/luu-tru/index.ts` (`ketThuc`). Giao diện thật phải gọi `ghiNhoObjectUrl` cho mọi object URL nó tạo (assumed).
+  - I6 Còn bài cũ thì chỉ báo là có (chức năng, lúc dùng gần nhất), không trả nội dung trước khi chọn Tiếp tục hoặc Bắt đầu mới; vùng khách quá 4 giờ kể từ lần ghi hay Tiếp tục gần nhất thì tự xóa khi mở lại, vùng tài khoản giữ tới khi Kết thúc; mỗi vùng một cơ sở dữ liệu riêng; mỗi lần Bắt đầu mới có mã bài, tab khác không đọc ghi trộn vào bài mới. Enforced: `thu-vien/src/chung/luu-tru/index.ts` (`moKho`, `tinhTrang`, `#canMo`). Học sinh dùng công cụ của trình duyệt vẫn đọc được IndexedDB trực tiếp (assumed chấp nhận, như N2).
 - sinks: IndexedDB, object URL
 
 ### S4 API lưu bài
@@ -70,12 +74,13 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - input: khóa API, mã bài, file `.hlm`
 - invariants:
   - I7 Mọi đường dẫn `/v1` kiểm tra khóa API trước khi đọc nội dung request (assumed). Enforced: `backend/app/api/`.
+  - I15 Mọi câu lệnh PostgreSQL dùng tham số, không ghép chuỗi từ request (assumed). Enforced: `backend/app/luu_tru/`.
   - I8 Tên file trên đĩa do server sinh, không lấy từ request (assumed). Enforced: `backend/app/luu_tru/`.
   - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết (assumed). Enforced: `backend/app/api/`.
-- sinks: ghi, đọc, xóa file trên đĩa, câu lệnh SQLite
+- sinks: ghi, đọc, xóa file trên đĩa, câu lệnh PostgreSQL
 
 ### S5 Mô hình nền và thư viện ngoài
-- paths: `thu-vien/src/ml/**`, `**/package.json`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/pyproject.toml`, `**/requirements*.txt`, `**/Dockerfile`
+- paths: `thu-vien/src/ml/**`, `**/package.json`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/pyproject.toml`, `**/requirements*.txt`, `**/Dockerfile`, `**/docker-compose*.yml`, `**/compose*.yaml`
 - reached by: P1
 - input: file mô hình, phiên bản thư viện
 - invariants:

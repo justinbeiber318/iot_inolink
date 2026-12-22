@@ -1,5 +1,5 @@
 /**
- * Nạp và lưu đệm mô hình nền MobileNet v2, YAMNet (NFR-11, P18, P24, P28).
+ * Nạp và lưu đệm mô hình nền MobileNet v2, YAMNet (NFR-11, P18, P24, P33).
  *
  * - Chỉ tải từ server của trang (quy tắc 7). Mỗi file được kiểm đủ byte và đúng mã SHA-256 ghi sẵn
  *   ở đây trước khi dùng hay lưu đệm, nên file tải dở, bị sửa hay bộ đệm hỏng đều bị bắt.
@@ -140,7 +140,7 @@ export function caiDatMoHinhNen(moi: CaiDatMoHinhNen): void {
  * Tải (hoặc lấy từ bộ đệm) và tạo mô hình nền, chạy thử một lần. Gọi sớm khi mở chức năng để học sinh
  * thấy thanh tiến độ, không phải chờ lúc huấn luyện. Lỗi: `NFR-11` (đường dẫn ngoài, mất mạng, file
  * hỏng), `NFR-08` (trang không có HTTPS nên không kiểm được file), `DA-DUNG` (bấm Dừng, kết thúc buổi),
- * và lỗi của lớp backend (P27): `NFR-05` không backend nào chạy, `NFR-02` hỏng hết backend.
+ * và lỗi của lớp backend (P32): `NFR-05` không backend nào chạy, `NFR-02` hỏng hết backend.
  */
 export async function napMoHinhNen(ma: MaMoHinhNen, tuyChon: TuyChonNap = {}): Promise<ThongTinMoHinhNen> {
   const kq = await napNoiBo(ma, tuyChon);
@@ -388,7 +388,7 @@ async function chayThu(ma: MaMoHinhNen, moHinh: tf.GraphModel): Promise<void> {
 }
 
 function duongDanGoc(): string {
-  const goc = caiDat.duongDanGoc ?? CAU_HINH.moHinhNen.duongDanGoc;
+  const goc = caiDat.duongDanGoc ?? CAU_HINH.taiMoHinhNen.duongDanGoc;
   const origin = (globalThis as { location?: { origin?: string } }).location?.origin;
   if (!laDuongDanCungMay(goc, origin)) {
     throw new LoiHuanLuyenMay({
@@ -402,7 +402,7 @@ function duongDanGoc(): string {
 function boDemTrinhDuyet(): BoDemMoHinh | null {
   const khoCache = (globalThis as { caches?: CacheStorage }).caches;
   if (khoCache === undefined) return null;
-  const mo = () => khoCache.open(CAU_HINH.moHinhNen.tenBoDem);
+  const mo = () => khoCache.open(CAU_HINH.taiMoHinhNen.tenBoDem);
   return {
     lay: async (url) => (await (await mo()).match(url))?.arrayBuffer(),
     luu: async (url, duLieu) => {

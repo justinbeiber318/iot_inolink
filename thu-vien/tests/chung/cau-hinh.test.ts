@@ -20,7 +20,24 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('BR-D03, BR-D04, BR-D05: ít nhất 20 dòng, cây sâu 3, tối đa 4, giấu 20%', () => {
-    expect(CAU_HINH.duDoan).toEqual({ soDongToiThieu: 20, doSauMacDinh: 3, doSauToiDa: 4, tiLeKiemTra: 0.2 });
+    expect(CAU_HINH.duDoan).toMatchObject({ soDongToiThieu: 20, doSauMacDinh: 3, doSauToiDa: 4, tiLeKiemTra: 0.2 });
+  });
+
+  it('BR-D01, P29: cột chữ tối đa 20 giá trị, cột cần đoán tối đa 20 lớp, báo tối đa 100 ô lỗi', () => {
+    expect(CAU_HINH.duDoan).toMatchObject({ soGiaTriChuToiDa: 20, soLopToiDa: 20, soLoiBaoToiDa: 100 });
+  });
+
+  it('P29: giới hạn bảng số liệu', () => {
+    expect(CAU_HINH.bang).toEqual({
+      dungLuongFileToiDa: 5 * MB,
+      dungLuongGiaiNenToiDa: 50 * MB,
+      soDongToiDa: 5000,
+      soCotToiDa: 50,
+      doDaiTenCotToiDa: 100,
+      doDaiOToiDa: 500,
+      dongDuPhong: 100,
+      soMucXlsxToiDa: 10_000,
+    });
   });
 
   it('BR-G01, BR-G02, UC-G3: K từ 2 đến 8, ít nhất 3×K mẫu, gợi ý K từ 2 đến 6', () => {
@@ -62,7 +79,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('P10, BA 10.1: file .hlm phiên bản 1, tối đa 50 MB nén, 200 MB giải nén, 2.000 file bên trong', () => {
-    expect(CAU_HINH.fileHlm).toEqual({
+    expect(CAU_HINH.fileHlm).toMatchObject({
       phienBanDinhDang: 1,
       dungLuongNenToiDa: 50 * MB,
       dungLuongGiaiNenToiDa: 200 * MB,
@@ -70,16 +87,44 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     });
   });
 
+  it('P27: giới hạn tờ khai và tên tệp bên trong file .hlm', () => {
+    expect(CAU_HINH.fileHlm).toMatchObject({
+      dungLuongManifestToiDa: 64 * 1024,
+      soLopToiDa: 100,
+      doDaiTenLopToiDa: 100,
+      doDaiTenTepToiDa: 255,
+      doSauTenTepToiDa: 8,
+      manhGiaiNen: 16 * 1024,
+    });
+  });
+
+  it('BA 10.1: appVersion trùng version của thư viện trong package.json', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const goi = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf-8')) as { version: string };
+    expect(CAU_HINH.fileHlm.phienBanUngDung).toBe(goi.version);
+  });
+
+  it('BR-X01, P17, P18: mô hình nền mỗi chức năng được dùng', () => {
+    expect(CAU_HINH.moHinhNen).toEqual({
+      nghe: ['yamnet-v1'],
+      nhin: ['mobilenet-v2-1.0-224'],
+      'chia-nhom': [null, 'mobilenet-v2-1.0-224'],
+      doc: [null],
+      'du-doan': [null],
+      'tu-choi': [null],
+    });
+  });
+
   it('BR-S05, P7: vùng khách tự xóa sau 4 giờ', () => {
     expect(CAU_HINH.luuTru.vungKhachHetHanGio).toBe(4);
   });
 
-  it('NFR-02, NFR-05, P27: thử mỗi backend tối đa 10 giây, cảnh báo khi RAM dưới 4 GB', () => {
+  it('NFR-02, NFR-05, P32: thử mỗi backend tối đa 10 giây, cảnh báo khi RAM dưới 4 GB', () => {
     expect(CAU_HINH.may).toEqual({ thoiGianThuBackendMs: 10_000, ramCanhBaoGB: 4 });
   });
 
-  it('NFR-11, P28: mô hình nền phát ở /mo-hinh-nen/, lưu đệm trong một kho Cache Storage có phiên bản', () => {
-    expect(CAU_HINH.moHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
+  it('NFR-11, P33: mô hình nền phát ở /mo-hinh-nen/, lưu đệm trong một kho Cache Storage có phiên bản', () => {
+    expect(CAU_HINH.taiMoHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
   });
 
   it('không sửa được lúc chạy, kể cả lớp bên trong', () => {

@@ -41,7 +41,7 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 | --- | --- |
 | Quy tắc bắt buộc | `.claude/rules/quy-tac.md` (tự nạp) |
 | Cách làm một việc | skill `/trien-khai` |
-| Review trước khi ghi Xong | skill `/review-code`, phần bảo mật dùng skill `security-audit` của Cloudflare |
+| Review trước khi ghi Xong | skill `/review-code` |
 | Ai có thể tấn công, bảo vệ cái gì | `docs/threat-model.md` |
 | Cây thư mục, code đặt ở đâu | `docs/CAU-TRUC.md` |
 | Đang làm tới đâu | `docs/TIEN-DO.md` |
@@ -54,16 +54,16 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 
 Cây thư mục và chỗ đặt code mới: `docs/CAU-TRUC.md`. Đọc trước khi tạo file.
 
-Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên.
+Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên. `npm install` cần vào được cả `registry.npmjs.org` và `cdn.sheetjs.com` (SheetJS cài từ đó, P28).
 
 | Việc | Lệnh | Có từ |
 | --- | --- | --- |
-| Kiểm tra hết trước khi ghi Xong (kiểu, lint, test) | `npm run check` | 1.1 |
-| Test | `npm test` | 1.1 |
-| Kiểm tra kiểu | `npm run typecheck` | 1.1 |
-| Lint (gồm luật kiến trúc ở `thu-vien/eslint.config.js`) | `npm run lint` | 1.1 |
+| Kiểm tra hết trước khi ghi Xong (kiểu, lint, test, cả `thu-vien` và `web-test`) | `npm run check` | 1.1 |
+| Test (cả hai workspace; riêng một cái: `npm test --workspace thu-vien`) | `npm test` | 1.1 |
+| Kiểm tra kiểu (cả hai workspace) | `npm run typecheck` | 1.1 |
+| Lint cả hai workspace (luật kiến trúc ở `thu-vien/eslint.config.js`, luật I4 và P1 ở `web-test/eslint.config.js`) | `npm run lint` | 1.1 |
 | Build thư viện ra `thu-vien/dist/` | `npm run build` | 1.1 |
-| Trang test | `npm run dev` | chưa có, việc 1.7 |
-| Test backend | `cd backend && python -m pytest` | chưa có, việc 3.1 |
+| Trang test, mở http://localhost:5173 (cổng bận thì báo lỗi, không tự đổi) | `npm run dev` | 1.7 |
+| Test backend (cần PostgreSQL, chạy bằng Docker) | `cd backend && python -m pytest` | chưa có, việc 3.1 |
 
 Máy dev: Windows 11, Node 22.19, npm 10.9 (không có pnpm), Python 3.11 và pip (không có uv), Docker 29, Git LFS 3.7. Shell có cả PowerShell và Git Bash. Công cụ và phiên bản khóa: P22 trong `docs/QUYET-DINH.md`.

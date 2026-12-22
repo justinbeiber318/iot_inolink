@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -9,19 +9,18 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   ├── rules/quy-tac.md             quy tắc bắt buộc, Claude tự đọc
 │   └── skills/
 │       ├── trien-khai/              quy trình làm việc, gọi bằng /trien-khai
-│       ├── review-code/             review trước khi ghi Xong, gọi bằng /review-code
-│       └── security-audit/          bản gốc của Cloudflare (MIT), không sửa
+│       └── review-code/             review trước khi ghi Xong, gọi bằng /review-code
 ├── docs/
 │   ├── CAU-TRUC.md                  file này
 │   ├── TIEN-DO.md                   làm tới đâu, nhật ký từng phiên
 │   ├── KE-HOACH.md                  việc cần làm, chi tiết
 │   ├── PHAN-CONG.xlsx               chia 43 việc cho 2 người, ước tính ngày công
-│   ├── threat-model.md              mô hình mối đe dọa, security-audit đọc file này
+│   ├── threat-model.md              mô hình mối đe dọa, review-code đọc khi soi bảo mật
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
 │
-├── package.json                     npm workspaces, lệnh build/test/lint/check cho cả repo
+├── package.json                     npm workspaces: dev (web-test), build (chỉ thu-vien), typecheck/lint/test/check (cả hai)
 ├── thu-vien/                        PHẦN CHÍNH: học máy, chạy trong trình duyệt
 │   ├── package.json
 │   ├── eslint.config.js             luật kiến trúc, có danh sách CAC_MODULE
@@ -32,12 +31,12 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
 │   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
-│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P28)
+│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P33)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
 │   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, index.ts
-│   │   │   ├── du-doan/             cay-quyet-dinh.ts, index.ts
+│   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
 │   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
@@ -46,11 +45,13 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
-│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P27)
+│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P32)
 │   │       ├── ngau-nhien.ts        bộ sinh số có seed
-│   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20)
-│   │       ├── hlm/                 xuất, nhập, kiểm tra, chuyển phiên bản
-│   │       └── luu-tru/             IndexedDB, trạng thái đã xuất, ketThuc()
+│   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
+│   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
+│   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
+│   │       │                        bao-loi.ts, index.ts
+│   │       └── luu-tru/             csdl.ts (lớp IndexedDB mỏng, P30), index.ts (moKho, KhoBai, ketThuc)
 │   └── tests/                       đặt tên theo src, tên test có mã BR
 │       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js
 │       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
@@ -59,15 +60,28 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   ├── app/
 │   │   ├── main.py                  khởi động FastAPI
 │   │   ├── api/                     các đường dẫn /v1/projects
-│   │   ├── luu_tru/                 SQLite và file, nằm sau một interface
+│   │   ├── luu_tru/                 PostgreSQL và file, nằm sau một interface (P14)
 │   │   └── cau_hinh.py              đọc biến môi trường
 │   ├── tests/
 │   └── .env.example
 │
+<<<<<<< HEAD
 ├── web-test/                        trang test tạm, không chứa logic
 ├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
 │   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
 │   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
+=======
+├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build
+│   ├── package.json, tsconfig.json  tsconfig trỏ paths về thu-vien/src/index.ts
+│   ├── index.html                   5 mục: chọn chức năng, kho bài, đọc bảng, file .hlm, module giả
+│   ├── src/main.ts                  nối nút với hàm của thư viện
+│   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
+│   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
+│   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
+│   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, cấu hình Vitest
+│   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
+├── public-models/                   YAMNet, MobileNet do server mình phát
+>>>>>>> origin/main
 └── tools/doi-chieu/                 script Python so với scikit-learn
 ```
 
@@ -82,15 +96,15 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 | Nút bấm, vẽ hình để thử | `web-test/` |
 | Lưu bài lên server | `backend/` |
 
-## Skill security-audit
+## Skill security-audit (đã bỏ để đỡ tốn token)
 
-Nguồn: https://github.com/cloudflare/security-audit-skill, bản ff8913c ngày 17/12/2026, giấy phép MIT. Đã đối chiếu từng file với bản gốc ngày 22/12/2026. Cần Node.js 18 trở lên và git. Script `deps/scan-deps.cjs` gửi tên và phiên bản các thư viện (không gửi code) tới api.osv.dev để tra lỗ hổng. Trên Windows (22/12/2026): 463/556 test của skill qua, 43 trượt vì Windows không cho tạo symlink khi chưa bật Developer Mode, không cho tên file có `"` hay xuống dòng, không có bit thực thi; `build-packet.cjs` chạy thật trên repo này vẫn đúng. Muốn cập nhật thì chép lại nguyên thư mục `skills/security-audit` từ nguồn, đọc phần thay đổi rồi sửa dòng này.
+Bỏ ngày 22/12/2026 (P31). Khi làm việc 4.5 thì cài lại: chép nguyên thư mục `skills/security-audit` từ https://github.com/cloudflare/security-audit-skill (bản đã đối chiếu: ff8913c, MIT) vào `.claude/skills/`, dùng xong có thể bỏ lại.
 
 ## Quy ước
 
 - File và thư mục TypeScript: chữ thường, không dấu, nối bằng `-`. Python: nối bằng `_`.
 - Mỗi module chỉ mở ra ngoài qua `index.ts` của nó.
-- Tên file cấu hình công cụ (`eslint.config.js`, `tsconfig.build.json`, `vitest.config.ts`) và đuôi `.test.ts` theo công cụ.
+- Tên file cấu hình công cụ (`eslint.config.js`, `tsconfig.build.json`, `vitest.config.ts`, `vite.config.ts`) và đuôi `.test.ts` theo công cụ.
 - Import trong `thu-vien/src/` ghi đuôi `.js` để bản build chạy được như ES module.
 - Thêm chức năng mới thì thêm tên vào cả `CAC_MODULE` trong `thu-vien/eslint.config.js` và `CAC_CHUC_NANG` trong `src/chung/khuon-module.ts`, nếu không luật "module không import module khác" sẽ không áp cho nó.
 - Chỉ tạo file khi làm tới việc cần nó, không dựng sẵn hàng loạt file rỗng.
