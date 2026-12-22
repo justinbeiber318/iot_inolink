@@ -23,6 +23,7 @@ export {
   type ViTriLoi,
 } from './chung/loi.js';
 export { docBang, taoBang, tenO, type Bang, type GiaTriO } from './chung/doc-bang.js';
+export { KhoBai, moKho, type TinhTrangKho, type TrangThaiXuat, type TuyChonKho } from './chung/luu-tru/index.js';
 export {
   chuanBiBangDuDoan,
   phanTichCot,

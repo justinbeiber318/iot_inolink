@@ -60,9 +60,9 @@ Thứ tự theo P19. Đọc và Nhìn đặc tả ở `docs/DAC-TA-NHIN-DOC.md`.
 - 2F.5 Xuất/nhập kèm thông số tiền xử lý (BR-N07, BR-X02) và nghiệm thu mục 6.4
 
 ## Giai đoạn 3. Backend Python
-- 3.1 API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung (UC-S1, P13, P14)
+- 3.1 API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL (UC-S1, P13, P14)
 - 3.2 Nối thư viện với backend, thử trên trang test
-- 3.3 Docker, Nginx phát mô hình nền, HTTPS (NFR-08)
+- 3.3 Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS (NFR-08)
 
 ## Giai đoạn 4. Bàn giao
 - 4.1 Tài liệu dùng thư viện và API cho người làm web thật (H3)

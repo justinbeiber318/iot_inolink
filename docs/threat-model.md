@@ -64,8 +64,8 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P2
 - input: thao tác mở lại, bắt đầu mới, kết thúc
 - invariants:
-  - I5 `ketThuc()` xóa mọi mẫu, mô hình và bản nháp của vùng hiện tại (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
-  - I6 Còn bài cũ trong vùng khách thì chỉ báo là có, không trả nội dung trước khi người dùng chọn Tiếp tục (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
+  - I5 `ketThuc()` xóa mọi mẫu, mô hình và bản nháp đã ghi qua `KhoBai` (xóa cả cơ sở dữ liệu IndexedDB của vùng), thu hồi object URL đã ghi nhớ; kết nối ở tab khác cùng vùng tự đóng nên việc xóa không bị kẹt; lần ghi đang chạy dở lúc Kết thúc không làm bài sống lại (số thế hệ). Dữ liệu trong bộ nhớ (mô hình đang mở, tensor) do module hoặc giao diện dọn khi Kết thúc (assumed). Enforced: `thu-vien/src/chung/luu-tru/index.ts` (`ketThuc`). Giao diện thật phải gọi `ghiNhoObjectUrl` cho mọi object URL nó tạo (assumed).
+  - I6 Còn bài cũ thì chỉ báo là có (chức năng, lúc dùng gần nhất), không trả nội dung trước khi chọn Tiếp tục hoặc Bắt đầu mới; vùng khách quá 4 giờ kể từ lần ghi hay Tiếp tục gần nhất thì tự xóa khi mở lại, vùng tài khoản giữ tới khi Kết thúc; mỗi vùng một cơ sở dữ liệu riêng; mỗi lần Bắt đầu mới có mã bài, tab khác không đọc ghi trộn vào bài mới. Enforced: `thu-vien/src/chung/luu-tru/index.ts` (`moKho`, `tinhTrang`, `#canMo`). Học sinh dùng công cụ của trình duyệt vẫn đọc được IndexedDB trực tiếp (assumed chấp nhận, như N2).
 - sinks: IndexedDB, object URL
 
 ### S4 API lưu bài
@@ -74,12 +74,13 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - input: khóa API, mã bài, file `.hlm`
 - invariants:
   - I7 Mọi đường dẫn `/v1` kiểm tra khóa API trước khi đọc nội dung request (assumed). Enforced: `backend/app/api/`.
+  - I15 Mọi câu lệnh PostgreSQL dùng tham số, không ghép chuỗi từ request (assumed). Enforced: `backend/app/luu_tru/`.
   - I8 Tên file trên đĩa do server sinh, không lấy từ request (assumed). Enforced: `backend/app/luu_tru/`.
   - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết (assumed). Enforced: `backend/app/api/`.
-- sinks: ghi, đọc, xóa file trên đĩa, câu lệnh SQLite
+- sinks: ghi, đọc, xóa file trên đĩa, câu lệnh PostgreSQL
 
 ### S5 Mô hình nền và thư viện ngoài
-- paths: `thu-vien/src/ml/**`, `**/package.json`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/pyproject.toml`, `**/requirements*.txt`, `**/Dockerfile`
+- paths: `thu-vien/src/ml/**`, `**/package.json`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/pyproject.toml`, `**/requirements*.txt`, `**/Dockerfile`, `**/docker-compose*.yml`, `**/compose*.yaml`
 - reached by: P1
 - input: file mô hình, phiên bản thư viện
 - invariants:

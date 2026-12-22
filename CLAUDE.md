@@ -64,6 +64,6 @@ Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên. `npm inst
 | Lint (gồm luật kiến trúc ở `thu-vien/eslint.config.js`) | `npm run lint` | 1.1 |
 | Build thư viện ra `thu-vien/dist/` | `npm run build` | 1.1 |
 | Trang test | `npm run dev` | chưa có, việc 1.7 |
-| Test backend | `cd backend && python -m pytest` | chưa có, việc 3.1 |
+| Test backend (cần PostgreSQL, chạy bằng Docker) | `cd backend && python -m pytest` | chưa có, việc 3.1 |
 
 Máy dev: Windows 11, Node 22.19, npm 10.9 (không có pnpm), Python 3.11 và pip (không có uv), Docker 29, Git LFS 3.7. Shell có cả PowerShell và Git Bash. Công cụ và phiên bản khóa: P22 trong `docs/QUYET-DINH.md`.

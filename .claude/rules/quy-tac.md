@@ -51,15 +51,15 @@ Mã BR, NFR, UC tra trong `docs/ba/`; riêng BR-H, BR-V, UC-H, UC-V tra trong `d
 - Nhập theo thứ tự: dung lượng nén → giải nén có đếm byte thật → tên file bên trong → manifest → phiên bản → chức năng → mô hình nền → nội dung `model/`. Đạt hết mới thay dự án đang mở.
 - `model/` luôn kèm thông số tiền xử lý. Q-table luôn kèm bàn cờ và luật.
 - Đổi cấu trúc thì tăng `formatVersion` và viết hàm chuyển từ bản cũ.
-- Hàm `ketThuc()` xóa sạch mẫu, mô hình, bản nháp, object URL. Có test: sau khi gọi thì mở lại không còn gì.
+- Hàm `ketThuc()` xóa sạch mẫu, mô hình, bản nháp đã lưu trên máy và object URL đã ghi nhớ. Có test: sau khi gọi thì mở lại không còn gì. Dữ liệu trong bộ nhớ (mô hình đang mở, tensor) do module dọn bằng `giaiPhong`.
 
 ## 7. Backend Python
 
-- FastAPI, Pydantic, SQLite, file trên đĩa. Chỉ lưu, trả, ghi đè, xóa file `.hlm`.
+- FastAPI, Pydantic, PostgreSQL (P14), file trên đĩa. Chỉ lưu, trả, ghi đè, xóa file `.hlm`.
 - Kiểm tra lại dung lượng và cấu trúc zip ở server. Không giải nén ra đĩa, không dùng pickle.
 - Tên file do server sinh. Xóa bài là xóa cả file.
-- Không log nội dung file. Khóa API nằm trong biến môi trường.
-- Tách lớp lưu trữ sau một interface, để sau này đổi sang PostgreSQL và MinIO.
+- Không log nội dung file. Khóa API và chuỗi kết nối PostgreSQL nằm trong biến môi trường; `.env.example` không chứa mật khẩu thật.
+- Tách lớp lưu trữ sau một interface, để sau này đổi chỗ để file `.hlm` sang MinIO.
 
 ## 8. Trang test
 

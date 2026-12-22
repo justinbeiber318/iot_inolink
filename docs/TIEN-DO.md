@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 2B.2 Xong (Huy): `chung/doc-bang.ts` đọc .xlsx/.xls/.csv bằng SheetJS 0.20.3, `modules/du-doan/kiem-tra-bang.ts` chọn cột và chỉ ô lỗi
-- **Bước tiếp theo:** Huy làm 1.5 (IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()`) theo PHAN-CONG, hoặc 2A.1 (bàn cờ). Người A làm 1.2. Đọc (2C.2) dùng `docBang(…, 'UC-V2')`
+- **Làm tới bước:** 1.5 Xong (Huy): `chung/luu-tru/` lưu bài theo vùng trong IndexedDB, khóa bài cũ (P7), hai trạng thái xuất (P6), số bản sửa, mã bài, `ketThuc()`
+- **Bước tiếp theo:** Huy làm 1.7 (trang test tạm) theo PHAN-CONG, hoặc 2A.1 (bàn cờ Tự chơi). Người A làm 1.2. Backend (3.1) dùng PostgreSQL (P14)
 - **Đang vướng:** không
 - **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -16,7 +16,7 @@
 | Phần | Xong |
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
-| Giai đoạn 1. Nền móng của thư viện | 2/7 |
+| Giai đoạn 1. Nền móng của thư viện | 3/7 |
 | 2A. Tự chơi | 0/4 |
 | 2B. Dự đoán | 1/5 |
 | 2C. Đọc | 0/5 |
@@ -25,7 +25,7 @@
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **4/43** |
+| **Tổng** | **5/43** |
 
 ## Từng việc
 
@@ -45,7 +45,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Chưa | |  |
 | 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Chưa | |  |
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
-| 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Chưa | |  |
+| 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Chưa | |  |
 | 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chưa | |  |
 
@@ -110,9 +110,9 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung | Chưa | |  |
+| 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL | Chưa | |  |
 | 3.2 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
-| 3.3 | Docker, Nginx phát mô hình nền, HTTPS | Chưa | |  |
+| 3.3 | Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS | Chưa | |  |
 
 ### Giai đoạn 4. Bàn giao
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 1.5 | Người dùng chốt PostgreSQL cho backend (P14) và lớp IndexedDB tự viết (P30); chung/luu-tru: vùng, khóa bài cũ, hết hạn 4 giờ cho vùng khách, hai trạng thái xuất, số bản sửa, mã bài, số thế hệ, đổi lỗi IndexedDB sang lỗi có mã, ketThuc; review đủ 5 vai, sửa 1 nghiêm trọng (bài sống lại khi Kết thúc lúc đang lưu) và các lỗi nhiều tab | 265 qua, 0 trượt; typecheck, lint, build qua | 1.7 hoặc 2A.1 |
 | 2026-12-22 | 2B.2 | SheetJS 0.20.3 từ cdn (P28); doc-bang (chặn zip bomb theo mục lục như SheetJS, kích thước khai báo, ZIP64, CSV UTF-8 tự chọn dấu phân cách, không cắt dòng âm thầm, cột thật trong file); kiem-tra-bang (BR-D01–D03, UC-D2, UC-D3 3a/3b, số mơ hồ, viết khác nhau); review đủ 5 vai, sửa 1 nghiêm trọng, 1 lỗ bảo mật, nhiều cảnh báo; P29 | 228 qua, 0 trượt; typecheck, lint, build qua | 1.5 hoặc 2A.1 |
 | 2026-12-22 | 1.4 | chung/hlm: taoFileHlm, docFileHlm (fflate theo luồng, đếm byte thật, Zod strict, tên tệp, phiên bản, chức năng, mô hình nền, mục lục và CRC-32); review đủ 5 vai, sửa 2 cảnh báo file hỏng/cắt cụt và các gợi ý; P27 | 146 qua, 0 trượt; typecheck, lint, build qua | 2B.2 |
 | 2026-12-22 | 1.1 | npm workspaces, thu-vien (TS 6.0 NodeNext, ESLint 10, Vitest 5), khuôn module, LoiHuanLuyenMay và baoCaoLoi, CAU_HINH, luật ESLint kiến trúc; review đủ 5 vai, sửa 13 điểm; P25, P26; lập PHAN-CONG.xlsx | 72 qua, 0 trượt; typecheck, lint, build qua | Làm 1.2 (A) và 1.4 (B) song song |

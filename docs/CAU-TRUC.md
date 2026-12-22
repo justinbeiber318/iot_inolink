@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `chung/luu-tru/` (việc 1.5) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
 
 ```
 <gốc repo>/
@@ -51,7 +51,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
 │   │       │                        bao-loi.ts, index.ts
-│   │       └── luu-tru/             IndexedDB, trạng thái đã xuất, ketThuc()
+│   │       └── luu-tru/             csdl.ts (lớp IndexedDB mỏng, P30), index.ts (moKho, KhoBai, ketThuc)
 │   └── tests/                       đặt tên theo src, tên test có mã BR
 │       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js
 │       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
@@ -60,7 +60,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── app/
 │   │   ├── main.py                  khởi động FastAPI
 │   │   ├── api/                     các đường dẫn /v1/projects
-│   │   ├── luu_tru/                 SQLite và file, nằm sau một interface
+│   │   ├── luu_tru/                 PostgreSQL và file, nằm sau một interface (P14)
 │   │   └── cau_hinh.py              đọc biến môi trường
 │   ├── tests/
 │   └── .env.example
