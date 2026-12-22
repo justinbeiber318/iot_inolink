@@ -35,7 +35,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
-│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, index.ts
+│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
@@ -45,7 +45,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
-│   │       ├── ngau-nhien.ts        bộ sinh số có seed
+│   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),

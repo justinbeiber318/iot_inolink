@@ -92,6 +92,7 @@ td.o-loi { background: #fecaca; font-weight: 600; }
 .luoi .o.duong { background: #bfdbfe; }
 .luoi .o.chan { background: var(--do); border-color: #991b1b; }
 .luoi .o.xe-dang-o { background: #fde68a; }
+.luoi .o.mui-ten { color: var(--chinh-dam); font-weight: 700; }
 .chu-thich { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--mo); }
 .chu-thich .o { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
 .chu-thich .o.duong { background: #bfdbfe; }

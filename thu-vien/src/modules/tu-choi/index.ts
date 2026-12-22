@@ -25,3 +25,4 @@ export {
   type ThamSoHoc,
   type TuyChonHuanLuyenQ,
 } from './q-learning.js';
+export { banDoTriNho, canhBaoBanDaDoi, soSanhBan, type OTriNho, type ThayDoiBan } from './tri-nho.js';

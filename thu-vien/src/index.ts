@@ -56,6 +56,11 @@ export {
   type ThamSoHoc,
   type TuyChonHuanLuyenQ,
   type ViTri,
+  banDoTriNho,
+  canhBaoBanDaDoi,
+  soSanhBan,
+  type OTriNho,
+  type ThayDoiBan,
 } from './modules/tu-choi/index.js';
 export {
   docFileHlm,

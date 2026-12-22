@@ -3,15 +3,19 @@
  * lượt), chạy thử có hoạt ảnh. Chỉ gọi hàm của thư viện; vẽ bằng DOM và canvas có sẵn.
  */
 import {
+  banDoTriNho,
+  canhBaoBanDaDoi,
   chayThu,
   datO,
   huanLuyenQ,
   kiemTraBanCo,
   luatMacDinh,
+  soSanhBan,
   taoBanCo,
   thamSoMacDinh,
   type BanCo,
   type BangQ,
+  type Huong,
   type KetThucLuot,
   type LoaiO,
   type ViTri,
@@ -20,12 +24,14 @@ import { ghiKetQua, ghiLoi, lay, tao } from './giao-dien.js';
 
 const BIEU_TUONG: Readonly<Record<LoaiO, string>> = { trong: '', 'vat-can': '', xe: '🚗', dich: '🏁' };
 const MAU_KET_THUC: Readonly<Record<KetThucLuot, string>> = { 'toi-dich': '#16a34a', dam: '#dc2626', 'het-buoc': '#9ca3af' };
+const MUI_TEN: Readonly<Record<Huong, string>> = { len: '↑', xuong: '↓', trai: '←', phai: '→' };
 const BUOC_HOAT_ANH_MS = 250;
 const BAN_MAU = ['X.#...', '..#.#.', '..#.#.', '....#D', '.##.#.', '......'];
 
 let ban: BanCo = taoBanCo(6, 6);
 let congCu: LoaiO = 'xe';
 let bangQ: BangQ | undefined;
+let banLucHoc: BanCo | undefined; // để báo bàn đã đổi sau huấn luyện (BA 7a)
 let hoatAnh: ReturnType<typeof setTimeout> | undefined;
 const toMau = new Map<string, string>(); // khóa ô → lớp tô (đường đi, vật cản chặn, xe đang đi)
 
@@ -36,16 +42,24 @@ function veLuoi(): void {
   const luoi = lay('luoi');
   const soCot = ban.o[0]?.length ?? 0;
   luoi.style.gridTemplateColumns = `repeat(${soCot}, 44px)`;
+  // UC-C4: hiện mũi tên hướng có điểm cao nhất khi đã học và bàn chưa đổi kích thước.
+  const hienBanDo = lay<HTMLInputElement>('hien-ban-do').checked && bangQ !== undefined && banLucHoc !== undefined;
+  const banDo = hienBanDo && bangQ && !soSanhBan(banLucHoc ?? ban, ban).khacKichThuoc ? banDoTriNho(ban, bangQ) : undefined;
   luoi.replaceChildren(
     ...ban.o.flatMap((dong, hang) =>
       dong.map((loai, cot) => {
         const lop = ['o', loai, toMau.get(khoa({ hang, cot })) ?? ''].join(' ').trim();
-        const o = tao('div', BIEU_TUONG[loai], { class: lop, title: `hàng ${hang + 1}, cột ${cot + 1}` });
+        const triNho = banDo?.[hang]?.[cot];
+        const chu = BIEU_TUONG[loai] || (triNho?.huong ? MUI_TEN[triNho.huong] : '');
+        const goiY = triNho?.diem === null || triNho?.diem === undefined ? '' : `, điểm ${triNho.diem.toFixed(1)}`;
+        const o = tao('div', chu, { class: `${lop}${banDo && loai === 'trong' ? ' mui-ten' : ''}`, title: `hàng ${hang + 1}, cột ${cot + 1}${goiY}` });
         o.addEventListener('click', () => {
           try {
             ban = datO(ban, { hang, cot }, congCu);
             xoaTo();
             veLuoi();
+            const canhBao = banLucHoc && canhBaoBanDaDoi(banLucHoc, ban);
+            if (canhBao) ghiKetQua(kq(), { hopLe: false, loi: [canhBao] });
           } catch (loi) {
             ghiLoi(kq(), loi);
           }
@@ -69,6 +83,7 @@ function dungHoatAnh(): void {
 function datBan(moi: BanCo): void {
   ban = moi;
   bangQ = undefined; // bàn mới: sổ cũ không dùng được
+  banLucHoc = undefined;
   xoaTo();
   lay<HTMLInputElement>('so-luot').value = String(thamSoMacDinh(ban, 0).soLuot);
   lay('chu-tien-do').textContent = 'Chưa huấn luyện.';
@@ -118,8 +133,12 @@ function huanLuyen(): void {
     ...thamSoMacDinh(ban, Number(lay<HTMLInputElement>('hat-giong').value)),
     soLuot: Number(lay<HTMLInputElement>('so-luot').value),
   };
-  const ket = huanLuyenQ(ban, luatMacDinh(), thamSo, bangQ === undefined ? {} : { bangQBanDau: bangQ });
+  const doiKichThuoc = banLucHoc !== undefined && soSanhBan(banLucHoc, ban).khacKichThuoc;
+  const soCu = bangQ === undefined || doiKichThuoc ? {} : { bangQBanDau: bangQ };
+  const ket = huanLuyenQ(ban, luatMacDinh(), thamSo, soCu);
   bangQ = ket.bangQ;
+  banLucHoc = ban;
+  veLuoi();
   veBieuDo(ket.tongDiemMoiLuot, ket.ketThucMoiLuot);
   const toiDich = ket.ketThucMoiLuot.filter((k) => k === 'toi-dich').length;
   lay('thanh-tien-do').style.width = '100%';
@@ -133,6 +152,7 @@ function chayThuCoHoatAnh(): void {
     return;
   }
   xoaTo();
+  const canhBao = banLucHoc && canhBaoBanDaDoi(banLucHoc, ban);
   const luot = chayThu(ban, bangQ, luatMacDinh());
   let buoc = 0;
   const tiep = () => {
@@ -146,7 +166,7 @@ function chayThuCoHoatAnh(): void {
   };
   tiep();
   const ketThuc = { 'toi-dich': 'Xe tới đích', dam: 'Xe đâm', 'het-buoc': 'Xe hết số bước' }[luot.ketThuc];
-  ghiKetQua(kq(), luot, `${ketThuc} sau ${luot.huong.length} bước, tổng điểm ${luot.tongDiem}.`);
+  ghiKetQua(kq(), luot, `${ketThuc} sau ${luot.huong.length} bước, tổng điểm ${luot.tongDiem}.${canhBao ? ` Lưu ý: ${canhBao.thongBao}` : ''}`);
 }
 
 /** Gắn sự kiện cho trang Tự chơi. Lỗi của thư viện hiện ở ô kết quả. */
@@ -177,5 +197,6 @@ export function khoiTaoTuChoi(): void {
   lay('huan-luyen-q').addEventListener('click', chay(huanLuyen));
   lay('dung-q').addEventListener('click', chay(dungHoatAnh));
   lay('chay-thu-q').addEventListener('click', chay(chayThuCoHoatAnh));
+  lay('hien-ban-do').addEventListener('change', chay(veLuoi));
   datBan({ o: BAN_MAU.map((d) => [...d].map((c) => kyHieu[c] ?? 'trong')) });
 }

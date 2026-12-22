@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 2A.2 Xong (Huy): `modules/tu-choi/q-learning.ts`. 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy bấm thử trang test; 2A.3 bản đồ trí nhớ, chạy thử, báo bàn đã đổi. Người A làm 1.2
+- **Làm tới bước:** 2A.3 Xong (Huy): `modules/tu-choi/tri-nho.ts`. 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2A.4: khuôn module Tự chơi, xuất/nhập .hlm (Q-table kèm bàn cờ, luật, tham số, hạt giống; BR-C06), kiểm Zod khi mở, nghiệm thu mục 8.4. Người A làm 1.2
 - **Đang vướng:** không
 - **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -17,7 +17,7 @@
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 3/7 |
-| 2A. Tự chơi | 2/4 |
+| 2A. Tự chơi | 3/4 |
 | 2B. Dự đoán | 1/5 |
 | 2C. Đọc | 0/5 |
 | 2D. Nhìn | 0/4 |
@@ -25,7 +25,7 @@
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **7/43** |
+| **Tổng** | **8/43** |
 
 ## Từng việc
 
@@ -55,7 +55,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 2A.1 | Bàn cờ, kiểm tra có đường tới đích, chỉ ra vật cản đang chặn | Xong | 2026-12-22 | P32; nút thử ở mục 6 trang test |
 | 2A.2 | Q-learning, trả đường đi từng lượt và tổng điểm | Xong | 2026-12-22 | P33; bộ sinh số có hạt giống ở chung/ngau-nhien.ts |
-| 2A.3 | Bản đồ trí nhớ, chạy thử, báo khi bàn cờ đã đổi sau huấn luyện | Chưa | |  |
+| 2A.3 | Bản đồ trí nhớ, chạy thử, báo khi bàn cờ đã đổi sau huấn luyện | Xong | 2026-12-22 | Mũi tên khớp đường chạy thử; trang test có ô hiện bản đồ |
 | 2A.4 | Xuất/nhập (BR-C06) và nghiệm thu mục 8.4 | Chưa | |  |
 
 ### 2B. Dự đoán
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 2A.3 | Bản đồ trí nhớ, so bàn, cảnh báo 7a; mũi tên trên trang test | 319 + 16 qua | 2A.4 |
 | 2026-12-22 | giao diện | Trang test: menu trái, thẻ, hộp báo, nhãn trạng thái, bàn cờ lưới bấm được, biểu đồ điểm, hoạt ảnh chạy thử | 312 + 16 qua | Bấm thử, 2A.3 |
 | 2026-12-22 | 2A.2 | Q-learning, chạy thử, bộ sinh số có hạt giống; đo cách giảm độ tò mò; P33 | 312 + 16 qua | Giao diện trang test, 2A.3 |
 | 2026-12-22 | 2A.1 | Bàn cờ: kích thước, 1 xe 1 đích, đường ngắn nhất, vật cản đang chặn; mục 6 trang test; P32 | 285 + 16 qua | 2A.2 |
