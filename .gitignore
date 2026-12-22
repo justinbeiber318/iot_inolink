@@ -35,3 +35,6 @@ playwright-report/
 .idea/
 .DS_Store
 Thumbs.db
+
+# File khóa tạm của Excel, Word khi đang mở file
+~$*
