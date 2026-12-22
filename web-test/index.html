@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Trang test tạm: Huấn luyện máy</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 1rem auto; max-width: 70rem; padding: 0 1rem; }
+      section { border: 1px solid #ccc; border-radius: 6px; margin: 1rem 0; padding: 0.5rem 1rem; }
+      h2 { font-size: 1.1rem; }
+      pre { background: #f6f6f6; padding: 0.5rem; white-space: pre-wrap; max-height: 20rem; overflow: auto; }
+      pre.loi { background: #fde8e8; }
+      button, select, input { margin: 0.2rem; }
+      table { border-collapse: collapse; font-size: 0.9rem; }
+      td, th { border: 1px solid #ccc; padding: 2px 6px; }
+      td.o-loi { background: #f8b4b4; }
+      .ghi-chu { color: #666; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Trang test tạm</h1>
+    <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
+
+    <section>
+      <h2>1. Chọn chức năng</h2>
+      <select id="chuc-nang"></select>
+      <span class="ghi-chu">Dùng cho Bắt đầu mới, xuất và nhập file .hlm.</span>
+    </section>
+
+    <section>
+      <h2>2. Kho bài trên máy (IndexedDB)</h2>
+      <label>Vùng <input id="vung" value="khach" size="12" /></label>
+      <button id="mo-kho">Mở kho</button>
+      <button id="tiep-tuc">Tiếp tục</button>
+      <button id="bat-dau-moi">Bắt đầu mới</button>
+      <br />
+      <label>Khóa <input id="khoa" value="mau/1" size="16" /></label>
+      <label>Giá trị JSON <input id="gia-tri" value='{"so": 1}' size="24" /></label>
+      <button id="ghi">Ghi</button>
+      <button id="doc">Đọc</button>
+      <button id="xoa">Xóa</button>
+      <button id="cac-khoa">Các khóa</button>
+      <br />
+      <label><input type="checkbox" id="kem-mau-xuat" /> kèm mẫu</label>
+      <button id="danh-dau-xuat">Đánh dấu đã xuất</button>
+      <button id="kiem-tra-ket-thuc">Kiểm tra trước khi Kết thúc</button>
+      <button id="ket-thuc">Kết thúc</button>
+      <pre id="kq-kho">Chưa mở kho.</pre>
+    </section>
+
+    <section>
+      <h2>3. Đọc bảng (.xlsx, .xls, .csv) và kiểm tra bảng Dự đoán</h2>
+      <input type="file" id="tep-bang" accept=".xlsx,.xls,.csv" />
+      <button id="doc-bang">Đọc bảng</button>
+      <br />
+      <textarea id="bang-go-tay" rows="3" cols="60">Nhiệt độ;Mưa
+25,5;Có
+30;Không</textarea>
+      <button id="tao-bang">Tạo bảng gõ tay</button>
+      <div id="chon-cot"></div>
+      <label>Bỏ dòng (số dòng trong file, cách nhau dấu phẩy) <input id="bo-dong" size="16" /></label>
+      <button id="kiem-tra-bang">Kiểm tra bảng Dự đoán</button>
+      <div id="bang" style="overflow: auto; max-height: 24rem"></div>
+      <pre id="kq-bang">Chưa đọc bảng.</pre>
+    </section>
+
+    <section>
+      <h2>4. File .hlm: xuất và nhập</h2>
+      <p class="ghi-chu">Gói mô hình: tên tệp → nội dung chữ. Mẫu chỉ được ghi khi tích "kèm mẫu".</p>
+      <textarea id="goi-json" rows="4" cols="80">{"tep": {"mo-hinh.json": "{\"trungBinh\": 2}"}, "tenLop": ["Lớn hơn", "Nhỏ hơn"], "moHinhNen": null}</textarea>
+      <br />
+      <textarea id="mau-json" rows="2" cols="80">{"lop-1/1.txt": "mẫu số 1"}</textarea>
+      <br />
+      <label><input type="checkbox" id="kem-mau" /> kèm mẫu</label>
+      <button id="xuat-hlm">Xuất file .hlm</button>
+      <input type="file" id="tep-hlm" accept=".hlm" />
+      <label><input type="checkbox" id="loc-chuc-nang" checked /> chỉ nhận file của chức năng đang chọn</label>
+      <button id="nhap-hlm">Nhập file .hlm</button>
+      <pre id="kq-hlm">Chưa xuất hay nhập.</pre>
+    </section>
+
+    <section>
+      <h2>5. Module giả: chạy trọn vòng</h2>
+      <p class="ghi-chu">Kiểm tra → huấn luyện (dừng được) → dự đoán → xuất → nhập → kết thúc. Thay bằng module thật khi có.</p>
+      <label>Dữ liệu <input id="du-lieu-gia" value="1, 2, 3, 4, 5" size="20" /></label>
+      <button id="kiem-tra-gia">Kiểm tra</button>
+      <button id="huan-luyen-gia">Huấn luyện</button>
+      <button id="dung-gia">Dừng</button>
+      <label>Số mới <input id="so-moi" value="4" size="4" /></label>
+      <button id="du-doan-gia">Dự đoán</button>
+      <button id="xuat-gia">Xuất .hlm</button>
+      <input type="file" id="tep-gia" accept=".hlm" />
+      <button id="nhap-gia">Nhập .hlm</button>
+      <button id="ket-thuc-gia">Kết thúc</button>
+      <pre id="kq-gia">Chưa chạy.</pre>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

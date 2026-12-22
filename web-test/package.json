@@ -1,0 +1,24 @@
+{
+  "name": "@huan-luyen-may/web-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trang test tạm để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@huan-luyen-may/thu-vien": "*"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

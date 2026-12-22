@@ -1,0 +1,280 @@
+/**
+ * Trang test tạm (quy tắc 8): nút bấm gọi thẳng hàm của thư viện và hiện dữ liệu vào ra. Không đặt
+ * logic nghiệp vụ ở đây. Chữ do học sinh hay file lạ đặt luôn hiện bằng textContent (I4).
+ */
+import {
+  CAC_CHUC_NANG,
+  chuanBiBangDuDoan,
+  docBang,
+  docFileHlm,
+  LoiHuanLuyenMay,
+  moKho,
+  phanTichCot,
+  taoBang,
+  taoFileHlm,
+  TEN_CHUC_NANG,
+  type Bang,
+  type GoiMoHinh,
+  type IdChucNang,
+  type KhoBai,
+} from '@huan-luyen-may/thu-vien';
+import { docTep, ghiKetQua, khiBam, lay, tao, taiVe } from './giao-dien.js';
+import { moduleGia, type MoHinhGia } from './module-gia.js';
+
+const enc = new TextEncoder();
+
+// ---------- 1. Chọn chức năng ----------
+const chonChucNang = lay<HTMLSelectElement>('chuc-nang');
+for (const id of CAC_CHUC_NANG) chonChucNang.append(tao('option', `${TEN_CHUC_NANG[id]} (${id})`, { value: id }));
+const chucNang = () => chonChucNang.value as IdChucNang;
+
+// ---------- 2. Kho bài ----------
+const kqKho = lay('kq-kho');
+let kho: KhoBai | undefined;
+const canKho = (): KhoBai => {
+  if (kho === undefined) throw new LoiHuanLuyenMay({ ma: 'BR-S05', thongBao: 'Hãy bấm Mở kho trước.' });
+  return kho;
+};
+const trangThaiKho = (them: Record<string, unknown> = {}) => {
+  const k = canKho();
+  return { vung: k.vung, tinhTrang: k.tinhTrang(), trangThaiXuat: k.trangThaiXuat(), banSua: k.banSua(), canhBao: k.canhBaoKhiKetThuc(), ...them };
+};
+
+khiBam('mo-kho', kqKho, async () => {
+  const moi = await moKho(lay<HTMLInputElement>('vung').value); // lỗi thì kho cũ giữ nguyên
+  kho?.dong();
+  kho = moi;
+  return trangThaiKho();
+});
+khiBam('tiep-tuc', kqKho, async () => {
+  await canKho().tiepTuc();
+  return trangThaiKho();
+});
+khiBam('bat-dau-moi', kqKho, async () => {
+  await canKho().batDauMoi(chucNang());
+  return trangThaiKho();
+});
+khiBam('ghi', kqKho, async () => {
+  await canKho().ghi(lay<HTMLInputElement>('khoa').value, JSON.parse(lay<HTMLInputElement>('gia-tri').value) as unknown);
+  return trangThaiKho();
+});
+khiBam('doc', kqKho, async () => trangThaiKho({ giaTri: await canKho().doc(lay<HTMLInputElement>('khoa').value) }));
+khiBam('xoa', kqKho, async () => {
+  await canKho().xoa(lay<HTMLInputElement>('khoa').value);
+  return trangThaiKho();
+});
+khiBam('cac-khoa', kqKho, async () => trangThaiKho({ cacKhoa: await canKho().cacKhoa() }));
+khiBam('danh-dau-xuat', kqKho, async () => {
+  const k = canKho();
+  const daDanhDau = await k.danhDauDaXuat({ kemMau: lay<HTMLInputElement>('kem-mau-xuat').checked, banSua: k.banSua() });
+  return trangThaiKho({ daDanhDau });
+});
+khiBam('kiem-tra-ket-thuc', kqKho, async () => trangThaiKho({ kiemTraTruocKhiKetThuc: await canKho().kiemTraTruocKhiKetThuc() }));
+khiBam('ket-thuc', kqKho, async () => ({ ketThuc: await ketThucBai(), ...(kho === undefined ? {} : trangThaiKho()) }));
+// BR-S02: tắt tab khi chưa lưu thì trình duyệt hỏi bằng câu mặc định.
+window.addEventListener('beforeunload', (su) => {
+  if (kho?.canhBaoKhiKetThuc() === 'chua-luu') {
+    su.preventDefault();
+    su.returnValue = ''; // Chrome trước bản 119 cần dòng này mới hiện cảnh báo
+  }
+});
+
+// ---------- 3. Đọc bảng ----------
+const kqBang = lay('kq-bang');
+let bang: Bang | undefined;
+
+function veBang(b: Bang, oLoi: ReadonlySet<string> = new Set()): void {
+  const bangHtml = tao('table');
+  const dauBang = tao('tr');
+  dauBang.append(tao('th', 'Dòng'), ...b.tenCot.map((ten) => tao('th', ten)));
+  bangHtml.append(dauBang);
+  b.dong.forEach((dong, i) => {
+    const soDong = b.soDongTrongFile[i] ?? 0;
+    const tr = tao('tr');
+    tr.append(tao('td', String(soDong)));
+    dong.forEach((o, cot) => {
+      const td = tao('td', o === null ? '' : String(o));
+      if (oLoi.has(`${soDong}|${b.tenCot[cot] ?? ''}`)) td.classList.add('o-loi');
+      tr.append(td);
+    });
+    bangHtml.append(tr);
+  });
+  lay('bang').replaceChildren(bangHtml);
+}
+
+function veChonCot(b: Bang): void {
+  const khung = lay('chon-cot');
+  khung.replaceChildren(tao('span', 'Đầu vào / cần đoán: '));
+  for (const cot of phanTichCot(b)) {
+    const nhan = tao('label');
+    const vao = tao('input', undefined, { type: 'checkbox', name: 'cot-vao', value: cot.ten });
+    const doan = tao('input', undefined, { type: 'radio', name: 'cot-doan', value: cot.ten });
+    nhan.append(vao, doan, document.createTextNode(` ${cot.ten} (${cot.kieu}, ${cot.soGiaTri} giá trị${cot.lamDauVaoDuoc ? '' : ', không làm đầu vào được'}) `));
+    khung.append(nhan);
+  }
+}
+
+khiBam('doc-bang', kqBang, async () => {
+  const { ten, duLieu } = await docTep(lay<HTMLInputElement>('tep-bang'));
+  bang = await docBang(duLieu, ten);
+  veBang(bang);
+  veChonCot(bang);
+  return { tenCot: bang.tenCot, soDong: bang.dong.length, cotTrongFile: bang.cotTrongFile };
+});
+khiBam('tao-bang', kqBang, () => {
+  // UC-D1 gõ tay: dòng đầu là tên cột, các ô cách nhau dấu chấm phẩy.
+  const [dau = '', ...dong] = lay<HTMLTextAreaElement>('bang-go-tay').value.split('\n').filter((d) => d.trim() !== '');
+  bang = taoBang(
+    dau.split(';').map((s) => s.trim()),
+    dong.map((d) => d.split(';').map((s) => (s.trim() === '' ? null : s.trim()))),
+  );
+  veBang(bang);
+  veChonCot(bang);
+  return Promise.resolve({ tenCot: bang.tenCot, soDong: bang.dong.length });
+});
+khiBam('kiem-tra-bang', kqBang, () => {
+  if (bang === undefined) return Promise.reject(new Error('Hãy đọc bảng trước.'));
+  const cotVao = [...document.querySelectorAll<HTMLInputElement>('input[name="cot-vao"]:checked')].map((o) => o.value);
+  const cotDoan = document.querySelector<HTMLInputElement>('input[name="cot-doan"]:checked')?.value ?? '';
+  const boDong = lay<HTMLInputElement>('bo-dong')
+    .value.split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+  const { ketQua, bang: duLieu } = chuanBiBangDuDoan(bang, { cotVao, cotDoan, boDong });
+  veBang(bang, new Set(ketQua.loi.flatMap((l) => (l.viTri?.dong === undefined ? [] : [`${l.viTri.dong}|${l.viTri.cot ?? ''}`]))));
+  return Promise.resolve(
+    ketQua.hopLe
+      ? { hopLe: true, cotVao: duLieu?.cotVao, lop: duLieu?.lop, soDong: duLieu?.x.length, haiDongDau: duLieu?.x.slice(0, 2) }
+      : { hopLe: false, loi: ketQua.loi.map((l) => ({ ma: l.ma, thongBao: l.thongBao, viTri: l.viTri })) },
+  );
+});
+
+// ---------- 4. File .hlm ----------
+const kqHlm = lay('kq-hlm');
+
+function docGoiJson(): GoiMoHinh {
+  const tho = JSON.parse(lay<HTMLTextAreaElement>('goi-json').value) as {
+    tep: Record<string, string>;
+    tenLop: string[];
+    moHinhNen: string | null;
+  };
+  return {
+    tep: Object.fromEntries(Object.entries(tho.tep).map(([ten, chu]) => [ten, enc.encode(chu)])),
+    tenLop: tho.tenLop,
+    moHinhNen: tho.moHinhNen,
+  };
+}
+
+/** Sau khi xuất: ghi nhớ object URL để Kết thúc thu hồi, và đánh dấu đã xuất nếu kho đang mở bài. */
+async function sauKhiXuat(
+  url: string,
+  kemMau: boolean,
+  banSuaLucXuat: number | undefined,
+  chucNangXuat: IdChucNang,
+): Promise<unknown> {
+  if (kho === undefined) {
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    return 'Kho chưa mở: không đánh dấu đã xuất.';
+  }
+  kho.ghiNhoObjectUrl(url);
+  const tinhTrang = kho.tinhTrang();
+  if (banSuaLucXuat === undefined || tinhTrang.loai !== 'dang-mo') return 'Kho chưa mở bài: không đánh dấu đã xuất.';
+  if (tinhTrang.chucNang !== chucNangXuat) return 'File xuất không phải của bài trong kho: không đánh dấu đã xuất.';
+  return { daDanhDauDaXuat: await kho.danhDauDaXuat({ kemMau, banSua: banSuaLucXuat }) };
+}
+
+khiBam('xuat-hlm', kqHlm, async () => {
+  const kemMau = lay<HTMLInputElement>('kem-mau').checked;
+  const banSuaLucXuat = kho?.tinhTrang().loai === 'dang-mo' ? kho.banSua() : undefined;
+  const mauTho = JSON.parse(lay<HTMLTextAreaElement>('mau-json').value) as Record<string, string>;
+  const file = await taoFileHlm({
+    chucNang: chucNang(),
+    goi: docGoiJson(),
+    mau: Object.fromEntries(Object.entries(mauTho).map(([ten, chu]) => [ten, enc.encode(chu)])),
+    kemDuLieuMau: kemMau,
+  });
+  const url = taiVe(file, `bai-${chucNang()}.hlm`);
+  return { kichThuoc: file.length, khoBai: await sauKhiXuat(url, kemMau, banSuaLucXuat, chucNang()) };
+});
+khiBam('nhap-hlm', kqHlm, async () => {
+  const { duLieu } = await docTep(lay<HTMLInputElement>('tep-hlm'));
+  const locChucNang = lay<HTMLInputElement>('loc-chuc-nang').checked;
+  const ket = await docFileHlm(duLieu, locChucNang ? { chucNang: chucNang() } : {});
+  return { manifest: ket.manifest, tepMoHinh: ket.goi.tep, mau: ket.mau };
+});
+
+// ---------- 5. Module giả ----------
+const kqGia = lay('kq-gia');
+let moHinhGia: MoHinhGia | undefined;
+let dieuKhien: AbortController | undefined;
+const duLieuGia = () =>
+  lay<HTMLInputElement>('du-lieu-gia')
+    .value.split(',')
+    .map((s) => s.trim())
+    .filter((s) => s !== '')
+    .map(Number);
+const canMoHinh = (): MoHinhGia => {
+  if (moHinhGia === undefined) throw new LoiHuanLuyenMay({ ma: 'UC-K1', thongBao: 'Chưa có mô hình: hãy huấn luyện hoặc nhập file.' });
+  return moHinhGia;
+};
+
+khiBam('kiem-tra-gia', kqGia, () => Promise.resolve(moduleGia.kiemTraDuLieu(duLieuGia())));
+khiBam('huan-luyen-gia', kqGia, async () => {
+  const duLieu = duLieuGia();
+  const kiemTra = moduleGia.kiemTraDuLieu(duLieu);
+  if (!kiemTra.hopLe) return kiemTra;
+  dieuKhien?.abort(); // bấm Huấn luyện lần nữa thì hủy lần đang chạy
+  const dieuKhienLanNay = new AbortController();
+  dieuKhien = dieuKhienLanNay;
+  // NFR-04, BA 6a: dừng thì giữ mô hình lần trước.
+  const moi = await moduleGia.huanLuyen(duLieu, (p) => ghiKetQua(kqGia, { dangHuanLuyen: p }), dieuKhienLanNay.signal);
+  if (dieuKhien !== dieuKhienLanNay) {
+    moduleGia.giaiPhong(moi); // đã Kết thúc hoặc có lần huấn luyện mới trong lúc chạy: bỏ kết quả này
+    return { boQua: 'Lần huấn luyện này đã bị thay hoặc bài đã kết thúc.' };
+  }
+  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
+  moHinhGia = moi;
+  if (kho?.tinhTrang().loai === 'dang-mo') await kho.ghi('mo-hinh-gia', moi);
+  return { moHinh: moi };
+});
+khiBam('dung-gia', kqGia, () => {
+  dieuKhien?.abort();
+  return Promise.resolve(undefined);
+});
+khiBam('du-doan-gia', kqGia, async () => ({
+  ketQua: await moduleGia.duDoan(canMoHinh(), Number(lay<HTMLInputElement>('so-moi').value)),
+}));
+khiBam('xuat-gia', kqGia, async () => {
+  const banSuaLucXuat = kho?.tinhTrang().loai === 'dang-mo' ? kho.banSua() : undefined;
+  const file = await taoFileHlm({ chucNang: moduleGia.id, goi: await moduleGia.dongGoiMoHinh(canMoHinh()) });
+  const url = taiVe(file, 'module-gia.hlm');
+  return { kichThuoc: file.length, khoBai: await sauKhiXuat(url, false, banSuaLucXuat, moduleGia.id) };
+});
+khiBam('nhap-gia', kqGia, async () => {
+  const { duLieu } = await docTep(lay<HTMLInputElement>('tep-gia'));
+  const ket = await docFileHlm(duLieu, { chucNang: moduleGia.id });
+  const moi = await moduleGia.moGoiMoHinh(ket.goi); // quy tắc 6: mở gói xong mới thay mô hình đang có
+  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
+  moHinhGia = moi;
+  if (kho?.tinhTrang().loai === 'dang-mo') await kho.ghi('mo-hinh-gia', moi);
+  return { manifest: ket.manifest, moHinh: moi };
+});
+khiBam('ket-thuc-gia', kqGia, async () => ({ ketThuc: await ketThucBai(), kho: kho === undefined ? 'chưa mở' : kho.tinhTrang() }));
+
+/**
+ * Một cách Kết thúc cho cả trang (BR-S02, P6, BR-S03, quy tắc 6): dừng huấn luyện đang chạy, hỏi
+ * hoặc nhắc theo trạng thái lưu, giải phóng mô hình trong bộ nhớ, rồi xóa bài trên máy.
+ */
+async function ketThucBai(): Promise<string> {
+  const canhBao = kho === undefined ? 'khong' : await kho.kiemTraTruocKhiKetThuc();
+  if (canhBao === 'chua-luu' && !confirm('Bạn chưa lưu bài. Thoát không lưu? (BR-S02, trang test chỉ hỏi có/không)')) {
+    return 'Quay lại, bài giữ nguyên';
+  }
+  if (canhBao === 'chua-xuat-mau') alert('Mẫu chưa được lưu. Muốn học tiếp buổi sau, hãy xuất kèm dữ liệu mẫu (P6, BR-S04).');
+  dieuKhien?.abort();
+  dieuKhien = undefined;
+  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
+  moHinhGia = undefined;
+  await kho?.ketThuc();
+  return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
+}

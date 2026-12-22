@@ -6,7 +6,7 @@ Bản nháp do Claude viết từ BA và `docs/DAC-TA-NHIN-DOC.md` lúc mới c�
 ## System
 Thư viện TypeScript chạy học máy trong trình duyệt của học sinh, và một backend FastAPI chỉ lưu, trả, xóa file `.hlm`.
 Web thật import thư viện, server thật gọi backend bằng một khóa API chung. Chưa có tài khoản và phân quyền người dùng.
-Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/` và `docs/` không đưa lên bản thật.
+Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/` và `docs/` không đưa lên bản thật (assumed: `npm run build` chỉ build `thu-vien`, `web-test` không có lệnh build; CI và deploy ở việc 4.2 phải loại `web-test`).
 
 ## Principals
 - P1 Người gửi file: bất kỳ ai đưa file `.hlm`, Excel, ảnh, âm thanh, câu chữ cho học sinh. Controls: toàn bộ nội dung file. Trusted for: nothing.
@@ -54,7 +54,7 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P1, P2
 - input: file Excel/CSV, ảnh, khung hình webcam, âm thanh, câu mẫu, tên cột, tên lớp
 - invariants:
-  - I4 Tên cột, tên lớp, tên nhóm luôn được hiển thị dạng text (assumed). Enforced: `web-test/`.
+  - I4 Tên cột, tên lớp, tên nhóm luôn được hiển thị dạng text. Enforced: `web-test/eslint.config.js` (cấm innerHTML, outerHTML, insertAdjacentHTML, document.write/writeln, setHTMLUnsafe, createContextualFragment; chỉ áp cho `src/**/*.ts`), có test ở `web-test/tests/quy-tac-eslint.test.ts`. Giao diện thật phải giữ luật này (assumed).
   - I13 File bảng tối đa 5 MB; .xlsx là zip nên đếm byte giải nén thật theo đúng đường SheetJS đọc (mục lục cuối file, từng offset, tới hết luồng nén, cộng dồn mọi mục), dừng ở 50 MB trước khi đưa cho SheetJS; kích thước khai báo không quá 50 MB, không nhận ZIP64; số dòng tính theo dòng tuyệt đối trong trang, dùng `!fullref` (.xlsx/.xls, dựa vào `<dimension>` của file) hoặc việc đọc chạm dòng cuối cho phép (CSV), nên không âm thầm bỏ dòng; file .xlsx ghi `<dimension>` thiếu thì có thể bị cắt (assumed hiếm, Excel và LibreOffice ghi đúng); tối đa 50 cột, ô 500 ký tự; không tính công thức, không đọc macro. Enforced: `thu-vien/src/chung/doc-bang.ts`.
   - I14 Bảng chỉ trả mảng, không dùng tên cột làm khóa object. Enforced: `thu-vien/src/chung/doc-bang.ts` (`Bang`), `thu-vien/src/modules/du-doan/kiem-tra-bang.ts` (dùng `Set`, `Map`, `indexOf`).
 - sinks: DOM, thư viện đọc Excel

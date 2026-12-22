@@ -69,7 +69,7 @@ Thứ tự theo P19. Đọc và Nhìn đặc tả ở `docs/DAC-TA-NHIN-DOC.md`.
 - 4.2 CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit (NFR-01)
 - 4.3 Thử máy thật: có GPU, không GPU, máy phòng tin học cũ (NFR-15, H4, người làm)
 - 4.4 Rà lại mọi NFR ở BA mục 11 (NFR-07, 09, 13, 14)
-- 4.5 Rà bảo mật toàn bộ bằng `/review-code toan-bo`, sửa hết lỗi nghiêm trọng (NFR-10)
+- 4.5 Rà bảo mật toàn bộ: cài lại skill security-audit, chạy full audit, sửa hết lỗi nghiêm trọng (NFR-10, P31)
 
 ## Để sau
 Tài khoản, phân quyền, chia sẻ, giao diện thật, đóng gói app, huấn luyện trên server.

@@ -10,17 +10,7 @@ Luôn đọc `docs/TIEN-DO.md` trước. Chọn phần theo yêu cầu. Để tr
 
 ## A. Khảo sát (`khao-sat`)
 
-Không sửa code ứng dụng.
-
-1. Tìm trong repo, ghi kèm đường dẫn làm bằng chứng:
-   - Lệnh dev, build, test, lint. Chạy thử build và test để biết tình trạng ban đầu.
-   - Dạy máy nhìn, Dạy máy đọc được làm lại (Q6). Nếu repo có code cũ thì chỉ ghi lại để tham khảo, không bọc.
-   - Backend JS: danh sách API, nơi lưu dữ liệu, ai đang gọi.
-2. Điền lệnh thật vào mục "Cấu trúc và lệnh" của `CLAUDE.md`, bỏ dòng "CHƯA KHẢO SÁT". Sửa `docs/CAU-TRUC.md` theo repo thật.
-3. Ghi câu trả lời tìm được vào mục 4 của `docs/QUYET-DINH.md`.
-4. Cập nhật `docs/TIEN-DO.md`. Báo hiện trạng, chỗ lệch với quyết định, câu còn phải hỏi. Dừng, chờ người dùng đồng ý.
-
-Không thấy code cũ thì hỏi nó ở đâu. Các việc không cần code cũ vẫn làm được.
+Đã làm xong ở việc 0.1. Chỉ chạy lại khi repo đổi lớn: tìm lệnh dev, build, test, lint thật, ghi vào mục "Cấu trúc và lệnh" của `CLAUDE.md` và `docs/CAU-TRUC.md`, ghi câu trả lời vào mục 4 của `docs/QUYET-DINH.md`, rồi dừng chờ người dùng đồng ý. Không sửa code.
 
 ## B. Làm một việc (mã việc)
 
@@ -29,7 +19,7 @@ Không thấy code cũ thì hỏi nó ở đâu. Các việc không cần code c
 3. Viết test cho từng quy tắc và luồng ngoại lệ. Chạy để thấy đỏ đúng lý do.
 4. Viết code cho test xanh. Không lấn sang việc khác.
 5. Chạy toàn bộ test, kiểm tra kiểu, lint. Thêm nút thử vào trang test nếu cần bấm tay.
-6. Chạy skill `review-code` cho phần vừa làm. Có lỗi nghiêm trọng thì sửa rồi review lại. Việc chưa Xong khi kết luận còn là Chưa đạt.
+6. Chạy skill `review-code` cho phần vừa làm (mặc định tự review, chỉ gọi một subagent khi chạm vùng nhạy cảm). Có lỗi nghiêm trọng thì sửa rồi review lại. Việc chưa Xong khi kết luận còn là Chưa đạt.
 7. Lưu tiến độ theo phần E.
 8. Báo lại: kết quả review, đã làm gì, phương án P nào đang dùng, còn gì chưa kiểm.
 
@@ -66,4 +56,4 @@ Lưu tiến độ, làm cuối mỗi việc và mỗi khi dừng giữa chừng:
 1. Đổi trạng thái việc, ghi ngày và phần chưa kiểm được.
 2. Đếm lại bảng Tổng quan từ bảng việc, không cộng nhẩm.
 3. Viết lại mục "Đang ở đâu" cho phiên sau.
-4. Thêm một dòng nhật ký, kèm số test qua và trượt.
+4. Thêm một dòng nhật ký ngắn (dưới 200 ký tự), kèm số test qua và trượt của cả hai workspace.

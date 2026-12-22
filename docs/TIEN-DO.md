@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.5 Xong (Huy): `chung/luu-tru/` lưu bài theo vùng trong IndexedDB, khóa bài cũ (P7), hai trạng thái xuất (P6), số bản sửa, mã bài, `ketThuc()`
-- **Bước tiếp theo:** Huy làm 1.7 (trang test tạm) theo PHAN-CONG, hoặc 2A.1 (bàn cờ Tự chơi). Người A làm 1.2. Backend (3.1) dùng PostgreSQL (P14)
+- **Làm tới bước:** 1.7 Chờ kiểm tay (Huy): trang test ở `web-test/`, chưa bấm thử trên trình duyệt thật
+- **Bước tiếp theo:** Huy bấm thử 1.7 rồi ghi Xong; sau đó 2A.1 (bàn cờ Tự chơi). Người A làm 1.2
 - **Đang vướng:** không
 - **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -47,7 +47,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Chưa | |  |
-| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chưa | |  |
+| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chờ kiểm tay | | Code, test, review xong. Cần chạy `npm run dev`, mở http://localhost:5173, bấm qua 5 mục (nhất là mục 5: module giả chạy trọn vòng) trên Chrome |
 
 ### 2A. Tự chơi
 
@@ -122,7 +122,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Chưa | |  |
 | 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
 | 4.4 | Rà lại mọi NFR ở BA mục 11 | Chưa | |  |
-| 4.5 | Rà bảo mật toàn bộ bằng `/review-code toan-bo` | Chưa | | Tốn token, hỏi trước khi chạy |
+| 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Chưa | | Tốn token, hỏi trước khi chạy (P31) |
 
 ## Nhật ký
 
@@ -130,15 +130,12 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-22 | 1.5 | Người dùng chốt PostgreSQL cho backend (P14) và lớp IndexedDB tự viết (P30); chung/luu-tru: vùng, khóa bài cũ, hết hạn 4 giờ cho vùng khách, hai trạng thái xuất, số bản sửa, mã bài, số thế hệ, đổi lỗi IndexedDB sang lỗi có mã, ketThuc; review đủ 5 vai, sửa 1 nghiêm trọng (bài sống lại khi Kết thúc lúc đang lưu) và các lỗi nhiều tab | 265 qua, 0 trượt; typecheck, lint, build qua | 1.7 hoặc 2A.1 |
-| 2026-12-22 | 2B.2 | SheetJS 0.20.3 từ cdn (P28); doc-bang (chặn zip bomb theo mục lục như SheetJS, kích thước khai báo, ZIP64, CSV UTF-8 tự chọn dấu phân cách, không cắt dòng âm thầm, cột thật trong file); kiem-tra-bang (BR-D01–D03, UC-D2, UC-D3 3a/3b, số mơ hồ, viết khác nhau); review đủ 5 vai, sửa 1 nghiêm trọng, 1 lỗ bảo mật, nhiều cảnh báo; P29 | 228 qua, 0 trượt; typecheck, lint, build qua | 1.5 hoặc 2A.1 |
-| 2026-12-22 | 1.4 | chung/hlm: taoFileHlm, docFileHlm (fflate theo luồng, đếm byte thật, Zod strict, tên tệp, phiên bản, chức năng, mô hình nền, mục lục và CRC-32); review đủ 5 vai, sửa 2 cảnh báo file hỏng/cắt cụt và các gợi ý; P27 | 146 qua, 0 trượt; typecheck, lint, build qua | 2B.2 |
-| 2026-12-22 | 1.1 | npm workspaces, thu-vien (TS 6.0 NodeNext, ESLint 10, Vitest 5), khuôn module, LoiHuanLuyenMay và baoCaoLoi, CAU_HINH, luật ESLint kiến trúc; review đủ 5 vai, sửa 13 điểm; P25, P26; lập PHAN-CONG.xlsx | 72 qua, 0 trượt; typecheck, lint, build qua | Làm 1.2 (A) và 1.4 (B) song song |
-| 2026-12-22 | 0.1 | Người dùng đồng ý P22–P24, không có backend JS (Q8): bỏ việc 3.2 cũ, đánh số lại 3.2–3.3; 0.1 Xong | Chưa có test | Làm 1.1 |
-| 2026-12-22 | 0.1 | Khảo sát: repo chỉ có tài liệu, không có code cũ hay backend JS; công cụ trên máy; TS phải là 6.0.x; ghi P22–P24, lệnh dự kiến | Chưa có test (chưa có code) | Chờ đồng ý P22–P24, H2; rồi làm 1.1 |
-| 2026-12-22 | 0.1 | Thêm skill review-code, security-audit (đã đối chiếu bản gốc Cloudflare ff8913c), docs/threat-model.md (thêm Nhìn, Đọc), việc 4.5, P21 | Test skill: 463 qua, 43 trượt do Windows, 50 bỏ qua | Hỏi H2, chạy khảo sát |
-| 2026-12-22 | 0.1 | Ghi Q6 (làm lại Nhìn, Đọc), Q7 (remote GitHub), P17–P20; viết docs/DAC-TA-NHIN-DOC.md; thêm 2C Đọc, 2D Nhìn, đánh số lại Chia nhóm 2E, Nghe 2F | Chưa có test | Hỏi H2, chạy khảo sát |
-| 2026-12-22 | 0.1 | git init (nhánh main, Git LFS cho mô hình), .gitignore, .gitattributes; gộp bộ tài liệu mới vào gốc repo, đặt file BA .docx vào docs/ba/ | Chưa có test | Chạy khảo sát; hỏi H1, H2 |
+| 2026-12-22 | dọn | Bỏ skill security-audit, viết gọn review-code và trien-khai, gộp nhật ký (P31) | 265 + 16 qua | Bấm thử 1.7 |
+| 2026-12-22 | 1.7 | web-test (Vite) 5 mục, module giả trọn vòng, lint I4/P1 | 265 + 16 qua | Bấm thử trên trình duyệt |
+| 2026-12-22 | 1.5 | chung/luu-tru: vùng, khóa bài cũ, hai trạng thái xuất, số bản sửa, mã bài, ketThuc; P14 PostgreSQL, P30 | 265 qua | |
+| 2026-12-22 | 2B.2 | doc-bang (SheetJS 0.20.3, chặn zip bomb, CSV), kiem-tra-bang Dự đoán; P28, P29 | 228 qua | |
+| 2026-12-22 | 1.4 | chung/hlm đọc ghi .hlm, chống zip bomb, mục lục và CRC-32; P27 | 146 qua | |
+| 2026-12-22 | 0.1–1.1 | Lập repo, tài liệu, Q6–Q8, P17–P26, phân công 2 người; khung thư viện, khuôn module, lỗi, cấu hình, ESLint | 72 qua | |
 
 ## Cách ghi
 

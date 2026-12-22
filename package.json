@@ -3,16 +3,18 @@
   "private": true,
   "description": "Huấn luyện máy: thư viện học máy chạy trong trình duyệt và backend lưu bài",
   "workspaces": [
-    "thu-vien"
+    "thu-vien",
+    "web-test"
   ],
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
+    "dev": "npm run dev --workspace web-test",
     "build": "npm run build --workspace thu-vien",
-    "test": "npm test --workspace thu-vien",
-    "typecheck": "npm run typecheck --workspace thu-vien",
-    "lint": "npm run lint --workspace thu-vien",
+    "test": "npm test --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
     "check": "npm run typecheck && npm run lint && npm test"
   }
 }
