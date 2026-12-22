@@ -1,0 +1,67 @@
+# Quyết định
+
+File này **thắng BA** ở những chỗ khác nhau. Chỗ không nhắc tới thì theo `docs/ba/`.
+
+## 1. Đã chốt (22/12/2026)
+
+| Mã | Quyết định |
+| --- | --- |
+| Q1 | Học máy chạy hết trên máy học sinh bằng TensorFlow.js, dùng GPU của máy đó. Server không huấn luyện, không dự đoán. |
+| Q2 | Backend chuyển từ JS sang Python (FastAPI), chỉ lo lưu và mở bài. |
+| Q3 | Giao diện chỉ là trang tạm để test. Giao diện thật do web chính làm. |
+| Q4 | Chưa làm tài khoản, phân quyền, chia sẻ. |
+| Q5 | Web cho máy tính trước. Đóng gói app để sau. |
+| Q6 | Làm lại Dạy máy nhìn và Dạy máy đọc bằng TF.js trong thư viện, theo khuôn chung, đặc tả ở `docs/DAC-TA-NHIN-DOC.md`. Không bọc code cũ. Thay cho BA mục 1.1 "không sửa logic" và mục 12.1 "bọc Dạy máy nhìn". |
+| Q7 | Mã nguồn đặt tại https://github.com/justinbeiber318/iot_inolink, nhánh chính `main`. |
+
+## 2. Phương án đang dùng
+
+Do Claude đề xuất để có cái mà làm. Người dùng đổi lúc nào cũng được, sửa ngay tại đây.
+
+| Mã | Chỗ BA thiếu hoặc mâu thuẫn | Phương án |
+| --- | --- | --- |
+| P1 | Giao diện là tạm, web thật dùng lại bằng cách nào | Phần học máy là thư viện TypeScript không phụ thuộc React hay framework nào. Web thật import thư viện, server thật gọi API Python để lưu bài. |
+| P2 | Khuôn module (4.2) chạy đồng bộ và không có lệnh dừng | Dùng khuôn ở mục 3 bên dưới |
+| P3 | Phạt đâm −10 (BR-C03) làm xe chọn đâm khi đường dài từ 23 bước | Mặc định −50, học sinh vẫn sửa được. Mô phỏng 14 bàn 10×10 có đường dài: −10 được 0/14, −50 được 14/14. |
+| P4 | "Vài chục lượt" không đủ, BA thiếu gamma | 200 lượt cho bàn tới 6×6, 500 cho bàn lớn hơn. alpha 0,5, gamma 0,95, epsilon giảm từ 1 về 0,05. |
+| P5 | Ra ngoài bàn có hết lượt không | Có, tính như đâm vật cản |
+| P6 | Xuất file không kèm mẫu mà vẫn báo "Đã lưu" (BR-S01), Kết thúc là mất mẫu | Tách hai trạng thái: đã xuất mô hình, đã xuất cả mẫu. Thư viện trả cả hai để giao diện cảnh báo. |
+| P7 | Học sinh sau thấy bài của bạn trước trong vùng "khách" (BR-S05) | Còn bài cũ thì thư viện chỉ báo "có bài chưa kết thúc", không trả nội dung cho tới khi chọn Tiếp tục hoặc Bắt đầu mới. Bắt đầu mới là xóa hết. Quá 4 giờ thì tự xóa khi mở lại. |
+| P8 | "Kết quả giống hệt" giữa hai máy (10.5) | Thuật toán TypeScript: giống hệt. Nghe: cùng lớp đứng đầu, % lệch tối đa 1 điểm. Chia nhóm ảnh: cùng nhóm. |
+| P9 | Số mẫu tối thiểu khi chia nhóm: luồng 2a khác BR-G02 | Theo BR-G02: ít nhất 3 × K |
+| P10 | BR-X05 chưa có con số | 50 MB khi nén, 200 MB sau giải nén, 2.000 file bên trong |
+| P11 | Đoạn âm thanh thừa khi cắt (BR-N04) | Từ 0,5 giây thì chèn im lặng cho đủ 1 giây, ngắn hơn thì bỏ |
+| P12 | Mở file không kèm mẫu | Cho dùng thử. Muốn huấn luyện lại phải thêm đủ mẫu mới. Tự chơi thì huấn luyện tiếp được. |
+| P13 | API lưu bài khi chưa có tài khoản | Mỗi bài có mã ngẫu nhiên khó đoán. Không có API liệt kê. Server thật giữ mã và gửi kèm một khóa API chung. |
+| P14 | CSDL khi chưa có tài khoản | SQLite và thư mục trên đĩa. Chuyển sang PostgreSQL, MinIO khi làm tài khoản. |
+| P15 | Sentry | Chưa gắn. Thư viện có hàm nhận lỗi để web thật tự nối, không kèm dữ liệu học sinh. |
+| P16 | Các số "(đề xuất)" trong BA | Dùng đúng số BA, gom vào một file cấu hình |
+| P17 | Dạy máy đọc dùng mô hình nền nào | Không dùng. Tách tiếng và cặp hai tiếng, từ điển lập từ câu mẫu, bộ phân loại nhỏ. Lý do: chưa có mô hình câu đa ngôn ngữ chạy được trên TF.js mà không thêm framework khác; tiếng Việt cần giữ dấu. Muốn thêm mô hình nền sau này chỉ sửa `dac-trung.ts` và điền `baseModel`. |
+| P18 | Bản MobileNet nào | MobileNet v2, hệ số 1.0, ảnh 224, lấy lớp trước phân loại (1.280 số). Nhìn và Chia nhóm dùng chung một bản, rút đặc trưng bằng cùng một hàm. |
+| P19 | Thứ tự làm khi thêm Nhìn, Đọc | Tự chơi → Dự đoán → Đọc → Nhìn → Chia nhóm → Nghe. Đọc là chức năng TF.js đầu tiên mà chưa cần mô hình nền, nên kiểm được bộ phân loại chung trước; Nhìn mang MobileNet vào để Chia nhóm dùng lại; Nghe khó nhất làm sau cùng. |
+| P20 | Đọc bảng Excel/CSV cho cả Dự đoán và Đọc | Đặt `doc-bang.ts` ở `chung/` ngay từ đầu, vì module không được import module khác. |
+
+## 3. Khuôn module
+
+```ts
+interface ModuleChucNang<DuLieu, MoHinh, Mau, KetQua> {
+  id: 'nhin' | 'doc' | 'nghe' | 'du-doan' | 'tu-choi' | 'chia-nhom';
+  kiemTraDuLieu(duLieu: DuLieu): KetQuaKiemTra; // danh sách lỗi có mã và vị trí
+  huanLuyen(
+    duLieu: DuLieu,
+    khiCoTienTrien: (p: TienTrien) => void,
+    tinHieuDung: AbortSignal,
+  ): Promise<MoHinh>;
+  duDoan(moHinh: MoHinh, mauMoi: Mau): Promise<KetQua>;
+  dongGoiMoHinh(moHinh: MoHinh): Promise<GoiMoHinh>;
+  moGoiMoHinh(goi: GoiMoHinh): Promise<MoHinh>;
+  giaiPhong(moHinh: MoHinh): void; // dọn tensor
+}
+```
+
+## 4. Còn phải hỏi
+
+- ~~**H1.** Code Dạy máy đọc và Dạy máy nhìn nằm ở đâu?~~ Đã trả lời 22/12/2026: không dùng code cũ, làm lại theo Q6.
+- **H2.** Backend JS hiện có những API nào đang được dùng? Cần danh sách để chuyển sang Python không sót.
+- **H3.** Web thật dùng framework gì, có import được gói npm không?
+- **H4.** Máy yếu nhất cần chạy được là máy nào?

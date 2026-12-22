@@ -1,0 +1,141 @@
+# Tiến độ
+
+Đọc file này đầu mỗi phiên, cập nhật trước khi kết thúc phiên. Nội dung chi tiết từng việc ở `docs/KE-HOACH.md`.
+
+## Đang ở đâu
+
+- **Việc đang làm:** chưa có
+- **Làm tới bước:** đã lập git repo và xếp đủ tài liệu (docs/, docs/ba/, .claude/), chưa chạy khảo sát
+- **Bước tiếp theo:** 0.1, chạy `/trien-khai khao-sat`. Repo chưa có code; H1 đã trả lời (Q6: làm lại Nhìn, Đọc). Còn hỏi H2: có backend JS cũ không
+- **Đang vướng:** không
+- **Code đang dở, test đang đỏ:** không
+
+## Tổng quan
+
+| Phần | Xong |
+| --- | --- |
+| Giai đoạn 0. Khảo sát | 0/1 |
+| Giai đoạn 1. Nền móng của thư viện | 0/7 |
+| 2A. Tự chơi | 0/4 |
+| 2B. Dự đoán | 0/5 |
+| 2E. Đọc | 0/5 |
+| 2F. Nhìn | 0/4 |
+| 2E. Chia nhóm | 0/4 |
+| 2F. Nghe | 0/5 |
+| Giai đoạn 3. Backend Python | 0/4 |
+| Giai đoạn 4. Bàn giao | 0/4 |
+| **Tổng** | **0/43** |
+
+## Từng việc
+
+Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Chờ kiểm tay** (code và test xong, còn phần phải thử trên máy thật) · **Xong**
+
+### Giai đoạn 0. Khảo sát
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 0.1 | Khảo sát repo, sửa phần cuối CLAUDE.md và docs/CAU-TRUC.md, trả lời H1, H2 | Chưa | |  |
+
+### Giai đoạn 1. Nền móng của thư viện
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 1.1 | Khung thư viện TypeScript, khuôn module, kiểu lỗi chung, file cấu hình, luật ESLint | Chưa | |  |
+| 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Chưa | |  |
+| 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Chưa | |  |
+| 1.4 | Đọc và ghi file `.hlm` | Chưa | |  |
+| 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Chưa | |  |
+| 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Chưa | |  |
+| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chưa | |  |
+
+### 2A. Tự chơi
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2A.1 | Bàn cờ, kiểm tra có đường tới đích, chỉ ra vật cản đang chặn | Chưa | |  |
+| 2A.2 | Q-learning, trả đường đi từng lượt và tổng điểm | Chưa | |  |
+| 2A.3 | Bản đồ trí nhớ, chạy thử, báo khi bàn cờ đã đổi sau huấn luyện | Chưa | |  |
+| 2A.4 | Xuất/nhập (BR-C06) và nghiệm thu mục 8.4 | Chưa | |  |
+
+### 2B. Dự đoán
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2B.1 | Cây quyết định và đối chiếu scikit-learn | Chưa | |  |
+| 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Chưa | |  |
+| 2B.3 | Độ chính xác, bảng đúng/sai, độ quan trọng của cột | Chưa | |  |
+| 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Chưa | |  |
+| 2B.5 | Xuất/nhập (BR-D06) và nghiệm thu mục 7.4 | Chưa | |  |
+
+### 2C. Đọc
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2C.1 | Chuẩn hóa, tách tiếng, từ điển, câu thành dãy số | Chưa | |  |
+| 2C.2 | Quản lý lớp và câu mẫu, nhập Excel/CSV, câu trùng | Chưa | |  |
+| 2C.3 | Bộ phân loại nhỏ dùng chung, chạy trên 3 backend | Chưa | |  |
+| 2C.4 | Đọc thử: % từng lớp, từ máy dựa vào, câu toàn từ lạ | Chưa | |  |
+| 2C.5 | Xuất/nhập kèm từ điển (BR-V09) và nghiệm thu mục V.4 | Chưa | |  |
+
+### 2D. Nhìn
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Chưa | |  |
+| 2D.2 | MobileNet rút đặc trưng, dùng chung với Chia nhóm | Chưa | |  |
+| 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Chưa | |  |
+| 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Chưa | |  |
+
+### 2E. Chia nhóm
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2E.1 | K-means, chuẩn hóa, PCA, silhouette và đối chiếu scikit-learn | Chưa | |  |
+| 2E.2 | Nhận ảnh và bảng số, lấy đặc trưng bằng MobileNet | Chưa | |  |
+| 2E.3 | Trả tâm từng vòng, gợi ý K, chia lại, đặt tên nhóm, xếp mẫu mới | Chưa | |  |
+| 2E.4 | Xuất/nhập và nghiệm thu mục 9.4 | Chưa | |  |
+
+### 2F. Nghe
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 2F.1 | Thu âm, đổi về 16 kHz mono, cắt mẫu 1 giây | Chưa | |  |
+| 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Chưa | |  |
+| 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Chưa | |  |
+| 2F.4 | Nghe thử liên tục, ngưỡng tin cậy, 10 phút không rò bộ nhớ | Chưa | |  |
+| 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chưa | |  |
+
+### Giai đoạn 3. Backend Python
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung | Chưa | |  |
+| 3.2 | Chuyển các API của backend JS đang được dùng | Chưa | | Chờ H2 |
+| 3.3 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
+| 3.4 | Docker, Nginx phát mô hình nền, HTTPS | Chưa | |  |
+
+### Giai đoạn 4. Bàn giao
+
+| Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
+| --- | --- | --- | --- | --- |
+| 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chưa | | Chờ H3 |
+| 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Chưa | |  |
+| 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
+| 4.4 | Rà lại mọi NFR ở BA mục 11 | Chưa | |  |
+
+## Nhật ký
+
+Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các dòng cũ thành một dòng tóm tắt.
+
+| Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
+| --- | --- | --- | --- | --- |
+| 2026-12-22 | 0.1 | Ghi Q6 (làm lại Nhìn, Đọc), Q7 (remote GitHub), P17–P20; viết docs/DAC-TA-NHIN-DOC.md; thêm 2C Đọc, 2D Nhìn, đánh số lại Chia nhóm 2E, Nghe 2F | Chưa có test | Hỏi H2, chạy khảo sát |
+| 2026-12-22 | 0.1 | git init (nhánh main, Git LFS cho mô hình), .gitignore, .gitattributes; gộp bộ tài liệu mới vào gốc repo, đặt file BA .docx vào docs/ba/ | Chưa có test | Chạy khảo sát; hỏi H1, H2 |
+
+## Cách ghi
+
+- Mỗi lúc chỉ một việc ở trạng thái Đang làm.
+- Việc quá lớn cho một phiên thì chia thành 1.4a, 1.4b, thêm dòng ngay dưới việc gốc. Việc gốc chỉ Xong khi mọi phần con xong. Bảng Tổng quan chỉ đếm việc gốc.
+- Chỉ ghi Xong khi đạt mục 9 của `.claude/rules/quy-tac.md`. Test chưa chạy thì chưa Xong.
+- "Bước tiếp theo" phải đủ cụ thể để phiên sau làm tiếp mà không cần hỏi lại: file nào, hàm nào, còn thiếu gì.
+- Quyết định mới không ghi ở đây, ghi vào `docs/QUYET-DINH.md`.

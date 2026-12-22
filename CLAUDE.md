@@ -1,0 +1,55 @@
+# Huấn luyện máy: tổng quan dự án
+
+> **Đầu mỗi phiên:** đọc `docs/TIEN-DO.md` để biết đang làm tới đâu.
+
+## Dự án là gì
+
+Học sinh **tự tay dạy máy học, không cần biết lập trình**: đưa ví dụ vào, bấm Huấn luyện, rồi thử xem máy học được gì. Dự án làm lại Dạy máy nhìn (ảnh) và Dạy máy đọc (chữ) bằng TF.js (Q6), thêm 4 chức năng mới và phần xuất/nhập mô hình.
+
+| Chức năng | Học sinh làm gì | Máy học bằng |
+| --- | --- | --- |
+| Đọc (`doc`), làm lại | Gõ vài câu cho mỗi loại, máy xếp câu mới vào loại nào | Từ điển tiếng + bộ phân loại nhỏ |
+| Nhìn (`nhin`), làm lại | Chụp webcam hoặc tải ảnh, máy nhận ra vật gì | MobileNet + bộ phân loại nhỏ |
+| Tự chơi (`tu-choi`) | Dựng bàn cờ, đặt điểm thưởng/phạt, xem xe tự tìm đường | Q-learning |
+| Dự đoán (`du-doan`) | Nhập bảng số liệu, máy đoán ví dụ hôm nay có mưa không | Cây quyết định |
+| Chia nhóm (`chia-nhom`) | Đưa nhiều ảnh hoặc số liệu, máy tự xếp nhóm | K-means, thêm MobileNet nếu là ảnh |
+| Nghe (`nghe`) | Ghi âm vài loại tiếng, máy nhận ra tiếng nào | YAMNet + bộ phân loại nhỏ |
+| Xuất/nhập | Lưu bài ra file `.hlm` để mang về hoặc gửi bạn | File zip |
+
+## Mình làm ba thứ
+
+1. **Thư viện học máy** (TypeScript, TensorFlow.js): chạy trong trình duyệt, dùng GPU của máy học sinh. Đây là phần chính.
+2. **Backend lưu bài** (Python, FastAPI): nhận, trả và xóa file `.hlm`. Không tính toán học máy.
+3. **Trang test tạm**: HTML đơn giản để thử thư viện. Không cần đẹp.
+
+```
+Web thật (nhóm khác làm) ──import──▶ Thư viện học máy ──▶ TensorFlow.js ──▶ GPU máy học sinh
+Server thật ──gọi API──▶ Backend Python ──▶ file .hlm
+```
+
+## Chưa làm
+
+Giao diện thật, tài khoản, phân quyền, chia sẻ, đóng gói app, huấn luyện trên server.
+
+## Thứ tự làm
+
+Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn → Chia nhóm → Nghe → backend → bàn giao (P19).
+
+## Cần gì đọc nấy
+
+| Cần | File |
+| --- | --- |
+| Quy tắc bắt buộc | `.claude/rules/quy-tac.md` (tự nạp) |
+| Cách làm một việc | skill `/trien-khai` |
+| Cây thư mục, code đặt ở đâu | `docs/CAU-TRUC.md` |
+| Đang làm tới đâu | `docs/TIEN-DO.md` |
+| Việc cần làm, chi tiết | `docs/KE-HOACH.md` |
+| Điều đã chốt, **thắng BA khi khác nhau** | `docs/QUYET-DINH.md` |
+| Đặc tả Nhìn, Đọc (BA không có) | `docs/DAC-TA-NHIN-DOC.md` |
+| Đặc tả gốc | `docs/ba/`: 04 kiến trúc, 06 nghe, 07 dự đoán, 08 tự chơi, 09 chia nhóm, 10 xuất/nhập và lưu bài, 11 yêu cầu chất lượng |
+
+## Cấu trúc và lệnh
+
+Cây thư mục và chỗ đặt code mới: `docs/CAU-TRUC.md`. Đọc trước khi tạo file.
+
+CHƯA KHẢO SÁT. Chạy `/trien-khai khao-sat` để điền lệnh dev, build, test, lint thật vào đây trước khi viết code.

@@ -1,0 +1,75 @@
+# Cấu trúc thư mục
+
+Đây là cấu trúc dự kiến. Sau `/trien-khai khao-sat`, sửa lại theo repo thật nếu repo đã có cách đặt riêng.
+
+```
+<gốc repo>/
+├── CLAUDE.md                        tổng quan dự án, Claude tự đọc
+├── .claude/
+│   ├── rules/quy-tac.md             quy tắc bắt buộc, Claude tự đọc
+│   └── skills/trien-khai/SKILL.md   quy trình làm việc, gọi bằng /trien-khai
+├── docs/
+│   ├── CAU-TRUC.md                  file này
+│   ├── TIEN-DO.md                   làm tới đâu, nhật ký từng phiên
+│   ├── KE-HOACH.md                  việc cần làm, chi tiết
+│   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
+│   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
+│   └── ba/                          BA gốc tách theo mục, không sửa
+│
+├── thu-vien/                        PHẦN CHÍNH: học máy, chạy trong trình duyệt
+│   ├── src/
+│   │   ├── index.ts                 cửa duy nhất để web thật import
+│   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
+│   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi
+│   │   │   ├── mo-hinh-nen.ts       nạp và lưu đệm YAMNet, MobileNet
+│   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
+│   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
+│   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
+│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, index.ts
+│   │   │   ├── du-doan/             cay-quyet-dinh.ts, index.ts
+│   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
+│   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
+│   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
+│   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, index.ts
+│   │   └── chung/
+│   │       ├── khuon-module.ts      interface ModuleChucNang
+│   │       ├── cau-hinh.ts          mọi con số mặc định
+│   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
+│   │       ├── ngau-nhien.ts        bộ sinh số có seed
+│   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20)
+│   │       ├── hlm/                 xuất, nhập, kiểm tra, chuyển phiên bản
+│   │       └── luu-tru/             IndexedDB, trạng thái đã xuất, ketThuc()
+│   └── tests/                       đặt tên theo src, tên test có mã BR
+│       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
+│
+├── backend/                         Python, chỉ lưu và mở file .hlm
+│   ├── app/
+│   │   ├── main.py                  khởi động FastAPI
+│   │   ├── api/                     các đường dẫn /v1/projects
+│   │   ├── luu_tru/                 SQLite và file, nằm sau một interface
+│   │   └── cau_hinh.py              đọc biến môi trường
+│   ├── tests/
+│   └── .env.example
+│
+├── web-test/                        trang test tạm, không chứa logic
+├── public-models/                   YAMNet, MobileNet do server mình phát
+└── tools/doi-chieu/                 script Python so với scikit-learn
+```
+
+## Code mới đặt ở đâu
+
+| Đang viết | Đặt ở |
+| --- | --- |
+| Có gọi `tf.` | `thu-vien/src/ml/` |
+| Thuật toán của một chức năng | `thu-vien/src/modules/<chức năng>/` |
+| Từ hai chức năng trở lên cùng cần | `thu-vien/src/chung/` |
+| Con số có thể đổi | `thu-vien/src/chung/cau-hinh.ts` |
+| Nút bấm, vẽ hình để thử | `web-test/` |
+| Lưu bài lên server | `backend/` |
+
+## Quy ước
+
+- File và thư mục TypeScript: chữ thường, không dấu, nối bằng `-`. Python: nối bằng `_`.
+- Mỗi module chỉ mở ra ngoài qua `index.ts` của nó.
+- Chỉ tạo file khi làm tới việc cần nó, không dựng sẵn hàng loạt file rỗng.
+- File mô hình lớn không commit thẳng vào git. Dùng Git LFS hoặc script tải.
