@@ -16,7 +16,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.tuChoi.soLuot).toEqual({ canhBanNhoToiDa: 6, banNho: 200, banLon: 500 });
     expect(CAU_HINH.tuChoi.alpha).toBe(0.5);
     expect(CAU_HINH.tuChoi.gamma).toBe(0.95);
-    expect(CAU_HINH.tuChoi.epsilon).toEqual({ dau: 1, cuoi: 0.05, chayThu: 0 });
+    expect(CAU_HINH.tuChoi.epsilon).toEqual({ dau: 1, cuoi: 0.05, chayThu: 0, giamHetSauTiLe: 0.5 });
   });
 
   it('BR-D03, BR-D04, BR-D05: ít nhất 20 dòng, cây sâu 3, tối đa 4, giấu 20%', () => {
@@ -119,11 +119,11 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.luuTru.vungKhachHetHanGio).toBe(4);
   });
 
-  it('NFR-02, NFR-05, P32: thử mỗi backend tối đa 10 giây, cảnh báo khi RAM dưới 4 GB', () => {
+  it('NFR-02, NFR-05, P34: thử mỗi backend tối đa 10 giây, cảnh báo khi RAM dưới 4 GB', () => {
     expect(CAU_HINH.may).toEqual({ thoiGianThuBackendMs: 10_000, ramCanhBaoGB: 4 });
   });
 
-  it('NFR-11, P33: mô hình nền phát ở /mo-hinh-nen/, lưu đệm trong một kho Cache Storage có phiên bản', () => {
+  it('NFR-11, P35: mô hình nền phát ở /mo-hinh-nen/, lưu đệm trong một kho Cache Storage có phiên bản', () => {
     expect(CAU_HINH.taiMoHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
   });
 

@@ -31,11 +31,11 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
 │   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
-│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P33)
+│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P35)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
-│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, index.ts
+│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
@@ -45,8 +45,8 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
-│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P32)
-│   │       ├── ngau-nhien.ts        bộ sinh số có seed
+│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P34)
+│   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
@@ -65,15 +65,11 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── tests/
 │   └── .env.example
 │
-<<<<<<< HEAD
-├── web-test/                        trang test tạm, không chứa logic
-├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
-│   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
-│   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
-=======
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build
 │   ├── package.json, tsconfig.json  tsconfig trỏ paths về thu-vien/src/index.ts
-│   ├── index.html                   5 mục: chọn chức năng, kho bài, đọc bảng, file .hlm, module giả
+│   ├── index.html                   menu trái, 5 trang: kho bài, bảng và Dự đoán, file .hlm, module giả, Tự chơi
+│   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
+│   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
@@ -81,7 +77,9 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, cấu hình Vitest
 │   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
 ├── public-models/                   YAMNet, MobileNet do server mình phát
->>>>>>> origin/main
+├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
+│   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
+│   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
 └── tools/doi-chieu/                 script Python so với scikit-learn
 ```
 

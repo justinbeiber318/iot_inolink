@@ -18,28 +18,53 @@ export function tao<K extends keyof HTMLElementTagNameMap>(
   return o;
 }
 
-/** JSON dễ đọc: mảng byte chỉ ghi độ dài, Date ghi dạng ISO. */
+/** JSON dễ đọc: mảng byte chỉ ghi độ dài. */
 export function json(giaTri: unknown): string {
-  return JSON.stringify(
-    giaTri,
-    (_khoa, v: unknown) => (v instanceof Uint8Array ? `Uint8Array(${v.length} byte)` : v),
-    2,
-  );
+  return JSON.stringify(giaTri, (_khoa, v: unknown) => (v instanceof Uint8Array ? `Uint8Array(${v.length} byte)` : v), 2);
 }
 
-/** Ghi kết quả vào một ô <pre>. Lỗi của thư viện hiện mã, câu báo, vị trí và bản báo cáo gửi đi. */
-export function ghiKetQua(o: HTMLElement, giaTri: unknown): void {
-  o.classList.remove('loi');
-  o.textContent = typeof giaTri === 'string' ? giaTri : json(giaTri);
+function chiTiet(giaTri: unknown): HTMLElement {
+  const d = tao('details');
+  d.append(tao('summary', 'Xem chi tiết'), tao('pre', json(giaTri)));
+  return d;
+}
+
+interface LoiCoMa {
+  readonly ma: string;
+  readonly thongBao: string;
+}
+const laDanhSachLoi = (v: unknown): v is { hopLe: false; loi: LoiCoMa[] } =>
+  typeof v === 'object' && v !== null && 'hopLe' in v && v.hopLe === false && 'loi' in v && Array.isArray(v.loi);
+
+/**
+ * Hiện kết quả thành hộp: xanh khi xong, đỏ khi kết quả kiểm tra có lỗi. Có `tieuDe` thì dùng làm
+ * dòng đầu; luôn kèm chi tiết JSON để xem dữ liệu ra.
+ */
+export function ghiKetQua(o: HTMLElement, giaTri: unknown, tieuDe = 'Xong'): void {
+  const hop = tao('div', undefined, { class: 'hop-bao thanh-cong' });
+  if (laDanhSachLoi(giaTri)) {
+    hop.className = 'hop-bao loi';
+    hop.append(tao('div', `Dữ liệu chưa hợp lệ (${giaTri.loi.length} lỗi)`, { class: 'tieu-de' }));
+    const ds = tao('ul');
+    for (const l of giaTri.loi) ds.append(tao('li', `${l.ma}: ${l.thongBao}`));
+    hop.append(ds);
+  } else {
+    hop.append(tao('div', typeof giaTri === 'string' ? giaTri : tieuDe, { class: 'tieu-de' }));
+  }
+  if (typeof giaTri !== 'string') hop.append(chiTiet(giaTri));
+  o.replaceChildren(hop);
 }
 
 export function ghiLoi(o: HTMLElement, loi: unknown): void {
-  o.classList.add('loi');
+  const hop = tao('div', undefined, { class: 'hop-bao loi' });
   if (loi instanceof LoiHuanLuyenMay) {
-    o.textContent = json({ ma: loi.ma, thongBao: loi.thongBao, viTri: loi.viTri, baoCaoGuiDi: baoCaoLoi(loi) });
+    hop.append(tao('div', `Lỗi ${loi.ma}`, { class: 'tieu-de' }), tao('div', loi.thongBao));
+    hop.append(chiTiet({ viTri: loi.viTri, baoCaoGuiDi: baoCaoLoi(loi) }));
   } else {
-    o.textContent = json({ loiLa: String(loi), baoCaoGuiDi: baoCaoLoi(loi) });
+    hop.append(tao('div', 'Lỗi', { class: 'tieu-de' }), tao('div', String(loi)));
+    hop.append(chiTiet({ baoCaoGuiDi: baoCaoLoi(loi) }));
   }
+  o.replaceChildren(hop);
 }
 
 /** Gắn việc cho nút; lỗi của việc hiện ở ô kết quả, không làm trang dừng. */
@@ -53,6 +78,11 @@ export function khiBam(id: string, ketQua: HTMLElement, viec: () => Promise<unkn
       })
       .catch((loi: unknown) => ghiLoi(ketQua, loi));
   });
+}
+
+/** Nhãn tròn nhỏ: xám, xanh, đỏ hoặc vàng. */
+export function nhan(chu: string, mau: '' | 'xanh' | 'do' | 'vang' = ''): HTMLElement {
+  return tao('span', chu, { class: `nhan ${mau}`.trim() });
 }
 
 export async function docTep(o: HTMLInputElement): Promise<{ ten: string; duLieu: Uint8Array }> {

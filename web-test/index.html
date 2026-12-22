@@ -3,97 +3,198 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Trang test tạm: Huấn luyện máy</title>
-    <style>
-      body { font-family: system-ui, sans-serif; margin: 1rem auto; max-width: 70rem; padding: 0 1rem; }
-      section { border: 1px solid #ccc; border-radius: 6px; margin: 1rem 0; padding: 0.5rem 1rem; }
-      h2 { font-size: 1.1rem; }
-      pre { background: #f6f6f6; padding: 0.5rem; white-space: pre-wrap; max-height: 20rem; overflow: auto; }
-      pre.loi { background: #fde8e8; }
-      button, select, input { margin: 0.2rem; }
-      table { border-collapse: collapse; font-size: 0.9rem; }
-      td, th { border: 1px solid #ccc; padding: 2px 6px; }
-      td.o-loi { background: #f8b4b4; }
-      .ghi-chu { color: #666; font-size: 0.9rem; }
-    </style>
+    <title>Trang test: Huấn luyện máy</title>
+    <link rel="stylesheet" href="/src/kieu.css" />
   </head>
   <body>
-    <h1>Trang test tạm</h1>
-    <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
+    <header class="dau-trang">
+      <div class="ten-trang">Huấn luyện máy <span class="nhan-xam">trang test tạm</span></div>
+      <label class="chon-chuc-nang">Chức năng
+        <select id="chuc-nang"></select>
+      </label>
+    </header>
 
-    <section>
-      <h2>1. Chọn chức năng</h2>
-      <select id="chuc-nang"></select>
-      <span class="ghi-chu">Dùng cho Bắt đầu mới, xuất và nhập file .hlm.</span>
-    </section>
+    <div class="khung">
+      <nav class="menu" id="menu">
+        <button data-trang="trang-kho" class="dang-chon">Kho bài trên máy</button>
+        <button data-trang="trang-bang">Bảng số liệu và Dự đoán</button>
+        <button data-trang="trang-hlm">File .hlm</button>
+        <button data-trang="trang-gia">Module giả (trọn vòng)</button>
+        <button data-trang="trang-tu-choi">Tự chơi</button>
+        <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
+      </nav>
 
-    <section>
-      <h2>2. Kho bài trên máy (IndexedDB)</h2>
-      <label>Vùng <input id="vung" value="khach" size="12" /></label>
-      <button id="mo-kho">Mở kho</button>
-      <button id="tiep-tuc">Tiếp tục</button>
-      <button id="bat-dau-moi">Bắt đầu mới</button>
-      <br />
-      <label>Khóa <input id="khoa" value="mau/1" size="16" /></label>
-      <label>Giá trị JSON <input id="gia-tri" value='{"so": 1}' size="24" /></label>
-      <button id="ghi">Ghi</button>
-      <button id="doc">Đọc</button>
-      <button id="xoa">Xóa</button>
-      <button id="cac-khoa">Các khóa</button>
-      <br />
-      <label><input type="checkbox" id="kem-mau-xuat" /> kèm mẫu</label>
-      <button id="danh-dau-xuat">Đánh dấu đã xuất</button>
-      <button id="kiem-tra-ket-thuc">Kiểm tra trước khi Kết thúc</button>
-      <button id="ket-thuc">Kết thúc</button>
-      <pre id="kq-kho">Chưa mở kho.</pre>
-    </section>
+      <main>
+        <!-- Kho bài -->
+        <section id="trang-kho" class="trang">
+          <h1>Kho bài trên máy</h1>
+          <div id="nhan-kho" class="hang-nhan"></div>
+          <div class="the">
+            <h2>Mở kho</h2>
+            <div class="hang">
+              <label>Vùng <input id="vung" value="khach" /></label>
+              <button id="mo-kho" class="chinh">Mở kho</button>
+              <button id="tiep-tuc">Tiếp tục bài cũ</button>
+              <button id="bat-dau-moi">Bắt đầu mới</button>
+            </div>
+          </div>
+          <div class="the">
+            <h2>Đọc, ghi dữ liệu</h2>
+            <div class="hang">
+              <label>Khóa <input id="khoa" value="mau/1" /></label>
+              <label class="rong">Giá trị JSON <input id="gia-tri" value='{"so": 1}' /></label>
+            </div>
+            <div class="hang">
+              <button id="ghi" class="chinh">Ghi</button>
+              <button id="doc">Đọc</button>
+              <button id="xoa">Xóa</button>
+              <button id="cac-khoa">Các khóa</button>
+            </div>
+          </div>
+          <div class="the">
+            <h2>Lưu và kết thúc</h2>
+            <div class="hang">
+              <label class="hop-chon"><input type="checkbox" id="kem-mau-xuat" /> kèm mẫu</label>
+              <button id="danh-dau-xuat">Đánh dấu đã xuất</button>
+              <button id="kiem-tra-ket-thuc">Kiểm tra trước khi Kết thúc</button>
+              <button id="ket-thuc" class="nguy-hiem">Kết thúc</button>
+            </div>
+          </div>
+          <div id="kq-kho" class="ket-qua"></div>
+        </section>
 
-    <section>
-      <h2>3. Đọc bảng (.xlsx, .xls, .csv) và kiểm tra bảng Dự đoán</h2>
-      <input type="file" id="tep-bang" accept=".xlsx,.xls,.csv" />
-      <button id="doc-bang">Đọc bảng</button>
-      <br />
-      <textarea id="bang-go-tay" rows="3" cols="60">Nhiệt độ;Mưa
+        <!-- Bảng -->
+        <section id="trang-bang" class="trang an">
+          <h1>Bảng số liệu và Dự đoán</h1>
+          <div class="hai-cot">
+            <div class="the">
+              <h2>Đọc file</h2>
+              <p class="ghi-chu">.xlsx, .xls hoặc .csv, tối đa 5 MB.</p>
+              <div class="hang">
+                <input type="file" id="tep-bang" accept=".xlsx,.xls,.csv" />
+                <button id="doc-bang" class="chinh">Đọc bảng</button>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Hoặc gõ tay</h2>
+              <p class="ghi-chu">Dòng đầu là tên cột, các ô cách nhau dấu chấm phẩy.</p>
+              <textarea id="bang-go-tay" rows="4">Nhiệt độ;Mưa
 25,5;Có
 30;Không</textarea>
-      <button id="tao-bang">Tạo bảng gõ tay</button>
-      <div id="chon-cot"></div>
-      <label>Bỏ dòng (số dòng trong file, cách nhau dấu phẩy) <input id="bo-dong" size="16" /></label>
-      <button id="kiem-tra-bang">Kiểm tra bảng Dự đoán</button>
-      <div id="bang" style="overflow: auto; max-height: 24rem"></div>
-      <pre id="kq-bang">Chưa đọc bảng.</pre>
-    </section>
+              <button id="tao-bang">Tạo bảng</button>
+            </div>
+          </div>
+          <div class="the">
+            <h2>Chọn cột</h2>
+            <p class="ghi-chu">Tích ô vuông cho cột đầu vào, chọn ô tròn cho cột cần đoán.</p>
+            <div id="chon-cot" class="danh-sach-cot"><span class="ghi-chu">Chưa có bảng.</span></div>
+            <div class="hang">
+              <label>Bỏ dòng (số dòng trong file, cách nhau dấu phẩy) <input id="bo-dong" /></label>
+              <button id="kiem-tra-bang" class="chinh">Kiểm tra bảng Dự đoán</button>
+            </div>
+          </div>
+          <div id="kq-bang" class="ket-qua"></div>
+          <div id="bang" class="khung-bang"></div>
+        </section>
 
-    <section>
-      <h2>4. File .hlm: xuất và nhập</h2>
-      <p class="ghi-chu">Gói mô hình: tên tệp → nội dung chữ. Mẫu chỉ được ghi khi tích "kèm mẫu".</p>
-      <textarea id="goi-json" rows="4" cols="80">{"tep": {"mo-hinh.json": "{\"trungBinh\": 2}"}, "tenLop": ["Lớn hơn", "Nhỏ hơn"], "moHinhNen": null}</textarea>
-      <br />
-      <textarea id="mau-json" rows="2" cols="80">{"lop-1/1.txt": "mẫu số 1"}</textarea>
-      <br />
-      <label><input type="checkbox" id="kem-mau" /> kèm mẫu</label>
-      <button id="xuat-hlm">Xuất file .hlm</button>
-      <input type="file" id="tep-hlm" accept=".hlm" />
-      <label><input type="checkbox" id="loc-chuc-nang" checked /> chỉ nhận file của chức năng đang chọn</label>
-      <button id="nhap-hlm">Nhập file .hlm</button>
-      <pre id="kq-hlm">Chưa xuất hay nhập.</pre>
-    </section>
+        <!-- File .hlm -->
+        <section id="trang-hlm" class="trang an">
+          <h1>File .hlm</h1>
+          <div class="hai-cot">
+            <div class="the">
+              <h2>Xuất</h2>
+              <label class="cot-doc">Gói mô hình (tên tệp → nội dung chữ)
+                <textarea id="goi-json" rows="4">{"tep": {"mo-hinh.json": "{\"trungBinh\": 2}"}, "tenLop": ["Lớn hơn", "Nhỏ hơn"], "moHinhNen": null}</textarea>
+              </label>
+              <label class="cot-doc">Mẫu (chỉ ghi khi tích "kèm mẫu")
+                <textarea id="mau-json" rows="2">{"lop-1/1.txt": "mẫu số 1"}</textarea>
+              </label>
+              <div class="hang">
+                <label class="hop-chon"><input type="checkbox" id="kem-mau" /> kèm mẫu</label>
+                <button id="xuat-hlm" class="chinh">Xuất file .hlm</button>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Nhập</h2>
+              <div class="hang"><input type="file" id="tep-hlm" accept=".hlm" /></div>
+              <label class="hop-chon"><input type="checkbox" id="loc-chuc-nang" checked /> chỉ nhận file của chức năng đang chọn</label>
+              <div class="hang"><button id="nhap-hlm" class="chinh">Nhập file .hlm</button></div>
+            </div>
+          </div>
+          <div id="kq-hlm" class="ket-qua"></div>
+        </section>
 
-    <section>
-      <h2>5. Module giả: chạy trọn vòng</h2>
-      <p class="ghi-chu">Kiểm tra → huấn luyện (dừng được) → dự đoán → xuất → nhập → kết thúc. Thay bằng module thật khi có.</p>
-      <label>Dữ liệu <input id="du-lieu-gia" value="1, 2, 3, 4, 5" size="20" /></label>
-      <button id="kiem-tra-gia">Kiểm tra</button>
-      <button id="huan-luyen-gia">Huấn luyện</button>
-      <button id="dung-gia">Dừng</button>
-      <label>Số mới <input id="so-moi" value="4" size="4" /></label>
-      <button id="du-doan-gia">Dự đoán</button>
-      <button id="xuat-gia">Xuất .hlm</button>
-      <input type="file" id="tep-gia" accept=".hlm" />
-      <button id="nhap-gia">Nhập .hlm</button>
-      <button id="ket-thuc-gia">Kết thúc</button>
-      <pre id="kq-gia">Chưa chạy.</pre>
-    </section>
+        <!-- Module giả -->
+        <section id="trang-gia" class="trang an">
+          <h1>Module giả: chạy trọn vòng</h1>
+          <p class="ghi-chu">Kiểm tra → huấn luyện (dừng được) → dự đoán → xuất → nhập → kết thúc. Thay bằng module thật khi có.</p>
+          <div class="the">
+            <div class="hang">
+              <label class="rong">Dữ liệu <input id="du-lieu-gia" value="1, 2, 3, 4, 5" /></label>
+              <button id="kiem-tra-gia">Kiểm tra</button>
+              <button id="huan-luyen-gia" class="chinh">Huấn luyện</button>
+              <button id="dung-gia">Dừng</button>
+            </div>
+            <div class="hang">
+              <label>Số mới <input id="so-moi" value="4" class="ngan" /></label>
+              <button id="du-doan-gia">Dự đoán</button>
+              <button id="xuat-gia">Xuất .hlm</button>
+              <input type="file" id="tep-gia" accept=".hlm" />
+              <button id="nhap-gia">Nhập .hlm</button>
+              <button id="ket-thuc-gia" class="nguy-hiem">Kết thúc</button>
+            </div>
+          </div>
+          <div id="kq-gia" class="ket-qua"></div>
+        </section>
+
+        <!-- Tự chơi -->
+        <section id="trang-tu-choi" class="trang an">
+          <h1>Dạy máy tự chơi</h1>
+          <div class="hai-cot rong-trai">
+            <div class="the">
+              <h2>Bàn cờ</h2>
+              <div class="hang">
+                <label>Hàng <input id="so-hang" type="number" min="5" max="10" value="6" class="ngan" /></label>
+                <label>Cột <input id="so-cot" type="number" min="5" max="10" value="6" class="ngan" /></label>
+                <button id="ban-moi">Bàn mới</button>
+                <button id="ban-mau">Bàn mẫu</button>
+              </div>
+              <div class="hang cong-cu" id="cong-cu">
+                <span class="ghi-chu">Bấm ô để đặt:</span>
+                <button data-loai="xe" class="dang-chon">🚗 Xe</button>
+                <button data-loai="dich">🏁 Đích</button>
+                <button data-loai="vat-can">🧱 Vật cản</button>
+                <button data-loai="trong">⬜ Xóa</button>
+              </div>
+              <div id="luoi" class="luoi"></div>
+              <label class="hop-chon"><input type="checkbox" id="hien-ban-do" checked /> hiện bản đồ trí nhớ (mũi tên hướng điểm cao nhất)</label>
+              <div class="chu-thich">
+                <span><i class="o duong"></i> đường đi</span>
+                <span><i class="o chan"></i> vật cản đang chặn</span>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Huấn luyện</h2>
+              <div class="hang">
+                <label>Số lượt <input id="so-luot" type="number" min="1" max="5000" class="ngan" /></label>
+                <label>Hạt giống <input id="hat-giong" type="number" min="0" value="1" class="ngan" /></label>
+              </div>
+              <div class="hang">
+                <button id="kiem-tra-ban-co">Kiểm tra bàn</button>
+                <button id="huan-luyen-q" class="chinh">Huấn luyện</button>
+                <button id="dung-q">Dừng</button>
+                <button id="chay-thu-q">Chạy thử</button>
+              </div>
+              <div class="tien-do"><div id="thanh-tien-do"></div></div>
+              <p class="ghi-chu" id="chu-tien-do">Chưa huấn luyện.</p>
+              <canvas id="bieu-do" width="360" height="140"></canvas>
+              <p class="ghi-chu">Tổng điểm mỗi lượt (xanh: tới đích, đỏ: đâm, xám: hết bước).</p>
+            </div>
+          </div>
+          <div id="kq-tu-choi" class="ket-qua"></div>
+        </section>
+      </main>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

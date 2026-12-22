@@ -18,8 +18,17 @@ import {
   type IdChucNang,
   type KhoBai,
 } from '@huan-luyen-may/thu-vien';
-import { docTep, ghiKetQua, khiBam, lay, tao, taiVe } from './giao-dien.js';
+import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
+import { khoiTaoTuChoi } from './tu-choi.js';
+
+// ---------- Menu: mỗi lần hiện một trang ----------
+for (const nut of document.querySelectorAll<HTMLButtonElement>('#menu button[data-trang]')) {
+  nut.addEventListener('click', () => {
+    for (const khac of document.querySelectorAll('#menu button')) khac.classList.toggle('dang-chon', khac === nut);
+    for (const trang of document.querySelectorAll('.trang')) trang.classList.toggle('an', trang.id !== nut.dataset.trang);
+  });
+}
 
 const enc = new TextEncoder();
 
@@ -35,8 +44,30 @@ const canKho = (): KhoBai => {
   if (kho === undefined) throw new LoiHuanLuyenMay({ ma: 'BR-S05', thongBao: 'Hãy bấm Mở kho trước.' });
   return kho;
 };
+const TEN_TINH_TRANG = { trong: 'Chưa có bài', 'co-bai-cu': 'Có bài cũ, chờ chọn', 'dang-mo': 'Đang mở bài' } as const;
+const TEN_CANH_BAO = { khong: 'Đã lưu', 'chua-luu': 'Chưa lưu', 'chua-xuat-mau': 'Đã xuất, chưa kèm mẫu' } as const;
+
+/** Nhãn trạng thái ở đầu trang Kho bài. */
+function capNhatNhanKho(): void {
+  const o = lay('nhan-kho');
+  if (kho === undefined) {
+    o.replaceChildren(nhan('Chưa mở kho'));
+    return;
+  }
+  const tt = kho.tinhTrang();
+  const cb = kho.canhBaoKhiKetThuc();
+  o.replaceChildren(
+    nhan(`Vùng: ${kho.vung}`),
+    nhan(TEN_TINH_TRANG[tt.loai] + (tt.loai === 'trong' ? '' : ` · ${TEN_CHUC_NANG[tt.chucNang]}`), tt.loai === 'dang-mo' ? 'xanh' : tt.loai === 'co-bai-cu' ? 'vang' : ''),
+    ...(tt.loai === 'trong' ? [] : [nhan(TEN_CANH_BAO[cb], cb === 'khong' ? 'xanh' : cb === 'chua-luu' ? 'do' : 'vang')]),
+    nhan(`Bản sửa: ${kho.banSua()}`),
+  );
+}
+capNhatNhanKho();
+
 const trangThaiKho = (them: Record<string, unknown> = {}) => {
   const k = canKho();
+  capNhatNhanKho();
   return { vung: k.vung, tinhTrang: k.tinhTrang(), trangThaiXuat: k.trangThaiXuat(), banSua: k.banSua(), canhBao: k.canhBaoKhiKetThuc(), ...them };
 };
 
@@ -91,7 +122,7 @@ function veBang(b: Bang, oLoi: ReadonlySet<string> = new Set()): void {
   b.dong.forEach((dong, i) => {
     const soDong = b.soDongTrongFile[i] ?? 0;
     const tr = tao('tr');
-    tr.append(tao('td', String(soDong)));
+    tr.append(tao('td', String(soDong), { class: 'so-dong' }));
     dong.forEach((o, cot) => {
       const td = tao('td', o === null ? '' : String(o));
       if (oLoi.has(`${soDong}|${b.tenCot[cot] ?? ''}`)) td.classList.add('o-loi');
@@ -104,13 +135,14 @@ function veBang(b: Bang, oLoi: ReadonlySet<string> = new Set()): void {
 
 function veChonCot(b: Bang): void {
   const khung = lay('chon-cot');
-  khung.replaceChildren(tao('span', 'Đầu vào / cần đoán: '));
+  khung.replaceChildren();
   for (const cot of phanTichCot(b)) {
-    const nhan = tao('label');
+    const the = tao('label');
     const vao = tao('input', undefined, { type: 'checkbox', name: 'cot-vao', value: cot.ten });
     const doan = tao('input', undefined, { type: 'radio', name: 'cot-doan', value: cot.ten });
-    nhan.append(vao, doan, document.createTextNode(` ${cot.ten} (${cot.kieu}, ${cot.soGiaTri} giá trị${cot.lamDauVaoDuoc ? '' : ', không làm đầu vào được'}) `));
-    khung.append(nhan);
+    const phu = `${cot.kieu === 'so' ? 'số' : 'chữ'}, ${cot.soGiaTri} giá trị${cot.lamDauVaoDuoc ? '' : ', không làm đầu vào được'}`;
+    the.append(vao, doan, tao('strong', cot.ten), tao('span', phu, { class: 'phu' }));
+    khung.append(the);
   }
 }
 
@@ -227,7 +259,11 @@ khiBam('huan-luyen-gia', kqGia, async () => {
   const dieuKhienLanNay = new AbortController();
   dieuKhien = dieuKhienLanNay;
   // NFR-04, BA 6a: dừng thì giữ mô hình lần trước.
-  const moi = await moduleGia.huanLuyen(duLieu, (p) => ghiKetQua(kqGia, { dangHuanLuyen: p }), dieuKhienLanNay.signal);
+  const moi = await moduleGia.huanLuyen(
+    duLieu,
+    (p) => ghiKetQua(kqGia, `Đang huấn luyện: bước ${p.buoc}/${p.tongBuoc} (bấm Dừng để giữ mô hình cũ)`),
+    dieuKhienLanNay.signal,
+  );
   if (dieuKhien !== dieuKhienLanNay) {
     moduleGia.giaiPhong(moi); // đã Kết thúc hoặc có lần huấn luyện mới trong lúc chạy: bỏ kết quả này
     return { boQua: 'Lần huấn luyện này đã bị thay hoặc bài đã kết thúc.' };
@@ -276,5 +312,9 @@ async function ketThucBai(): Promise<string> {
   if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
   moHinhGia = undefined;
   await kho?.ketThuc();
+  capNhatNhanKho();
   return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
 }
+
+// ---------- 6. Tự chơi ----------
+khoiTaoTuChoi();

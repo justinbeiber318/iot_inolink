@@ -22,8 +22,10 @@ export const CAU_HINH = dongBang({
     soLuot: { canhBanNhoToiDa: 6, banNho: 200, banLon: 500 }, // P4
     alpha: 0.5, // P4
     gamma: 0.95, // P4
-    epsilon: { dau: 1, cuoi: 0.05, chayThu: 0 }, // P4, BR-C05
-    // BR-C04 chưa có số bước tối đa mỗi lượt: chốt ở việc 2A.2.
+    epsilon: { dau: 1, cuoi: 0.05, chayThu: 0, giamHetSauTiLe: 0.5 }, // P4, BR-C05, P33: về 0,05 ở nửa số lượt rồi giữ
+    buocToiDaMoiO: 2, // BR-C04, P33: mỗi lượt tối đa 2 × số ô bước
+    soLuotToiDa: 5000, // P33
+    diemTuyetDoiToiDa: 1000, // P33: luật học sinh sửa (UC-C2) nằm trong ±1000
   },
   duDoan: {
     soDongToiThieu: 20, // BR-D03
@@ -102,12 +104,12 @@ export const CAU_HINH = dongBang({
     vungKhachHetHanGio: 4, // BR-S05, P7
   },
   may: {
-    thoiGianThuBackendMs: 10_000, // NFR-02, P32: quá thì coi backend đó hỏng
-    ramCanhBaoGB: 4, // NFR-05, P32: dưới mức này thì cảnh báo, không chặn. Chờ H4
+    thoiGianThuBackendMs: 10_000, // NFR-02, P34: quá thì coi backend đó hỏng
+    ramCanhBaoGB: 4, // NFR-05, P34: dưới mức này thì cảnh báo, không chặn. Chờ H4
   },
   taiMoHinhNen: {
-    duongDanGoc: '/mo-hinh-nen/', // NFR-11, P33: Nginx phát public-models/ ở đây, web thật đổi được
-    tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P33: tên kho Cache Storage trên máy học sinh
+    duongDanGoc: '/mo-hinh-nen/', // NFR-11, P35: Nginx phát public-models/ ở đây, web thật đổi được
+    tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P35: tên kho Cache Storage trên máy học sinh
   },
 });
 
