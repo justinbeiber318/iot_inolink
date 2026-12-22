@@ -31,11 +31,11 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
 │   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
-│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P35)
+│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P36)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
-│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), index.ts
+│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
@@ -45,7 +45,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
-│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P34)
+│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P35)
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),

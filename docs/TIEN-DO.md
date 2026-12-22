@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3 Xong (Hoàng). 2A.3 Xong (Huy): `modules/tu-choi/tri-nho.ts`. 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 2A.4: khuôn module Tự chơi, xuất/nhập .hlm (Q-table kèm bàn cờ, luật, tham số, hạt giống; BR-C06), kiểm Zod khi mở, nghiệm thu mục 8.4. Hoàng làm 1.6 (chạy nền, tiến độ, dừng; NFR-04). Trang test (Vite) và Nginx (3.3) phải phát `public-models/` ở `/mo-hinh-nen/` và file `.wasm` của TF.js cùng server (P34, P35)
+- **Làm tới bước:** 1.2, 1.3 Xong (Hoàng). 2A Tự chơi xong 4/4 (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2B.1 cây quyết định và đối chiếu scikit-learn (`/trien-khai doi-chieu`, `tools/doi-chieu/`). Hoàng làm 1.6 (chạy nền, tiến độ, dừng; NFR-04). Trang test (Vite) và Nginx (3.3) phải phát `public-models/` ở `/mo-hinh-nen/` và file `.wasm` của TF.js cùng server (P35, P36)
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -17,7 +17,7 @@
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 5/7 |
-| 2A. Tự chơi | 3/4 |
+| 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 1/5 |
 | 2C. Đọc | 0/5 |
 | 2D. Nhìn | 0/4 |
@@ -25,7 +25,7 @@
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **10/43** |
+| **Tổng** | **11/43** |
 
 ## Từng việc
 
@@ -42,8 +42,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 1.1 | Khung thư viện TypeScript, khuôn module, kiểu lỗi chung, file cấu hình, luật ESLint | Xong | 2026-12-22 | Review Đạt sau khi sửa; P25, P26 |
-| 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Xong | 2026-12-22 | Hoàng. P34. Chưa kiểm: WebGPU, WebGL thật (test dùng backend giả), Safari, máy yếu |
-| 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Xong | 2026-12-22 | Hoàng. P35, I10. Chưa kiểm: Cache Storage và fetch thật trên trình duyệt (test dùng bản giả) |
+| 1.2 | Lớp ML: chọn và tự chuyển backend, dọn tensor, kiểm tra cấu hình máy | Xong | 2026-12-22 | Hoàng. P35. Chưa kiểm: WebGPU, WebGL thật (test dùng backend giả), Safari, máy yếu |
+| 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Xong | 2026-12-22 | Hoàng. P36, I10. Chưa kiểm: Cache Storage và fetch thật trên trình duyệt (test dùng bản giả) |
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Chưa | |  |
@@ -56,7 +56,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2A.1 | Bàn cờ, kiểm tra có đường tới đích, chỉ ra vật cản đang chặn | Xong | 2026-12-22 | P32; nút thử ở mục 6 trang test |
 | 2A.2 | Q-learning, trả đường đi từng lượt và tổng điểm | Xong | 2026-12-22 | P33; bộ sinh số có hạt giống ở chung/ngau-nhien.ts |
 | 2A.3 | Bản đồ trí nhớ, chạy thử, báo khi bàn cờ đã đổi sau huấn luyện | Xong | 2026-12-22 | Mũi tên khớp đường chạy thử; trang test có ô hiện bản đồ |
-| 2A.4 | Xuất/nhập (BR-C06) và nghiệm thu mục 8.4 | Chưa | |  |
+| 2A.4 | Xuất/nhập (BR-C06) và nghiệm thu mục 8.4 | Xong | 2026-12-22 | P34. Nghiệm thu 8.4: 3 Đạt, hoạt ảnh tua nhanh Ngoài phạm vi; chưa thử nhập trên trình duyệt khác |
 
 ### 2B. Dự đoán
 
@@ -130,7 +130,8 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-22 | 1.2, 1.3 | (Hoàng) ml/backend.ts, chung/kiem-tra-may.ts; ml/mo-hinh-nen.ts, MobileNet v2 và YAMNet ở public-models/ (LFS); P34, P35; gộp với main (tới 2A.3) | 398 + 16 qua | Làm 1.6 |
+| 2026-12-22 | 1.2, 1.3 | (Hoàng) ml/backend.ts, chung/kiem-tra-may.ts; ml/mo-hinh-nen.ts, MobileNet v2 và YAMNet ở public-models/ (LFS); P35, P36; gộp với main (tới 2A.4) | 420 + 16 qua | Làm 1.6 |
+| 2026-12-22 | 2A.4 | moduleTuChoi theo khuôn, xuất nhập .hlm kèm bàn/luật/tham số, Zod khi mở; nghiệm thu 8.4; P34 | 341 + 16 qua | 2B.1 |
 | 2026-12-22 | 2A.3 | Bản đồ trí nhớ, so bàn, cảnh báo 7a; mũi tên trên trang test | 319 + 16 qua | 2A.4 |
 | 2026-12-22 | giao diện | Trang test: menu trái, thẻ, hộp báo, nhãn trạng thái, bàn cờ lưới bấm được, biểu đồ điểm, hoạt ảnh chạy thử | 312 + 16 qua | Bấm thử, 2A.3 |
 | 2026-12-22 | 2A.2 | Q-learning, chạy thử, bộ sinh số có hạt giống; đo cách giảm độ tò mò; P33 | 312 + 16 qua | Giao diện trang test, 2A.3 |
