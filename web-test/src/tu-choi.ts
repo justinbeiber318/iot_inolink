@@ -3,6 +3,9 @@
  * lượt), chạy thử có hoạt ảnh. Chỉ gọi hàm của thư viện; vẽ bằng DOM và canvas có sẵn.
  */
 import {
+  docFileHlm,
+  moduleTuChoi,
+  taoFileHlm,
   banDoTriNho,
   canhBaoBanDaDoi,
   chayThu,
@@ -18,9 +21,10 @@ import {
   type Huong,
   type KetThucLuot,
   type LoaiO,
+  type ThamSoHoc,
   type ViTri,
 } from '@huan-luyen-may/thu-vien';
-import { ghiKetQua, ghiLoi, lay, tao } from './giao-dien.js';
+import { docTep, ghiKetQua, ghiLoi, lay, tao, taiVe } from './giao-dien.js';
 
 const BIEU_TUONG: Readonly<Record<LoaiO, string>> = { trong: '', 'vat-can': '', xe: '🚗', dich: '🏁' };
 const MAU_KET_THUC: Readonly<Record<KetThucLuot, string>> = { 'toi-dich': '#16a34a', dam: '#dc2626', 'het-buoc': '#9ca3af' };
@@ -32,6 +36,7 @@ let ban: BanCo = taoBanCo(6, 6);
 let congCu: LoaiO = 'xe';
 let bangQ: BangQ | undefined;
 let banLucHoc: BanCo | undefined; // để báo bàn đã đổi sau huấn luyện (BA 7a)
+let thamSoLucHoc: ThamSoHoc | undefined; // xuất kèm sổ ghi nhớ (BR-C06)
 let hoatAnh: ReturnType<typeof setTimeout> | undefined;
 const toMau = new Map<string, string>(); // khóa ô → lớp tô (đường đi, vật cản chặn, xe đang đi)
 
@@ -138,6 +143,7 @@ function huanLuyen(): void {
   const ket = huanLuyenQ(ban, luatMacDinh(), thamSo, soCu);
   bangQ = ket.bangQ;
   banLucHoc = ban;
+  thamSoLucHoc = thamSo;
   veLuoi();
   veBieuDo(ket.tongDiemMoiLuot, ket.ketThucMoiLuot);
   const toiDich = ket.ketThucMoiLuot.filter((k) => k === 'toi-dich').length;
@@ -198,5 +204,36 @@ export function khoiTaoTuChoi(): void {
   lay('dung-q').addEventListener('click', chay(dungHoatAnh));
   lay('chay-thu-q').addEventListener('click', chay(chayThuCoHoatAnh));
   lay('hien-ban-do').addEventListener('change', chay(veLuoi));
+  // BR-C06: xuất sổ ghi nhớ kèm bàn cờ lúc học, luật, tham số; nhập thì thay cả bàn và sổ.
+  lay('xuat-tu-choi').addEventListener('click', () => {
+    if (bangQ === undefined || banLucHoc === undefined || thamSoLucHoc === undefined) {
+      ghiKetQua(kq(), 'Chưa có sổ ghi nhớ để xuất: hãy huấn luyện trước.');
+      return;
+    }
+    const moHinh = { ban: banLucHoc, luat: luatMacDinh(), thamSo: thamSoLucHoc, bangQ };
+    moduleTuChoi
+      .dongGoiMoHinh(moHinh)
+      .then((goi) => taoFileHlm({ chucNang: 'tu-choi', goi }))
+      .then((file) => {
+        const url = taiVe(file, 'tu-choi.hlm');
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+        ghiKetQua(kq(), { kichThuoc: file.length }, 'Đã xuất file tu-choi.hlm.');
+      })
+      .catch((loi: unknown) => ghiLoi(kq(), loi));
+  });
+  lay('nhap-tu-choi').addEventListener('click', () => {
+    docTep(lay<HTMLInputElement>('tep-tu-choi'))
+      .then(({ duLieu }) => docFileHlm(duLieu, { chucNang: 'tu-choi' }))
+      .then((ket) => moduleTuChoi.moGoiMoHinh(ket.goi))
+      .then((moHinh) => {
+        datBan(moHinh.ban);
+        bangQ = moHinh.bangQ;
+        banLucHoc = moHinh.ban;
+        thamSoLucHoc = moHinh.thamSo;
+        veLuoi();
+        ghiKetQua(kq(), { thamSo: moHinh.thamSo, luat: moHinh.luat }, 'Đã nhập bài. Bấm Chạy thử để xem xe đi như máy gốc.');
+      })
+      .catch((loi: unknown) => ghiLoi(kq(), loi));
+  });
   datBan({ o: BAN_MAU.map((d) => [...d].map((c) => kyHieu[c] ?? 'trong')) });
 }

@@ -90,12 +90,12 @@ export function soBuocToiDa(ban: BanCo): number {
   return TC.buocToiDaMoiO * ban.o.length * (ban.o[0]?.length ?? 0);
 }
 
-function kiemTraLuat(luat: LuatThuong): LoiDuLieu | null {
+export function kiemTraLuat(luat: LuatThuong): LoiDuLieu | null {
   const ok = [luat.toiDich, luat.moiBuoc, luat.dam].every((d) => Number.isFinite(d) && Math.abs(d) <= TC.diemTuyetDoiToiDa);
   return ok ? null : { ma: 'UC-C2', thongBao: `Điểm thưởng phạt phải là số từ −${TC.diemTuyetDoiToiDa} đến ${TC.diemTuyetDoiToiDa}.` };
 }
 
-function kiemTraThamSo(t: ThamSoHoc): LoiDuLieu | null {
+export function kiemTraThamSo(t: ThamSoHoc): LoiDuLieu | null {
   const trongDoan = (x: number, a: number, b: number) => Number.isFinite(x) && x >= a && x <= b;
   const loi = (thongBao: string): LoiDuLieu => ({ ma: 'UC-C3', thongBao });
   if (!Number.isInteger(t.soLuot) || t.soLuot < 1 || t.soLuot > TC.soLuotToiDa) return loi(`Số lượt phải từ 1 đến ${TC.soLuotToiDa}.`);

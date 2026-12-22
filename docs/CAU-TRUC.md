@@ -35,7 +35,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
-│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), index.ts
+│   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, index.ts
 │   │   │   ├── chia-nhom/           k-means.ts, pca.ts, silhouette.ts, index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts

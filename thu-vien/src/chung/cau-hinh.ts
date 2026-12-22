@@ -26,6 +26,8 @@ export const CAU_HINH = dongBang({
     buocToiDaMoiO: 2, // BR-C04, P33: mỗi lượt tối đa 2 × số ô bước
     soLuotToiDa: 5000, // P33
     diemTuyetDoiToiDa: 1000, // P33: luật học sinh sửa (UC-C2) nằm trong ±1000
+    moHinhToiDa: 256 * 1024, // P34: tệp model/tu-choi.json tối đa 256 KB
+    giaTriQToiDa: 1e12, // P34: chặn số khổng lồ làm sổ thành NaN; mô hình học hợp lệ luôn nằm dưới mức này
   },
   duDoan: {
     soDongToiThieu: 20, // BR-D03
