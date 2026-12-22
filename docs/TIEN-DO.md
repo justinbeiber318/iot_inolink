@@ -6,8 +6,9 @@
 
 - **Việc đang làm:** chưa có
 - **Làm tới bước:** 1.1 Xong. Phân công 2 người ở `docs/PHAN-CONG.xlsx`
-- **Bước tiếp theo:** Người A làm 1.2 (lớp ML: chọn và tự chuyển backend WebGPU → WebGL → WASM, dọn tensor, kiểm tra cấu hình máy) trong `thu-vien/src/ml/backend.ts`, cần cài `@tensorflow/tfjs`, `tfjs-backend-webgpu`, `tfjs-backend-wasm` bản 4.22.0. Người B làm 1.4 (file .hlm bằng fflate) rồi 2B.2 (`chung/doc-bang.ts`)
+- **Bước tiếp theo:** Người A làm 1.2 (lớp ML: chọn và tự chuyển backend WebGPU → WebGL → WASM, dọn tensor, kiểm tra cấu hình máy) trong `thu-vien/src/ml/backend.ts`, cần cài `@tensorflow/tfjs`, `tfjs-backend-webgpu`, `tfjs-backend-wasm` bản 4.22.0. Người B (Huy) làm 1.4 (file .hlm bằng fflate) rồi 2B.2 (`chung/doc-bang.ts`)
 - **Đang vướng:** không
+- **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
 
 ## Tổng quan
