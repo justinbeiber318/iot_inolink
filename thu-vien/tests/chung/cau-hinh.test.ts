@@ -62,11 +62,39 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('P10, BA 10.1: file .hlm phiên bản 1, tối đa 50 MB nén, 200 MB giải nén, 2.000 file bên trong', () => {
-    expect(CAU_HINH.fileHlm).toEqual({
+    expect(CAU_HINH.fileHlm).toMatchObject({
       phienBanDinhDang: 1,
       dungLuongNenToiDa: 50 * MB,
       dungLuongGiaiNenToiDa: 200 * MB,
       soTepToiDa: 2000,
+    });
+  });
+
+  it('P27: giới hạn tờ khai và tên tệp bên trong file .hlm', () => {
+    expect(CAU_HINH.fileHlm).toMatchObject({
+      dungLuongManifestToiDa: 64 * 1024,
+      soLopToiDa: 100,
+      doDaiTenLopToiDa: 100,
+      doDaiTenTepToiDa: 255,
+      doSauTenTepToiDa: 8,
+      manhGiaiNen: 16 * 1024,
+    });
+  });
+
+  it('BA 10.1: appVersion trùng version của thư viện trong package.json', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const goi = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf-8')) as { version: string };
+    expect(CAU_HINH.fileHlm.phienBanUngDung).toBe(goi.version);
+  });
+
+  it('BR-X01, P17, P18: mô hình nền mỗi chức năng được dùng', () => {
+    expect(CAU_HINH.moHinhNen).toEqual({
+      nghe: ['yamnet-v1'],
+      nhin: ['mobilenet-v2-1.0-224'],
+      'chia-nhom': [null, 'mobilenet-v2-1.0-224'],
+      doc: [null],
+      'du-doan': [null],
+      'tu-choi': [null],
     });
   });
 

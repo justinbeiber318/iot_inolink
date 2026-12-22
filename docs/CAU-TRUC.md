@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1) và `chung/hlm/` (việc 1.4) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien`; `web-test` thêm vào ở việc 1.7.
 
 ```
 <gốc repo>/
@@ -48,7 +48,9 @@ Phần tài liệu, `.claude/` và khung `thu-vien/` (việc 1.1) đã có thậ
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
 │   │       ├── ngau-nhien.ts        bộ sinh số có seed
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20)
-│   │       ├── hlm/                 xuất, nhập, kiểm tra, chuyển phiên bản
+│   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
+│   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
+│   │       │                        bao-loi.ts, index.ts
 │   │       └── luu-tru/             IndexedDB, trạng thái đã xuất, ketThuc()
 │   └── tests/                       đặt tên theo src, tên test có mã BR
 │       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js

@@ -42,9 +42,11 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P1
 - input: zip, manifest, tham số mô hình, tên lớp, mẫu đính kèm
 - invariants:
-  - I1 Dừng giải nén khi số byte thật vượt giới hạn, không dựa vào kích thước ghi trong zip (assumed). Enforced: `thu-vien/src/chung/hlm/`.
-  - I2 Mọi JSON đi qua Zod trước khi dùng, kích thước mảng được kiểm tra trước khi cấp bộ nhớ (assumed). Enforced: `thu-vien/src/chung/hlm/`.
-  - I3 Dự án đang mở chỉ bị thay khi file mới đã hợp lệ hoàn toàn (assumed). Enforced: `thu-vien/src/chung/hlm/`.
+  - I1 Dừng giải nén khi số byte thật vượt giới hạn, không dựa vào kích thước ghi trong zip. Enforced: `thu-vien/src/chung/hlm/doc.ts` (`giaiNen`).
+  - I2 Mọi JSON đi qua Zod trước khi dùng, kích thước mảng được kiểm tra trước khi cấp bộ nhớ. Enforced: `thu-vien/src/chung/hlm/manifest.ts`, `doc.ts` (`docManifest`). Nội dung `model/` do module của từng chức năng kiểm khi `moGoiMoHinh`; nội dung `samples/` do module hoặc người gọi kiểm khi dùng (assumed).
+  - I3 Dự án đang mở chỉ bị thay khi file mới đã hợp lệ hoàn toàn. Enforced: `thu-vien/src/chung/hlm/doc.ts` không đụng dự án đang mở; người gọi chỉ thay khi `docFileHlm` trả kết quả **và** `moGoiMoHinh` của module chạy xong không lỗi (assumed cho người gọi, kiểm ở 1.5 và các việc xuất/nhập của module).
+  - I12 Tệp đã giải nén khớp mục lục ở cuối zip về số lượng, tên, kích thước và CRC-32; file hỏng hay bị cắt cụt không được nhận âm thầm. Enforced: `thu-vien/src/chung/hlm/muc-luc.ts`.
+  - I11 Tên tệp bên trong .hlm chỉ ở `manifest.json`, `model/`, `samples/`; không có đoạn rỗng, `.`, `..`, `__proto__`, `constructor`, `prototype`; không có `\`, `:`, ký tự điều khiển; hai tệp trùng tên bị từ chối. Enforced: `thu-vien/src/chung/hlm/ten-tep.ts` (`phanLoaiTenTep`), `doc.ts` (`giaiNen`, kiểm trùng tên).
 - sinks: cấp bộ nhớ, tạo tensor, trả tên lớp cho giao diện vẽ
 
 ### S2 Đọc bảng, ảnh, âm thanh, câu chữ

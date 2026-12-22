@@ -64,9 +64,25 @@ export const CAU_HINH = dongBang({
   },
   fileHlm: {
     phienBanDinhDang: 1, // BA 10.1
+    phienBanUngDung: '0.1.0', // BA 10.1 appVersion, trùng version trong thu-vien/package.json
     dungLuongNenToiDa: 50 * MB, // BR-X05, P10
     dungLuongGiaiNenToiDa: 200 * MB, // BR-X05, P10
     soTepToiDa: 2000, // BR-X05, P10
+    dungLuongManifestToiDa: 64 * 1024, // P27
+    soLopToiDa: 100, // P27
+    doDaiTenLopToiDa: 100, // P27
+    doDaiTenTepToiDa: 255, // P27
+    doSauTenTepToiDa: 8, // P27
+    manhGiaiNen: 16 * 1024, // P27: đẩy vào bộ giải nén từng mảnh, mỗi lần ra tối đa khoảng 16 MB
+  },
+  /** BR-X01: mô hình nền mỗi chức năng được dùng; null là không dùng. Mã theo BA 10.1, P18. */
+  moHinhNen: {
+    nghe: ['yamnet-v1'],
+    nhin: ['mobilenet-v2-1.0-224'],
+    'chia-nhom': [null, 'mobilenet-v2-1.0-224'], // bảng số không dùng, ảnh dùng MobileNet
+    doc: [null], // P17
+    'du-doan': [null],
+    'tu-choi': [null],
   },
   luuTru: {
     vungKhachHetHanGio: 4, // BR-S05, P7
