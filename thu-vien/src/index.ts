@@ -34,6 +34,16 @@ export {
   type ThongTinCot,
 } from './modules/du-doan/index.js';
 export {
+  datO,
+  kiemTraBanCo,
+  taoBanCo,
+  timO,
+  type BanCo,
+  type KetQuaKiemTraBanCo,
+  type LoaiO,
+  type ViTri,
+} from './modules/tu-choi/index.js';
+export {
   docFileHlm,
   taoFileHlm,
   type KetQuaNhap,

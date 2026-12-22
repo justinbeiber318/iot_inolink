@@ -7,6 +7,7 @@ import {
   chuanBiBangDuDoan,
   docBang,
   docFileHlm,
+  kiemTraBanCo,
   LoiHuanLuyenMay,
   moKho,
   phanTichCot,
@@ -17,6 +18,7 @@ import {
   type GoiMoHinh,
   type IdChucNang,
   type KhoBai,
+  type LoaiO,
 } from '@huan-luyen-may/thu-vien';
 import { docTep, ghiKetQua, khiBam, lay, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
@@ -278,3 +280,20 @@ async function ketThucBai(): Promise<string> {
   await kho?.ketThuc();
   return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
 }
+
+// ---------- 6. Tự chơi: bàn cờ ----------
+const KY_HIEU: Readonly<Record<string, LoaiO>> = { '.': 'trong', '#': 'vat-can', X: 'xe', D: 'dich' };
+khiBam('kiem-tra-ban-co', lay('kq-ban-co'), () => {
+  const dong = lay<HTMLTextAreaElement>('ban-co').value.split('\n').map((d) => d.trim()).filter((d) => d !== '');
+  const ket = kiemTraBanCo({ o: dong.map((d) => [...d].map((c) => KY_HIEU[c] ?? 'trong')) });
+  // Vẽ lại bàn: * là đường đi, ! là vật cản đang chặn.
+  const ve = dong.map((d) => [...d]);
+  for (const v of ket.duongDi?.slice(1, -1) ?? []) if (ve[v.hang]) ve[v.hang]![v.cot] = '*';
+  for (const v of ket.vatCanChan) if (ve[v.hang]) ve[v.hang]![v.cot] = '!';
+  return Promise.resolve({
+    hopLe: ket.hopLe,
+    loi: ket.loi,
+    soBuoc: ket.duongDi === null ? null : ket.duongDi.length - 1,
+    ban: ve.map((d) => d.join('')).join('\n'),
+  });
+});
