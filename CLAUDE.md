@@ -41,6 +41,8 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 | --- | --- |
 | Quy tắc bắt buộc | `.claude/rules/quy-tac.md` (tự nạp) |
 | Cách làm một việc | skill `/trien-khai` |
+| Review trước khi ghi Xong | skill `/review-code`, phần bảo mật dùng skill `security-audit` của Cloudflare |
+| Ai có thể tấn công, bảo vệ cái gì | `docs/threat-model.md` |
 | Cây thư mục, code đặt ở đâu | `docs/CAU-TRUC.md` |
 | Đang làm tới đâu | `docs/TIEN-DO.md` |
 | Việc cần làm, chi tiết | `docs/KE-HOACH.md` |

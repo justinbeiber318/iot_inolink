@@ -23,8 +23,8 @@
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/4 |
-| Giai đoạn 4. Bàn giao | 0/4 |
-| **Tổng** | **0/43** |
+| Giai đoạn 4. Bàn giao | 0/5 |
+| **Tổng** | **0/44** |
 
 ## Từng việc
 
@@ -122,6 +122,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Chưa | |  |
 | 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
 | 4.4 | Rà lại mọi NFR ở BA mục 11 | Chưa | |  |
+| 4.5 | Rà bảo mật toàn bộ bằng `/review-code toan-bo` | Chưa | | Tốn token, hỏi trước khi chạy |
 
 ## Nhật ký
 
@@ -129,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 0.1 | Thêm skill review-code, security-audit (đã đối chiếu bản gốc Cloudflare ff8913c), docs/threat-model.md (thêm Nhìn, Đọc), việc 4.5, P21 | Test skill: 463 qua, 43 trượt do Windows, 50 bỏ qua | Hỏi H2, chạy khảo sát |
 | 2026-12-22 | 0.1 | Ghi Q6 (làm lại Nhìn, Đọc), Q7 (remote GitHub), P17–P20; viết docs/DAC-TA-NHIN-DOC.md; thêm 2C Đọc, 2D Nhìn, đánh số lại Chia nhóm 2E, Nghe 2F | Chưa có test | Hỏi H2, chạy khảo sát |
 | 2026-12-22 | 0.1 | git init (nhánh main, Git LFS cho mô hình), .gitignore, .gitattributes; gộp bộ tài liệu mới vào gốc repo, đặt file BA .docx vào docs/ba/ | Chưa có test | Chạy khảo sát; hỏi H1, H2 |
 

@@ -69,5 +69,6 @@ HTML và TypeScript đơn giản, đủ để bấm thử mọi hàm của thư 
 
 - Trước khi kết thúc phiên, hoặc khi dừng giữa chừng, cập nhật `docs/TIEN-DO.md`: bảng việc, mục "Đang ở đâu", một dòng nhật ký.
 - Test có mã quy tắc trong tên, ví dụ `BR-N02: chặn huấn luyện khi chỉ có 1 lớp`.
+- Đã chạy `/review-code` và kết luận không phải Chưa đạt.
 - Test, kiểm tra kiểu và lint đều đã chạy qua. Không xóa hay nới test để qua.
 - Phần chưa kiểm được (GPU thật, micro, Safari, máy yếu) thì nói thẳng là chưa kiểm.

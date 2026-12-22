@@ -7,11 +7,15 @@
 ├── CLAUDE.md                        tổng quan dự án, Claude tự đọc
 ├── .claude/
 │   ├── rules/quy-tac.md             quy tắc bắt buộc, Claude tự đọc
-│   └── skills/trien-khai/SKILL.md   quy trình làm việc, gọi bằng /trien-khai
+│   └── skills/
+│       ├── trien-khai/              quy trình làm việc, gọi bằng /trien-khai
+│       ├── review-code/             review trước khi ghi Xong, gọi bằng /review-code
+│       └── security-audit/          bản gốc của Cloudflare (MIT), không sửa
 ├── docs/
 │   ├── CAU-TRUC.md                  file này
 │   ├── TIEN-DO.md                   làm tới đâu, nhật ký từng phiên
 │   ├── KE-HOACH.md                  việc cần làm, chi tiết
+│   ├── threat-model.md              mô hình mối đe dọa, security-audit đọc file này
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
@@ -66,6 +70,10 @@
 | Con số có thể đổi | `thu-vien/src/chung/cau-hinh.ts` |
 | Nút bấm, vẽ hình để thử | `web-test/` |
 | Lưu bài lên server | `backend/` |
+
+## Skill security-audit
+
+Nguồn: https://github.com/cloudflare/security-audit-skill, bản ff8913c ngày 17/12/2026, giấy phép MIT. Đã đối chiếu từng file với bản gốc ngày 22/12/2026. Cần Node.js 18 trở lên và git. Script `deps/scan-deps.cjs` gửi tên và phiên bản các thư viện (không gửi code) tới api.osv.dev để tra lỗ hổng. Trên Windows (22/12/2026): 463/556 test của skill qua, 43 trượt vì Windows không cho tạo symlink khi chưa bật Developer Mode, không cho tên file có `"` hay xuống dòng, không có bit thực thi; `build-packet.cjs` chạy thật trên repo này vẫn đúng. Muốn cập nhật thì chép lại nguyên thư mục `skills/security-audit` từ nguồn, đọc phần thay đổi rồi sửa dòng này.
 
 ## Quy ước
 

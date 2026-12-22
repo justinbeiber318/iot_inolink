@@ -40,6 +40,7 @@ Do Claude đề xuất để có cái mà làm. Người dùng đổi lúc nào 
 | P18 | Bản MobileNet nào | MobileNet v2, hệ số 1.0, ảnh 224, lấy lớp trước phân loại (1.280 số). Nhìn và Chia nhóm dùng chung một bản, rút đặc trưng bằng cùng một hàm. |
 | P19 | Thứ tự làm khi thêm Nhìn, Đọc | Tự chơi → Dự đoán → Đọc → Nhìn → Chia nhóm → Nghe. Đọc là chức năng TF.js đầu tiên mà chưa cần mô hình nền, nên kiểm được bộ phân loại chung trước; Nhìn mang MobileNet vào để Chia nhóm dùng lại; Nghe khó nhất làm sau cùng. |
 | P20 | Đọc bảng Excel/CSV cho cả Dự đoán và Đọc | Đặt `doc-bang.ts` ở `chung/` ngay từ đầu, vì module không được import module khác. |
+| P21 | BA chưa có bước review và mô hình mối đe dọa | Review mỗi việc bằng `/review-code`. `docs/threat-model.md` là bản nháp, chủ dự án cần đọc các chỗ `(assumed)`. |
 
 ## 3. Khuôn module
 

@@ -29,8 +29,9 @@ Không thấy code cũ thì hỏi nó ở đâu. Các việc không cần code c
 3. Viết test cho từng quy tắc và luồng ngoại lệ. Chạy để thấy đỏ đúng lý do.
 4. Viết code cho test xanh. Không lấn sang việc khác.
 5. Chạy toàn bộ test, kiểm tra kiểu, lint. Thêm nút thử vào trang test nếu cần bấm tay.
-6. Lưu tiến độ theo phần E.
-7. Báo lại: đã làm gì, phương án P nào đang dùng, còn gì chưa kiểm.
+6. Chạy skill `review-code` cho phần vừa làm. Có lỗi nghiêm trọng thì sửa rồi review lại. Việc chưa Xong khi kết luận còn là Chưa đạt.
+7. Lưu tiến độ theo phần E.
+8. Báo lại: kết quả review, đã làm gì, phương án P nào đang dùng, còn gì chưa kiểm.
 
 ## C. Đối chiếu thuật toán (`doi-chieu`)
 

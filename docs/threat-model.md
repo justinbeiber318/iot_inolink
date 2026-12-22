@@ -1,0 +1,86 @@
+# Threat model: Huấn luyện máy
+<!-- threat-model-format: 1 -->
+
+Bản nháp do Claude viết từ BA và `docs/DAC-TA-NHIN-DOC.md` khi chưa có code. Chỗ ghi `(assumed)` là phỏng đoán, chủ dự án cần đọc và sửa. Đường dẫn theo `docs/CAU-TRUC.md`.
+
+## System
+Thư viện TypeScript chạy học máy trong trình duyệt của học sinh, và một backend FastAPI chỉ lưu, trả, xóa file `.hlm`.
+Web thật import thư viện, server thật gọi backend bằng một khóa API chung. Chưa có tài khoản và phân quyền người dùng.
+Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/` và `docs/` không đưa lên bản thật.
+
+## Principals
+- P1 Người gửi file: bất kỳ ai đưa file `.hlm`, Excel, ảnh, âm thanh, câu chữ cho học sinh. Controls: toàn bộ nội dung file. Trusted for: nothing.
+- P2 Học sinh dùng máy sau: dùng cùng trình duyệt sau bạn khác. Controls: mọi thao tác trên trang. Trusted for: chỉ bài của mình.
+- P3 Người lạ trên mạng: gọi được tới backend (assumed). Controls: toàn bộ request. Trusted for: nothing.
+- P4 Server thật: giữ khóa API. Controls: request và file `.hlm` của học sinh gửi qua nó. Trusted for: lưu, mở, xóa bài theo mã bài. Nội dung file vẫn không đáng tin.
+
+## Assets
+- A1 Giọng nói, hình ảnh (cả khung hình webcam), câu chữ, bảng số liệu của học sinh: người khác xem hoặc nghe được.
+- A2 Bài đang làm và bài đã lưu: bị mất, bị ghi đè hoặc bị tráo.
+- A3 Phiên trình duyệt trên trang thật: kẻ xấu chạy được mã trong trang.
+- A4 Backend: bị sập, đầy đĩa, lộ file ngoài thư mục lưu bài.
+
+## Wanted
+- W1 File `.hlm` hoặc Excel chạy được mã trong trang, hoặc làm treo trình duyệt. Where: S1, S2. Why: file được chuyền tay giữa học sinh.
+- W2 Mẫu, tên lớp hoặc bảng số rời khỏi máy khi chưa chọn kèm dữ liệu mẫu. Where: S3, S4. Why: đã cam kết trong BA.
+- W3 Học sinh sau thấy bài của học sinh trước. Where: S3. Why: máy dùng chung.
+- W4 Đọc, ghi hoặc xóa bài mà không có khóa API, hoặc chạm được file ngoài thư mục lưu bài. Where: S4.
+- W5 Mô hình nền hoặc script bị tải từ nguồn ngoài. Where: S5.
+
+## Not wanted
+- N1 Không phân biệt được người dùng nào đang gọi backend khi đã có khóa API đúng. Reason: tài khoản và phân quyền chưa làm ở giai đoạn này. Source: `docs/QUYET-DINH.md` Q4.
+- N2 Học sinh tự sửa mô hình hay điểm số của chính mình bằng công cụ trình duyệt. Reason: chạy trên máy của các em, không ảnh hưởng ai khác (assumed). Source: `docs/QUYET-DINH.md` Q1.
+
+## Validation
+- V1 Lỗi phải nêu ai gây ra (P1 đến P4), đầu vào cụ thể, và đường đi trong code tới hậu quả.
+- V2 Lỗi làm treo hay sập chỉ tính khi một file trong giới hạn 50 MB hoặc một request gây ra được.
+- V3 Lỗi lộ dữ liệu phải chỉ ra dữ liệu nào và đi ra ở đâu.
+
+## Surfaces
+### S1 Nhập file .hlm
+- paths: `thu-vien/src/chung/hlm/**`, `thu-vien/src/modules/**/index.ts`
+- reached by: P1
+- input: zip, manifest, tham số mô hình, tên lớp, mẫu đính kèm
+- invariants:
+  - I1 Dừng giải nén khi số byte thật vượt giới hạn, không dựa vào kích thước ghi trong zip (assumed). Enforced: `thu-vien/src/chung/hlm/`.
+  - I2 Mọi JSON đi qua Zod trước khi dùng, kích thước mảng được kiểm tra trước khi cấp bộ nhớ (assumed). Enforced: `thu-vien/src/chung/hlm/`.
+  - I3 Dự án đang mở chỉ bị thay khi file mới đã hợp lệ hoàn toàn (assumed). Enforced: `thu-vien/src/chung/hlm/`.
+- sinks: cấp bộ nhớ, tạo tensor, trả tên lớp cho giao diện vẽ
+
+### S2 Đọc bảng, ảnh, âm thanh, câu chữ
+- paths: `thu-vien/src/chung/doc-bang.ts`, `thu-vien/src/modules/du-doan/**`, `thu-vien/src/modules/doc/**`, `thu-vien/src/modules/nhin/**`, `thu-vien/src/modules/chia-nhom/**`, `thu-vien/src/modules/nghe/**`, `web-test/**`
+- reached by: P1, P2
+- input: file Excel/CSV, ảnh, khung hình webcam, âm thanh, câu mẫu, tên cột, tên lớp
+- invariants:
+  - I4 Tên cột, tên lớp, tên nhóm luôn được hiển thị dạng text (assumed). Enforced: `web-test/`.
+- sinks: DOM, thư viện đọc Excel
+
+### S3 Dữ liệu trên máy
+- paths: `thu-vien/src/chung/luu-tru/**`
+- reached by: P2
+- input: thao tác mở lại, bắt đầu mới, kết thúc
+- invariants:
+  - I5 `ketThuc()` xóa mọi mẫu, mô hình và bản nháp của vùng hiện tại (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
+  - I6 Còn bài cũ trong vùng khách thì chỉ báo là có, không trả nội dung trước khi người dùng chọn Tiếp tục (assumed). Enforced: `thu-vien/src/chung/luu-tru/`.
+- sinks: IndexedDB, object URL
+
+### S4 API lưu bài
+- paths: `backend/**`
+- reached by: P3, P4
+- input: khóa API, mã bài, file `.hlm`
+- invariants:
+  - I7 Mọi đường dẫn `/v1` kiểm tra khóa API trước khi đọc nội dung request (assumed). Enforced: `backend/app/api/`.
+  - I8 Tên file trên đĩa do server sinh, không lấy từ request (assumed). Enforced: `backend/app/luu_tru/`.
+  - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết (assumed). Enforced: `backend/app/api/`.
+- sinks: ghi, đọc, xóa file trên đĩa, câu lệnh SQLite
+
+### S5 Mô hình nền và thư viện ngoài
+- paths: `thu-vien/src/ml/**`, `**/package.json`, `**/package-lock.json`, `**/pnpm-lock.yaml`, `**/pyproject.toml`, `**/requirements*.txt`, `**/Dockerfile`
+- reached by: P1
+- input: file mô hình, phiên bản thư viện
+- invariants:
+  - I10 Mô hình nền chỉ tải từ địa chỉ của mình (assumed). Enforced: `thu-vien/src/ml/mo-hinh-nen.ts`.
+- sinks: nạp mô hình, chạy script
+
+## Global invariants
+- G1 Không log ảnh, âm thanh, bảng số, tên lớp hay nội dung file (assumed). Enforced: `.claude/rules/quy-tac.md` mục 1.
