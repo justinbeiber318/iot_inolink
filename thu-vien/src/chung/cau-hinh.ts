@@ -55,6 +55,7 @@ export const CAU_HINH = dongBang({
     kLonNhat: 8, // BR-G01
     soMauMoiNhom: 3, // BR-G02, P9: ít nhất 3 × K mẫu
     goiYK: { tu: 2, den: 6 }, // UC-G3
+    soVongToiDa: 300, // P43: như max_iter mặc định của scikit-learn
   },
   nghe: {
     tenLopNen: 'Tiếng ồn nền', // BR-N01

@@ -41,7 +41,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('BR-G01, BR-G02, UC-G3: K từ 2 đến 8, ít nhất 3×K mẫu, gợi ý K từ 2 đến 6', () => {
-    expect(CAU_HINH.chiaNhom).toEqual({ kNhoNhat: 2, kLonNhat: 8, soMauMoiNhom: 3, goiYK: { tu: 2, den: 6 } });
+    expect(CAU_HINH.chiaNhom).toEqual({ kNhoNhat: 2, kLonNhat: 8, soMauMoiNhom: 3, goiYK: { tu: 2, den: 6 }, soVongToiDa: 300 });
   });
 
   it('BR-N01 đến BR-N06, P11: Nghe', () => {
