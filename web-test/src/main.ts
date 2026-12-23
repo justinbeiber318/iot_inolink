@@ -36,7 +36,7 @@ import {
 } from '@huan-luyen-may/thu-vien';
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
-import { khoiTaoDoc } from './doc.js';
+import { khoiTaoDoc, xoaHetDoc } from './doc.js';
 import { khoiTaoTuChoi } from './tu-choi.js';
 
 // ---------- Menu: mỗi lần hiện một trang ----------
@@ -529,6 +529,7 @@ async function ketThucBai(): Promise<string> {
   if (canhBao === 'chua-xuat-mau') alert('Mẫu chưa được lưu. Muốn học tiếp buổi sau, hãy xuất kèm dữ liệu mẫu (P6, BR-S04).');
   // dong() giải phóng mô hình ngay; xóa bài trên máy luôn, không chờ module trả luồng.
   const choModuleTraLuong = phienGia.dong();
+  xoaHetDoc();
   await kho?.ketThuc();
   await choModuleTraLuong;
   capNhatNhanKho();

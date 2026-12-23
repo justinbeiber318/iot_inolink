@@ -41,7 +41,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K), nhom.ts (tên nhóm, mẫu mới), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
 │   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
-│   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), index.ts
+│   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), index.ts
 │   │   └── chung/
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
@@ -75,7 +75,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── index.html                   menu trái, 5 trang: kho bài, bảng và Dự đoán, file .hlm, module giả (kèm thử không đơ trang), Tự chơi
 │   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
 │   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
-│   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu
+│   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu, huấn luyện, đọc thử
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật

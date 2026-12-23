@@ -34,7 +34,7 @@ function loiTenLop(ten: string): string | null {
 }
 
 /** Lỗi của một câu đã cắt khoảng trắng (BR-V03, P48); `null` là hợp lệ. */
-function loiCau(cau: string): string | null {
+export function loiCau(cau: string): string | null {
   const { nhoNhat, lonNhat } = SO.doDaiCau;
   if (cau.length < nhoNhat) return 'câu đang trống.';
   if (cau.length > lonNhat) return `câu dài quá ${lonNhat} ký tự (đang có ${cau.length}).`;

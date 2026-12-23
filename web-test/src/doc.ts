@@ -1,9 +1,13 @@
 /**
- * Trang Đọc của trang test (việc 2C.2): thêm lớp và câu bằng tay, hoặc nhập câu từ file
- * Excel/CSV, rồi kiểm tra dữ liệu. Chỉ gọi hàm của thư viện; chữ của học sinh hiện bằng textContent.
+ * Trang Đọc của trang test (việc 2C.2, 2C.4): thêm lớp và câu bằng tay, hoặc nhập câu từ file
+ * Excel/CSV, kiểm tra dữ liệu, huấn luyện (có Dừng) và đọc thử câu mới. Chỉ gọi hàm của thư viện; chữ của học sinh hiện bằng textContent.
  */
 import {
   docBang,
+  docThu,
+  giaiPhongMoHinhDoc,
+  huanLuyenDoc,
+  taoHatGiong,
   goiYCotCauLop,
   kiemTraDuLieuDoc,
   nhapTuBang,
@@ -12,11 +16,15 @@ import {
   xoaLop,
   type Bang,
   type DuLieuDoc,
+  type MoHinhDoc,
 } from '@huan-luyen-may/thu-vien';
 import { docTep, khiBam, lay, tao } from './giao-dien.js';
 
 let duLieu: DuLieuDoc = [];
 let bang: Bang | undefined;
+let moHinh: MoHinhDoc | undefined;
+let dangHoc: AbortController | undefined;
+const hatGiong = taoHatGiong();
 
 function veLop(): void {
   const khung = lay('doc-ds-lop');
@@ -50,6 +58,16 @@ function veChonCot(b: Bang): void {
     o.replaceChildren(...b.tenCot.map((t) => tao('option', t, { value: t })));
     o.value = chon;
   }
+}
+
+/** Dừng huấn luyện, giải phóng mô hình, xóa câu mẫu của trang Đọc. Kết thúc bài cũng gọi hàm này. */
+export function xoaHetDoc(): void {
+  dangHoc?.abort();
+  if (moHinh !== undefined) giaiPhongMoHinhDoc(moHinh);
+  moHinh = undefined;
+  duLieu = [];
+  bang = undefined;
+  veLop();
 }
 
 export function khoiTaoDoc(): void {
@@ -88,10 +106,37 @@ export function khoiTaoDoc(): void {
     const loi = kiemTraDuLieuDoc(duLieu);
     return Promise.resolve(loi.length === 0 ? { hopLe: true } : { hopLe: false, loi });
   });
+  khiBam('doc-huan-luyen', kq, async () => {
+    if (dangHoc !== undefined) throw new Error('Đang huấn luyện. Bấm Dừng trước.');
+    const dk = new AbortController();
+    dangHoc = dk;
+    const tienDo = lay('doc-tien-do');
+    try {
+      const moi = await huanLuyenDoc(duLieu, {
+        hatGiong,
+        tinHieuDung: dk.signal,
+        khiTienTrien: (t) => {
+          tienDo.textContent = `${t.moTa}, mất mát ${(t.soLieu?.['matMat'] ?? 0).toFixed(3)}`;
+        },
+      });
+      // Thành công mới thay mô hình cũ (luồng 3c: Dừng thì giữ mô hình lần trước).
+      if (moHinh !== undefined) giaiPhongMoHinhDoc(moHinh);
+      moHinh = moi;
+      return { backend: moi.backend, doChinhXac: moi.doChinhXac, soMucTuDien: moi.tuDien.muc.length, tenLop: moi.tenLop };
+    } finally {
+      dangHoc = undefined;
+    }
+  });
+  khiBam('doc-dung', kq, () => {
+    dangHoc?.abort();
+    return Promise.resolve(dangHoc === undefined ? 'Không có lần huấn luyện nào đang chạy' : 'Đã bấm Dừng');
+  });
+  khiBam('doc-doc-thu', kq, async () => {
+    if (moHinh === undefined) throw new Error('Chưa huấn luyện.');
+    return docThu(moHinh, lay<HTMLInputElement>('doc-cau-moi').value);
+  });
   khiBam('doc-xoa-het', kq, () => {
-    duLieu = [];
-    bang = undefined;
-    veLop();
+    xoaHetDoc();
     return Promise.resolve('Đã xóa dữ liệu Đọc trên trang');
   });
 }

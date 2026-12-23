@@ -15,4 +15,13 @@ export {
   type KetQuaNhapCau,
   type LopCau,
 } from './du-lieu.js';
+export {
+  docThu,
+  giaiPhongMoHinhDoc,
+  huanLuyenDoc,
+  type KetQuaDocThu,
+  type MoHinhDoc,
+  type TuDuaVao,
+  type TuyChonHuanLuyenDoc,
+} from './doc-thu.js';
 export { cauThanhDaySo, lapTuDien, type CauDaSo, type TuDien, type TuyChonTuDien } from './tu-dien.js';

@@ -91,7 +91,8 @@ describe('NFR-02: chọn backend theo thứ tự WebGPU → WebGL → WASM', () 
 
   it('NFR-02: phép tính thử treo quá thời gian thì bỏ qua', async () => {
     dangKyBackendGia('webgpu', 'treo');
-    const kq = await khoiDongBackend({ thoiGianThuMs: 50 });
+    // Hạn rộng: backend treo luôn quá giờ, còn WASM cần đủ thời gian khởi động khi cả bộ test chạy song song.
+    const kq = await khoiDongBackend({ thoiGianThuMs: 1000 });
     expect(kq.ten).toBe('wasm');
     expect(kq.daThu[0]).toEqual({ ten: 'webgpu', dungDuoc: false, lyDo: 'qua-thoi-gian' });
     expect(thongTinBoNho().soTensor).toBe(0);
