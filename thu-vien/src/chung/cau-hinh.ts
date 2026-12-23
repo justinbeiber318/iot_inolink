@@ -84,6 +84,7 @@ export const CAU_HINH = dongBang({
     soCauToiThieu: 5, // BR-V02
     doDaiCau: { nhoNhat: 1, lonNhat: 300 }, // BR-V03
     tuDienToiDa: 5000, // BR-V05
+    tongCauToiDa: 5000, // P48: tổng số câu mẫu, giữ bộ nhớ huấn luyện vừa máy yếu; bằng số dòng tối đa của bảng (P29)
     soTuDuaVao: 3, // V.1 bước 4
   },
   fileHlm: {

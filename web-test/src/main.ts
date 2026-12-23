@@ -36,6 +36,7 @@ import {
 } from '@huan-luyen-may/thu-vien';
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
+import { khoiTaoDoc } from './doc.js';
 import { khoiTaoTuChoi } from './tu-choi.js';
 
 // ---------- Menu: mỗi lần hiện một trang ----------
@@ -536,3 +537,6 @@ async function ketThucBai(): Promise<string> {
 
 // ---------- 6. Tự chơi ----------
 khoiTaoTuChoi();
+
+// ---------- 7. Đọc: dữ liệu câu ----------
+khoiTaoDoc();
