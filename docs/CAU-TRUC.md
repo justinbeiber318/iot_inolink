@@ -45,6 +45,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
+│   │       ├── chay-nen.ts          chia nhỏ việc, nhả luồng, điều tiết tiến độ, phiên huấn luyện dừng được (NFR-04, P37)
 │   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P35)
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
@@ -67,7 +68,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build
 │   ├── package.json, tsconfig.json  tsconfig trỏ paths về thu-vien/src/index.ts
-│   ├── index.html                   menu trái, 5 trang: kho bài, bảng và Dự đoán, file .hlm, module giả, Tự chơi
+│   ├── index.html                   menu trái, 5 trang: kho bài, bảng và Dự đoán, file .hlm, module giả (kèm thử không đơ trang), Tự chơi
 │   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
 │   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/main.ts                  nối nút với hàm của thư viện

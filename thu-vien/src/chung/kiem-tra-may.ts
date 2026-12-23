@@ -36,7 +36,7 @@ export interface KhaNangMay {
   readonly micro: boolean;
   /** Tự lưu bài vào IndexedDB (NFR-06). */
   readonly tuLuu: boolean;
-  /** Chạy việc nặng trong Web Worker (NFR-04). */
+  /** Trình duyệt có Web Worker. Chỉ để biết: thư viện chia nhỏ việc trên luồng chính, không cần Worker (P37). */
   readonly chayNen: boolean;
 }
 
@@ -112,10 +112,7 @@ export async function kiemTraCauHinhMay(
     });
   }
 
-  const chayNen = typeof moiTruong.Worker === 'function';
-  if (!chayNen) {
-    canhBao.push({ ma: 'NFR-04', thongBao: 'Trình duyệt không chạy được việc nền nên trang có thể chậm khi huấn luyện.' });
-  }
+  const chayNen = typeof moiTruong.Worker === 'function'; // P37: không cảnh báo, thư viện không cần Worker
 
   return {
     duDieuKien: backend !== null,
