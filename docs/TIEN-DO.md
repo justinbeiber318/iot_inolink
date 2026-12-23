@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1, 2C.2 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2C.3: bộ phân loại chung `ml/bo-phan-loai.ts` (dense, relu, dropout, softmax; chạy trên 3 backend), đầu vào là `cauThanhDaySo` của 2C.1, dữ liệu đã kiểm bằng `kiemTraDuLieuDoc` của 2C.2 (P48); rồi 2D.1, 2D.2 để Huy làm tiếp phần ảnh của 2E.2.
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1, 2C.2, 2C.3 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2C.4: Đọc thử (% từng lớp, tối đa 3 từ máy dựa vào bằng cách bỏ từng mục, câu toàn từ lạ báo chưa gặp, BR-V06) dùng `huanLuyenBoPhanLoai`, `duDoanBoPhanLoai` của `ml/bo-phan-loai.ts` (P49; nơi gọi truyền `() => taoNgauNhien(hatGiong)` và `nhuongLuot`); rồi 2C.5, 2D.1, 2D.2.
 - **Đang vướng:** 2E.2 phần ảnh chờ 2D.1, 2D.2 (Hoàng)
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -19,13 +19,13 @@
 | Giai đoạn 1. Nền móng của thư viện | 6/7 |
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
-| 2C. Đọc | 2/5 |
+| 2C. Đọc | 3/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 3/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 1/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **22/43** |
+| **Tổng** | **23/43** |
 
 ## Từng việc
 
@@ -74,7 +74,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 2C.1 | Chuẩn hóa, tách tiếng, từ điển, câu thành dãy số | Xong | 2026-12-23 | Hoàng. P41. Chưa xử lý kiểu bỏ dấu cũ/mới (hoà, hòa) |
 | 2C.2 | Quản lý lớp và câu mẫu, nhập Excel/CSV, câu trùng | Xong | 2026-12-23 | Hoàng. P48. Đã bấm tay trên Chrome: nhập CSV đúng, CSV có lỗi (giữ dữ liệu cũ), câu trùng hai lớp. Chưa kiểm: file .xlsx thật |
-| 2C.3 | Bộ phân loại nhỏ dùng chung, chạy trên 3 backend | Chưa | |  |
+| 2C.3 | Bộ phân loại nhỏ dùng chung, chạy trên 3 backend | Xong | 2026-12-23 | Hoàng. P49. Test Node: WASM thật, WebGPU và WebGL là backend giả mượn CPU. Chưa kiểm: GPU thật trên trình duyệt, máy yếu, 5.000 câu × 5.000 từ |
 | 2C.4 | Đọc thử: % từng lớp, từ máy dựa vào, câu toàn từ lạ | Chưa | |  |
 | 2C.5 | Xuất/nhập kèm từ điển (BR-V09) và nghiệm thu mục V.4 | Chưa | |  |
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 2C.3 | (Hoàng) ml/bo-phan-loai.ts: dense relu, dropout, softmax, Adam, vòng học tự viết có hạt giống, Dừng từng lô, chuyển backend, lô dự đoán; P49 | 740 + 16 qua | 2C.4 |
 | 2026-12-23 | 2C.2 | (Hoàng) doc/du-lieu.ts: thêm, sửa, xóa lớp và câu; kiểm BR-V01/02/03/07; nhập Excel/CSV hai cột, gộp lớp trùng tên; trang test mục Đọc; P48; review subagent Đạt, cần lưu ý: thêm vị trí lỗi tên lớp và 6 test; sửa dòng 1.6 bị trộn; gộp main (tới 3.1), đổi P44 thành P48 | 711 + 16 qua sau khi gộp | 2C.3 |
 | 2026-12-23 | 2C.1 | (Hoàng) modules/doc: chuẩn hóa NFC, tách tiếng và cặp hai tiếng, từ điển 5.000 mục, câu thành dãy số; P41 | 541 + 16 qua | 2C.2 |
 | 2026-12-23 | 3.1 | backend/: FastAPI 4 đường dẫn /v1, khóa API, kiểm .hlm trong bộ nhớ như P27, kho file đĩa + PostgreSQL; review subagent sửa 6 điểm; P47 | 673 + 16 qua; backend 91 qua | 3.2 |

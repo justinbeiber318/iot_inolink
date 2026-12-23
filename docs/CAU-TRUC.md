@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -33,7 +33,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
 │   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P36)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
-│   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
+│   │   │   └── bo-phan-loai.ts      bộ phân loại nhỏ dùng chung Đọc, Nhìn, Nghe: học, dự đoán, giải phóng (P49)
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
 │   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, danh-gia.ts (độ chính xác, bảng nhầm lẫn, độ quan trọng), ve-cay.ts (cây để vẽ), du-doan-moi.ts (kiểm dòng mới, dự đoán), module.ts (khuôn, xuất nhập), index.ts
