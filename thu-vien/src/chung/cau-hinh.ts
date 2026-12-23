@@ -109,6 +109,10 @@ export const CAU_HINH = dongBang({
     thoiGianThuBackendMs: 10_000, // NFR-02, P35: quá thì coi backend đó hỏng
     ramCanhBaoGB: 4, // NFR-05, P35: dưới mức này thì cảnh báo, không chặn. Chờ H4
   },
+  chayNen: {
+    thoiGianMoiPhanMs: 12, // NFR-04, P39: mỗi phần việc đồng bộ tối đa 12 ms rồi nhả luồng (một khung hình 16 ms)
+    khoangBaoTienTrienMs: 100, // NFR-04, P39: thanh tiến độ cập nhật tối đa 10 lần mỗi giây
+  },
   taiMoHinhNen: {
     duongDanGoc: '/mo-hinh-nen/', // NFR-11, P36: Nginx phát public-models/ ở đây, web thật đổi được
     tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P36: tên kho Cache Storage trên máy học sinh

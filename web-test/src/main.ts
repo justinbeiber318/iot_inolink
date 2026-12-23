@@ -5,8 +5,10 @@
 import {
   CAC_CHUC_NANG,
   cayDeVe,
+  chayTungPhan,
   chuanBiBangDuDoan,
   danhGiaCay,
+  dieuTietTienTrien,
   docBang,
   docFileHlm,
   duDoanNgayMoi,
@@ -16,6 +18,7 @@ import {
   phanTichCot,
   taoBang,
   taoFileHlm,
+  taoPhienHuanLuyen,
   TEN_CHUC_NANG,
   type Bang,
   type BangDuDoan,
@@ -294,8 +297,14 @@ khiBam('nhap-hlm', kqHlm, async () => {
 
 // ---------- 5. Module giả ----------
 const kqGia = lay('kq-gia');
-let moHinhGia: MoHinhGia | undefined;
-let dieuKhien: AbortController | undefined;
+// NFR-04, BA 6a: phiên lo việc dừng, bấm chồng, giữ mô hình cũ và dọn mô hình bị bỏ (P39).
+const nhanTrangThaiGia = lay('trang-thai-gia');
+const thanhGia = lay('thanh-tien-do-gia');
+const TEN_TRANG_THAI = { nghi: 'Nghỉ', 'dang-chay': 'Đang huấn luyện', 'dang-dung': 'Đang dừng' } as const;
+const phienGia = taoPhienHuanLuyen(moduleGia, {
+  khiDoiTrangThai: (t) => nhanTrangThaiGia.replaceChildren(nhan(TEN_TRANG_THAI[t], t === 'nghi' ? '' : 'vang')),
+});
+nhanTrangThaiGia.replaceChildren(nhan(TEN_TRANG_THAI.nghi));
 const duLieuGia = () =>
   lay<HTMLInputElement>('du-lieu-gia')
     .value.split(',')
@@ -303,8 +312,9 @@ const duLieuGia = () =>
     .filter((s) => s !== '')
     .map(Number);
 const canMoHinh = (): MoHinhGia => {
-  if (moHinhGia === undefined) throw new LoiHuanLuyenMay({ ma: 'UC-K1', thongBao: 'Chưa có mô hình: hãy huấn luyện hoặc nhập file.' });
-  return moHinhGia;
+  const moHinh = phienGia.moHinh();
+  if (moHinh === undefined) throw new LoiHuanLuyenMay({ ma: 'UC-K1', thongBao: 'Chưa có mô hình: hãy huấn luyện hoặc nhập file.' });
+  return moHinh;
 };
 
 khiBam('kiem-tra-gia', kqGia, () => Promise.resolve(moduleGia.kiemTraDuLieu(duLieuGia())));
@@ -312,26 +322,17 @@ khiBam('huan-luyen-gia', kqGia, async () => {
   const duLieu = duLieuGia();
   const kiemTra = moduleGia.kiemTraDuLieu(duLieu);
   if (!kiemTra.hopLe) return kiemTra;
-  dieuKhien?.abort(); // bấm Huấn luyện lần nữa thì hủy lần đang chạy
-  const dieuKhienLanNay = new AbortController();
-  dieuKhien = dieuKhienLanNay;
-  // NFR-04, BA 6a: dừng thì giữ mô hình lần trước.
-  const moi = await moduleGia.huanLuyen(
-    duLieu,
-    (p) => ghiKetQua(kqGia, `Đang huấn luyện: bước ${p.buoc}/${p.tongBuoc} (bấm Dừng để giữ mô hình cũ)`),
-    dieuKhienLanNay.signal,
-  );
-  if (dieuKhien !== dieuKhienLanNay) {
-    moduleGia.giaiPhong(moi); // đã Kết thúc hoặc có lần huấn luyện mới trong lúc chạy: bỏ kết quả này
-    return { boQua: 'Lần huấn luyện này đã bị thay hoặc bài đã kết thúc.' };
-  }
-  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
-  moHinhGia = moi;
+  thanhGia.style.width = '0';
+  const cho = phienGia.huanLuyen(duLieu, (p) => {
+    thanhGia.style.width = `${(100 * p.buoc) / p.tongBuoc}%`;
+    ghiKetQua(kqGia, `Đang huấn luyện: bước ${p.buoc}/${p.tongBuoc} (bấm Dừng để giữ mô hình cũ)`);
+  });
+  const moi = await cho;
   if (kho?.tinhTrang().loai === 'dang-mo') await kho.ghi('mo-hinh-gia', moi);
   return { moHinh: moi };
 });
 khiBam('dung-gia', kqGia, () => {
-  dieuKhien?.abort();
+  phienGia.dung();
   return Promise.resolve(undefined);
 });
 khiBam('du-doan-gia', kqGia, async () => ({
@@ -347,12 +348,51 @@ khiBam('nhap-gia', kqGia, async () => {
   const { duLieu } = await docTep(lay<HTMLInputElement>('tep-gia'));
   const ket = await docFileHlm(duLieu, { chucNang: moduleGia.id });
   const moi = await moduleGia.moGoiMoHinh(ket.goi); // quy tắc 6: mở gói xong mới thay mô hình đang có
-  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
-  moHinhGia = moi;
+  phienGia.datMoHinh(moi);
   if (kho?.tinhTrang().loai === 'dang-mo') await kho.ghi('mo-hinh-gia', moi);
   return { manifest: ket.manifest, moHinh: moi };
 });
 khiBam('ket-thuc-gia', kqGia, async () => ({ ketThuc: await ketThucBai(), kho: kho === undefined ? 'chưa mở' : kho.tinhTrang() }));
+
+// ---------- 5b. Thử không đơ trang (NFR-04) ----------
+const kqNang = lay('kq-nang');
+const dongHoNang = lay('dong-ho-nang');
+const thanhNang = lay('thanh-tien-do-nang');
+const mocTrang = performance.now();
+let dieuKhienNang: AbortController | undefined;
+const chayDongHo = (): void => {
+  dongHoNang.textContent = `Đồng hồ của trang: ${((performance.now() - mocTrang) / 1000).toFixed(1)} giây (đứng yên nghĩa là trang đang đơ)`;
+  requestAnimationFrame(chayDongHo);
+};
+requestAnimationFrame(chayDongHo);
+const banMotMs = (): void => {
+  const den = performance.now() + 1;
+  while (performance.now() < den) {
+    // bận CPU 1 ms, giả một bước huấn luyện
+  }
+};
+khiBam('chay-nang', kqNang, async () => {
+  const SO_BUOC = 5000;
+  dieuKhienNang?.abort();
+  const dieuKhienLanNay = new AbortController();
+  dieuKhienNang = dieuKhienLanNay;
+  const bao = dieuTietTienTrien((p) => (thanhNang.style.width = `${(100 * p.buoc) / p.tongBuoc}%`));
+  const motBuoc = (i: number): void => {
+    banMotMs();
+    bao({ buoc: i + 1, tongBuoc: SO_BUOC, moTa: 'Đang bận' });
+  };
+  const batDau = performance.now();
+  if (lay<HTMLInputElement>('khong-chia-nho').checked) {
+    for (let i = 0; i < SO_BUOC; i++) motBuoc(i);
+  } else {
+    await chayTungPhan(SO_BUOC, motBuoc, { tinHieuDung: dieuKhienLanNay.signal });
+  }
+  return { soBuoc: SO_BUOC, matMs: Math.round(performance.now() - batDau) };
+});
+khiBam('dung-nang', kqNang, () => {
+  dieuKhienNang?.abort();
+  return Promise.resolve(undefined);
+});
 
 /**
  * Một cách Kết thúc cho cả trang (BR-S02, P6, BR-S03, quy tắc 6): dừng huấn luyện đang chạy, hỏi
@@ -364,11 +404,10 @@ async function ketThucBai(): Promise<string> {
     return 'Quay lại, bài giữ nguyên';
   }
   if (canhBao === 'chua-xuat-mau') alert('Mẫu chưa được lưu. Muốn học tiếp buổi sau, hãy xuất kèm dữ liệu mẫu (P6, BR-S04).');
-  dieuKhien?.abort();
-  dieuKhien = undefined;
-  if (moHinhGia !== undefined) moduleGia.giaiPhong(moHinhGia);
-  moHinhGia = undefined;
+  // dong() giải phóng mô hình ngay; xóa bài trên máy luôn, không chờ module trả luồng.
+  const choModuleTraLuong = phienGia.dong();
   await kho?.ketThuc();
+  await choModuleTraLuong;
   capNhatNhanKho();
   return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
 }

@@ -1,6 +1,6 @@
 /**
  * Dự đoán ngày mới (UC-D5): kiểm dòng học sinh nhập theo tên và kiểu cột đã lưu cùng cây (BR-D06),
- * rồi trả kết quả, xác suất từng lớp và các nút đã đi qua để tô nhánh (P39).
+ * rồi trả kết quả, xác suất từng lớp và các nút đã đi qua để tô nhánh (P40).
  */
 import type { GiaTriO } from '../../chung/doc-bang.js';
 import { ketQuaKiemTra, type KetQuaKiemTra } from '../../chung/khuon-module.js';

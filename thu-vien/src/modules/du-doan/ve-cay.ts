@@ -1,6 +1,6 @@
 /**
  * Cây để giao diện vẽ (UC-D4): danh sách nút phẳng, đánh số theo thứ tự trước như `duongDi` của
- * dự đoán, đủ mọi nhánh. Mỗi nút chia có câu hỏi có/không bằng tiếng Việt (P39). Thư viện không tự vẽ.
+ * dự đoán, đủ mọi nhánh. Mỗi nút chia có câu hỏi có/không bằng tiếng Việt (P40). Thư viện không tự vẽ.
  */
 import { lopCaoNhat, maHoaCot, tiLeLop, type CayQuyetDinh, type NutCay } from './cay-quyet-dinh.js';
 

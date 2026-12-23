@@ -147,7 +147,9 @@
               <button id="kiem-tra-gia">Kiểm tra</button>
               <button id="huan-luyen-gia" class="chinh">Huấn luyện</button>
               <button id="dung-gia">Dừng</button>
+              <span id="trang-thai-gia"></span>
             </div>
+            <div class="tien-do"><div id="thanh-tien-do-gia"></div></div>
             <div class="hang">
               <label>Số mới <input id="so-moi" value="4" class="ngan" /></label>
               <button id="du-doan-gia">Dự đoán</button>
@@ -158,6 +160,19 @@
             </div>
           </div>
           <div id="kq-gia" class="ket-qua"></div>
+
+          <h1>Thử không đơ trang (NFR-04)</h1>
+          <p class="ghi-chu">Một việc bận CPU khoảng 5 giây. Chia nhỏ (mặc định) thì đồng hồ vẫn chạy, thanh tiến độ nhích dần, bấm Dừng được. Tích "Không chia nhỏ" để so: đồng hồ đứng, không bấm được gì tới khi xong.</p>
+          <div class="the">
+            <div class="hang">
+              <button id="chay-nang" class="chinh">Chạy việc nặng</button>
+              <button id="dung-nang">Dừng</button>
+              <label><input type="checkbox" id="khong-chia-nho" /> Không chia nhỏ (để so)</label>
+            </div>
+            <div class="hang"><span id="dong-ho-nang" class="ghi-chu"></span></div>
+            <div class="tien-do"><div id="thanh-tien-do-nang"></div></div>
+          </div>
+          <div id="kq-nang" class="ket-qua"></div>
         </section>
 
         <!-- Tự chơi -->

@@ -128,10 +128,11 @@ describe('NFR-05: kiểm tra cấu hình máy khi mở trang', () => {
     expect(kq.canhBao).toContainEqual(expect.objectContaining({ ma: 'NFR-06' }));
   });
 
-  it('NFR-04: không có Web Worker thì cảnh báo trang có thể chậm', async () => {
+  it('NFR-04, P39: không có Web Worker vẫn đủ điều kiện và không cảnh báo, vì thư viện chia nhỏ việc trên luồng chính', async () => {
     const kq = await kiemTraCauHinhMay({ moiTruong: bo(mayDayDu(), 'Worker') });
     expect(kq.khaNang.chayNen).toBe(false);
-    expect(kq.canhBao).toContainEqual(expect.objectContaining({ ma: 'NFR-04' }));
+    expect(kq.duDieuKien).toBe(true);
+    expect(kq.canhBao.map((c) => c.ma)).not.toContain('NFR-04');
   });
 
   it('NFR-05: mọi câu báo là tiếng Việt có dấu, không lộ chữ kỹ thuật lạ', async () => {
