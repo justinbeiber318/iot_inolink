@@ -136,7 +136,10 @@ export {
 export {
   cauThanhDaySo,
   chuanHoaCau,
+  docThu,
   doiTenLop,
+  giaiPhongMoHinhDoc,
+  huanLuyenDoc,
   goiYCotCauLop,
   kiemTraDuLieuDoc,
   lapTuDien,
@@ -151,9 +154,13 @@ export {
   type CauDaSo,
   type ChonCotDoc,
   type DuLieuDoc,
+  type KetQuaDocThu,
   type KetQuaNhapCau,
   type LopCau,
+  type MoHinhDoc,
   type TuDien,
+  type TuDuaVao,
+  type TuyChonHuanLuyenDoc,
   type TuyChonTuDien,
 } from './modules/doc/index.js';
 export {
