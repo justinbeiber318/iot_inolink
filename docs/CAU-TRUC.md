@@ -30,8 +30,8 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── src/
 │   │   ├── index.ts                 cửa duy nhất để web thật import
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
-│   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi
-│   │   │   ├── mo-hinh-nen.ts       nạp và lưu đệm YAMNet, MobileNet
+│   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
+│   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P36)
 │   │   │   ├── dac-trung.ts         ảnh hoặc âm thanh thành dãy số
 │   │   │   └── bo-phan-loai.ts      huấn luyện và chạy bộ phân loại nhỏ
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
@@ -45,6 +45,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── khuon-module.ts      interface ModuleChucNang
 │   │       ├── cau-hinh.ts          mọi con số mặc định
 │   │       ├── loi.ts               mã lỗi và câu báo lỗi tiếng Việt
+│   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P35)
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
@@ -76,6 +77,9 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, cấu hình Vitest
 │   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
 ├── public-models/                   YAMNet, MobileNet do server mình phát
+├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
+│   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
+│   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
 └── tools/doi-chieu/                 script Python so với scikit-learn (cay_quyet_dinh.py), requirements.txt, .venv không commit
 ```
 

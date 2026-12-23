@@ -105,6 +105,14 @@ export const CAU_HINH = dongBang({
   luuTru: {
     vungKhachHetHanGio: 4, // BR-S05, P7
   },
+  may: {
+    thoiGianThuBackendMs: 10_000, // NFR-02, P35: quá thì coi backend đó hỏng
+    ramCanhBaoGB: 4, // NFR-05, P35: dưới mức này thì cảnh báo, không chặn. Chờ H4
+  },
+  taiMoHinhNen: {
+    duongDanGoc: '/mo-hinh-nen/', // NFR-11, P36: Nginx phát public-models/ ở đây, web thật đổi được
+    tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1', // NFR-11, P36: tên kho Cache Storage trên máy học sinh
+  },
 });
 
 export type CauHinh = typeof CAU_HINH;

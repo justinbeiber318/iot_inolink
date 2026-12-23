@@ -119,6 +119,14 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.luuTru.vungKhachHetHanGio).toBe(4);
   });
 
+  it('NFR-02, NFR-05, P35: thử mỗi backend tối đa 10 giây, cảnh báo khi RAM dưới 4 GB', () => {
+    expect(CAU_HINH.may).toEqual({ thoiGianThuBackendMs: 10_000, ramCanhBaoGB: 4 });
+  });
+
+  it('NFR-11, P36: mô hình nền phát ở /mo-hinh-nen/, lưu đệm trong một kho Cache Storage có phiên bản', () => {
+    expect(CAU_HINH.taiMoHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
+  });
+
   it('không sửa được lúc chạy, kể cả lớp bên trong', () => {
     expect(Object.isFrozen(CAU_HINH)).toBe(true);
     expect(Object.isFrozen(CAU_HINH.tuChoi.diem)).toBe(true);

@@ -1,7 +1,7 @@
 /**
  * Cây quyết định cho Dạy máy dự đoán (BA mục 7, BR-D04, BR-D05). Hàm TypeScript thuần, không TF.js.
  *
- * Chia nút giống `DecisionTreeClassifier(criterion='gini')` của scikit-learn để đối chiếu được (P35):
+ * Chia nút giống `DecisionTreeClassifier(criterion='gini')` của scikit-learn để đối chiếu được (P37):
  * số đầu vào làm tròn về float32, ngưỡng là trung điểm hai giá trị liền nhau, nhánh trái là x <= ngưỡng,
  * vẫn chia khi Gini không giảm, hai cách chia tốt ngang nhau thì lấy cột đứng trước, ngưỡng nhỏ hơn.
  */
@@ -65,7 +65,7 @@ export function maHoaDong(cotVao: readonly CotDauVao[], dong: readonly (number |
 }
 
 /**
- * Giấu 20% số dòng của mỗi lớp để kiểm tra (BR-D05, P35). Cùng hạt giống và cùng dữ liệu thì cùng cách
+ * Giấu 20% số dòng của mỗi lớp để kiểm tra (BR-D05, P37). Cùng hạt giống và cùng dữ liệu thì cùng cách
  * chia. Làm tròn 20% của n luôn nhỏ hơn n, nên lớp nào cũng còn dòng để học. Trả chỉ số dòng, xếp tăng dần.
  */
 export function chiaHocKiemTra(y: readonly number[], soLop: number, hatGiong: number): { hoc: number[]; kiemTra: number[] } {
