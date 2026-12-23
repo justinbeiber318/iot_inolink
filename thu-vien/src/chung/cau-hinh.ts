@@ -37,6 +37,7 @@ export const CAU_HINH = dongBang({
     soGiaTriChuToiDa: 20, // BR-D01 "một số giá trị cố định", P29
     soLopToiDa: 20, // P29: cột cần đoán tối đa 20 giá trị khác nhau
     soLoiBaoToiDa: 100, // P29: báo tối đa 100 ô lỗi một lần
+    moHinhToiDa: 256 * 1024, // P41: tệp du-doan.json trong .hlm; cây sâu 4 chỉ vài KB
   },
   /** Đọc bảng .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P29). */
   bang: {

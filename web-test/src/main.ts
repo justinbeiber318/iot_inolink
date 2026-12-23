@@ -7,13 +7,11 @@ import {
   cayDeVe,
   chayTungPhan,
   chuanBiBangDuDoan,
-  danhGiaCay,
   dieuTietTienTrien,
   docBang,
   docFileHlm,
-  duDoanNgayMoi,
-  huanLuyenCay,
   LoiHuanLuyenMay,
+  moduleDuDoan,
   moKho,
   phanTichCot,
   taoBang,
@@ -21,11 +19,12 @@ import {
   taoPhienHuanLuyen,
   TEN_CHUC_NANG,
   type Bang,
-  type BangDuDoan,
   type CayQuyetDinh,
+  type DuLieuDuDoan,
   type GoiMoHinh,
   type IdChucNang,
   type KhoBai,
+  type MoHinhDuDoan,
 } from '@huan-luyen-may/thu-vien';
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
@@ -182,7 +181,7 @@ khiBam('kiem-tra-bang', kqBang, () => {
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isInteger(n) && n > 0);
   const { ketQua, bang: duLieu } = chuanBiBangDuDoan(bang, { cotVao, cotDoan, boDong });
-  bangDuDoan = duLieu ?? undefined;
+  chonDuDoan = duLieu === null ? undefined : { bang, chon: { cotVao, cotDoan, boDong } };
   veBang(bang, new Set(ketQua.loi.flatMap((l) => (l.viTri?.dong === undefined ? [] : [`${l.viTri.dong}|${l.viTri.cot ?? ''}`]))));
   return Promise.resolve(
     ketQua.hopLe
@@ -191,8 +190,15 @@ khiBam('kiem-tra-bang', kqBang, () => {
   );
 });
 
-let bangDuDoan: BangDuDoan | undefined;
-let cayHienTai: CayQuyetDinh | undefined;
+let chonDuDoan: Pick<DuLieuDuDoan, 'bang' | 'chon'> | undefined;
+// NFR-04: huấn luyện qua phiên, chia nhỏ việc xây cây (P39), bấm Dừng thì giữ cây cũ.
+const phienDuDoan = taoPhienHuanLuyen(moduleDuDoan);
+const thanhCay = lay('thanh-tien-do-cay');
+const canCay = (): MoHinhDuDoan => {
+  const moHinh = phienDuDoan.moHinh();
+  if (moHinh === undefined) throw new LoiHuanLuyenMay({ ma: 'UC-D5', thongBao: 'Chưa có cây: hãy huấn luyện hoặc nhập file.' });
+  return moHinh;
+};
 /** Cây thành từng dòng thụt theo tầng; nút đã đi qua có dấu ★ (UC-D4, UC-D5). */
 function cayThanhChu(cay: CayQuyetDinh, duongDi: readonly number[] = []): string[] {
   const nut = cayDeVe(cay);
@@ -209,36 +215,57 @@ function cayThanhChu(cay: CayQuyetDinh, duongDi: readonly number[] = []): string
   viet(0, '');
   return ra;
 }
-khiBam('huan-luyen-cay', kqBang, () => {
-  if (bangDuDoan === undefined) return Promise.reject(new Error('Hãy bấm Kiểm tra bảng Dự đoán trước, và bảng phải hợp lệ.'));
-  const ketQua = huanLuyenCay(bangDuDoan, {
+khiBam('huan-luyen-cay', kqBang, async () => {
+  if (chonDuDoan === undefined) throw new Error('Hãy bấm Kiểm tra bảng Dự đoán trước, và bảng phải hợp lệ.');
+  const duLieu: DuLieuDuDoan = {
+    ...chonDuDoan,
     hatGiong: Number(lay<HTMLInputElement>('hat-giong-cay').value),
     doSau: Number(lay<HTMLSelectElement>('do-sau').value),
-  });
-  const dg = danhGiaCay(bangDuDoan, ketQua);
-  cayHienTai = ketQua.cay;
-  return Promise.resolve({
+  };
+  // Không gọi kiemTraDuLieu trước: huanLuyen tự kiểm và báo lỗi có mã, chuẩn bị bảng lớn chỉ chạy một lần.
+  thanhCay.style.width = '0';
+  const moHinh = await phienDuDoan.huanLuyen(duLieu, (p) => (thanhCay.style.width = `${(100 * p.buoc) / p.tongBuoc}%`));
+  return ketQuaCay(moHinh);
+});
+function ketQuaCay({ cay, danhGia: dg }: MoHinhDuDoan) {
+  return {
     doChinhXac: dg.doChinhXac === null ? 'không có dòng kiểm tra' : `${(dg.doChinhXac * 100).toFixed(1)}% (${dg.soDung}/${dg.soDongKiemTra})`,
     bangNhamLan: Object.fromEntries(
       dg.lop.map((that, i) => [`thật ${that}`, Object.fromEntries(dg.lop.map((doan, k) => [`đoán ${doan}`, dg.maTranNham[i]?.[k]]))]),
     ),
     doQuanTrong: [...dg.doQuanTrong].sort((a, b) => b.giaTri - a.giaTri).map((c) => `${c.cot}: ${(c.giaTri * 100).toFixed(1)}%`),
     dongKiemTra: dg.dong.map((d) => `dòng ${d.soDongTrongFile}: thật ${d.that}, đoán ${d.doan} ${d.dung ? '✓' : '✗'}`),
-    soDongHoc: ketQua.hoc.length,
-    cay: cayThanhChu(ketQua.cay),
-  });
+    cay: cayThanhChu(cay),
+  };
+}
+khiBam('dung-cay', kqBang, () => {
+  phienDuDoan.dung();
+  return Promise.resolve('Đã bấm Dừng: máy giữ cây lần trước.');
 });
-khiBam('du-doan-cay', kqBang, () => {
-  if (cayHienTai === undefined) return Promise.reject(new Error('Hãy huấn luyện cây trước.'));
+khiBam('xuat-du-doan', kqBang, async () => {
+  const file = await taoFileHlm({ chucNang: 'du-doan', goi: await moduleDuDoan.dongGoiMoHinh(canCay()) });
+  const url = taiVe(file, 'du-doan.hlm');
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  return { kichThuoc: file.length };
+});
+khiBam('nhap-du-doan', kqBang, async () => {
+  const { duLieu } = await docTep(lay<HTMLInputElement>('tep-du-doan'));
+  const moHinh = await moduleDuDoan.moGoiMoHinh((await docFileHlm(duLieu, { chucNang: 'du-doan' })).goi);
+  phienDuDoan.datMoHinh(moHinh);
+  return { daNhap: true, ...ketQuaCay(moHinh) };
+});
+khiBam('du-doan-cay', kqBang, async () => {
+  const moHinh = canCay();
+  const { cay } = moHinh;
   const dong = lay<HTMLInputElement>('dong-moi').value.split(';').map((s) => (s.trim() === '' ? null : s));
-  const { ketQua, duDoan } = duDoanNgayMoi(cayHienTai, dong);
-  if (duDoan === null) return Promise.resolve(ketQua);
-  return Promise.resolve({
+  const { ketQua, duDoan } = await moduleDuDoan.duDoan(moHinh, dong);
+  if (duDoan === null) return ketQua;
+  return {
     ketQua: duDoan.lop,
-    xacSuat: Object.fromEntries(cayHienTai.lop.map((l, i) => [l, `${((duDoan.xacSuat[i] ?? 0) * 100).toFixed(1)}%`])),
+    xacSuat: Object.fromEntries(cay.lop.map((l, i) => [l, `${((duDoan.xacSuat[i] ?? 0) * 100).toFixed(1)}%`])),
     duongDi: duDoan.duongDi,
-    cay: cayThanhChu(cayHienTai, duDoan.duongDi),
-  });
+    cay: cayThanhChu(cay, duDoan.duongDi),
+  };
 });
 
 // ---------- 4. File .hlm ----------

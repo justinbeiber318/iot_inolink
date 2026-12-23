@@ -7,6 +7,7 @@
  */
 import { CAU_HINH } from '../../chung/cau-hinh.js';
 import { LoiHuanLuyenMay } from '../../chung/loi.js';
+import { chayTungPhan } from '../../chung/chay-nen.js';
 import { taoNgauNhien } from '../../chung/ngau-nhien.js';
 import type { BangDuDoan, CotDauVao } from './kiem-tra-bang.js';
 
@@ -104,8 +105,13 @@ interface CachChia {
   readonly nTrai: number;
 }
 
-/** Cách chia tốt nhất của một nút, null khi mọi cột đều hằng số trong nút. */
-function timCachChia(x: readonly (readonly number[])[], y: readonly number[], soLop: number, chiSo: readonly number[]): CachChia | null {
+/** Cách chia tốt nhất của một nút, null khi mọi cột đều hằng số trong nút. Xét xong mỗi cột thì nhả một bước. */
+function* timCachChia(
+  x: readonly (readonly number[])[],
+  y: readonly number[],
+  soLop: number,
+  chiSo: readonly number[],
+): Generator<BuocXay, CachChia | null, void> {
   const n = chiSo.length;
   const tong = new Array<number>(soLop).fill(0);
   for (const i of chiSo) tong[y[i] ?? 0] = (tong[y[i] ?? 0] ?? 0) + 1;
@@ -114,6 +120,7 @@ function timCachChia(x: readonly (readonly number[])[], y: readonly number[], so
   let diemTot = Number.NEGATIVE_INFINITY;
 
   for (let f = 0; f < soDacTrung; f++) {
+    if (f > 0) yield 'cot';
     const nhom = new Map<number, number[]>();
     for (const i of chiSo) {
       const v = x[i]?.[f] ?? 0;
@@ -155,11 +162,19 @@ function timCachChia(x: readonly (readonly number[])[], y: readonly number[], so
   return tot;
 }
 
+/** Một bước xây cây: vừa xét xong một cột ở một nút, hoặc vừa xong một nút. */
+type BuocXay = 'cot' | 'nut';
+
 /**
- * Xây cây Gini từ dãy số đã mã hóa. `y` là chỉ số lớp từ 0 tới soLop − 1. Hàm đồng bộ: dữ liệu tối đa
- * 5000 dòng nên chạy nhanh; module (2B.5) lo chạy nền, tiến độ và Dừng.
+ * Xây cây Gini từ dãy số đã mã hóa, từng bước một để chạy được bằng `chayTungPhan` (P39). `y` là chỉ số
+ * lớp từ 0 tới soLop − 1. Dữ liệu sai thì ném lỗi ngay ở bước đầu.
  */
-export function xayCay(x: readonly (readonly number[])[], y: readonly number[], soLop: number, doSau: number): NutCay {
+function* xayCayTungBuoc(
+  x: readonly (readonly number[])[],
+  y: readonly number[],
+  soLop: number,
+  doSau: number,
+): Generator<BuocXay, NutCay, void> {
   kiemTraDoSau(doSau);
   const rong = x[0]?.length ?? 0;
   const hopLe =
@@ -172,31 +187,39 @@ export function xayCay(x: readonly (readonly number[])[], y: readonly number[], 
   if (!hopLe) throw new LoiHuanLuyenMay({ ma: 'NOI-BO', thongBao: 'Dữ liệu đưa vào cây quyết định không hợp lệ.' });
 
   const nTong = x.length;
-  const xay = (chiSo: readonly number[], tang: number, giniNut: number): NutCay => {
+  function* xay(chiSo: readonly number[], tang: number, giniNut: number): Generator<BuocXay, NutCay, void> {
+    yield 'nut';
     const soMau = new Array<number>(soLop).fill(0);
     for (const i of chiSo) soMau[y[i] ?? 0] = (soMau[y[i] ?? 0] ?? 0) + 1;
     const n = chiSo.length;
     if (tang >= doSau || n < 2 || giniNut <= Number.EPSILON) return { loai: 'la', soMau };
-    const chia = timCachChia(x, y, soLop, chiSo);
+    const chia = yield* timCachChia(x, y, soLop, chiSo);
     if (chia === null) return { loai: 'la', soMau };
     const nPhai = n - chia.nTrai;
     const giam = (n / nTong) * (giniNut - (nPhai / n) * chia.giniPhai - (chia.nTrai / n) * chia.giniTrai);
     if (giam + Number.EPSILON < 0) return { loai: 'la', soMau };
     const trai = chiSo.filter((i) => (x[i]?.[chia.dacTrung] ?? 0) <= chia.nguong);
     const phai = chiSo.filter((i) => (x[i]?.[chia.dacTrung] ?? 0) > chia.nguong);
-    return {
-      loai: 'chia',
-      soMau,
-      dacTrung: chia.dacTrung,
-      nguong: chia.nguong,
-      trai: xay(trai, tang + 1, chia.giniTrai),
-      phai: xay(phai, tang + 1, chia.giniPhai),
-    };
-  };
+    const nutTrai = yield* xay(trai, tang + 1, chia.giniTrai);
+    const nutPhai = yield* xay(phai, tang + 1, chia.giniPhai);
+    return { loai: 'chia', soMau, dacTrung: chia.dacTrung, nguong: chia.nguong, trai: nutTrai, phai: nutPhai };
+  }
   const tatCa = x.map((_, i) => i);
   const demGoc = new Array<number>(soLop).fill(0);
   for (const v of y) demGoc[v] = (demGoc[v] ?? 0) + 1;
-  return xay(tatCa, 0, gini(demGoc, nTong));
+  return yield* xay(tatCa, 0, gini(demGoc, nTong));
+}
+
+function chayHet<T>(buoc: Generator<BuocXay, T, void>): T {
+  for (;;) {
+    const r = buoc.next();
+    if (r.done === true) return r.value;
+  }
+}
+
+/** Xây cây liền một mạch. Bảng lớn nhất mất tới vài giây: giao diện dùng `huanLuyenCayTungPhan`. */
+export function xayCay(x: readonly (readonly number[])[], y: readonly number[], soLop: number, doSau: number): NutCay {
+  return chayHet(xayCayTungBuoc(x, y, soLop, doSau));
 }
 
 /** Số nút của cây con, để đánh số nút theo thứ tự trước (gốc, cây trái, cây phải) như `cayDeVe`. */
@@ -265,8 +288,7 @@ export interface KetQuaCay {
   readonly kiemTra: readonly number[];
 }
 
-/** Chia 80/20 theo hạt giống rồi xây cây trên phần học (UC-D3 bước 4). */
-export function huanLuyenCay(bang: BangDuDoan, tuyChon: TuyChonCay): KetQuaCay {
+function chuanBiHuanLuyen(bang: BangDuDoan, tuyChon: TuyChonCay) {
   const doSau = tuyChon.doSau ?? SO.doSauMacDinh;
   kiemTraDoSau(doSau);
   const dacTrung = maHoaCot(bang.cotVao);
@@ -280,11 +302,53 @@ export function huanLuyenCay(bang: BangDuDoan, tuyChon: TuyChonCay): KetQuaCay {
   }
   const y = bang.y.map((v) => bang.lop.indexOf(v));
   const { hoc, kiemTra } = chiaHocKiemTra(y, bang.lop.length, tuyChon.hatGiong);
-  const goc = xayCay(
+  const buoc = xayCayTungBuoc(
     hoc.map((i) => x[i] ?? []),
     hoc.map((i) => y[i] ?? -1),
     bang.lop.length,
     doSau,
   );
-  return { cay: { cotVao: bang.cotVao, dacTrung, lop: bang.lop, doSau, goc }, hoc, kiemTra };
+  const ketQua = (goc: NutCay): KetQuaCay => ({ cay: { cotVao: bang.cotVao, dacTrung, lop: bang.lop, doSau, goc }, hoc, kiemTra });
+  return { buoc, ketQua, doSau, soDacTrung: dacTrung.length };
+}
+
+/** Chia 80/20 theo hạt giống rồi xây cây trên phần học (UC-D3 bước 4), liền một mạch. */
+export function huanLuyenCay(bang: BangDuDoan, tuyChon: TuyChonCay): KetQuaCay {
+  const { buoc, ketQua } = chuanBiHuanLuyen(bang, tuyChon);
+  return ketQua(chayHet(buoc));
+}
+
+export interface TuyChonChayCay {
+  /** Bấm Dừng thì từ chối `DA-DUNG` ở lần nhả luồng kế tiếp. */
+  readonly tinHieuDung?: AbortSignal;
+  /** Báo sau mỗi nút: số nút đã xét và số nút nhiều nhất cây có thể có. */
+  readonly khiXongNut?: (soNutXong: number, soNutToiDa: number) => void;
+  /** Cho test, chuyển tiếp cho `chayTungPhan`. */
+  readonly thoiGianMoiPhanMs?: number;
+  readonly nhuong?: () => Promise<void>;
+}
+
+/**
+ * Như `huanLuyenCay` nhưng chia nhỏ bằng `chayTungPhan` (NFR-04, P39): mỗi bước xét một cột ở một nút,
+ * cứ khoảng 12 ms nhả luồng cho trang vẽ lại và kiểm nút Dừng. Kết quả giống hệt bản liền một mạch.
+ */
+export async function huanLuyenCayTungPhan(bang: BangDuDoan, tuyChon: TuyChonCay, chay: TuyChonChayCay = {}): Promise<KetQuaCay> {
+  const { buoc, ketQua, doSau, soDacTrung } = chuanBiHuanLuyen(bang, tuyChon);
+  const soNutToiDa = 2 ** (doSau + 1) - 1;
+  // Mỗi nút chia xét đủ các cột, mỗi nút (cả lá) báo một lần: đây là số bước nhiều nhất có thể có.
+  const soBuocToiDa = (2 ** doSau - 1) * soDacTrung + soNutToiDa + 1;
+  let goc: NutCay | undefined;
+  let soNutXong = 0;
+  const { khiXongNut, ...tuyChonChay } = chay;
+  await chayTungPhan(
+    soBuocToiDa,
+    () => {
+      if (goc !== undefined) return;
+      const r = buoc.next();
+      if (r.done === true) goc = r.value;
+      else if (r.value === 'nut') khiXongNut?.(++soNutXong, soNutToiDa);
+    },
+    tuyChonChay,
+  );
+  return ketQua(goc ?? chayHet(buoc));
 }

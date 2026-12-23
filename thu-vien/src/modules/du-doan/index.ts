@@ -13,6 +13,7 @@ export {
   chiaHocKiemTra,
   duDoanCay,
   huanLuyenCay,
+  huanLuyenCayTungPhan,
   maHoaCot,
   maHoaDong,
   xacSuatCay,
@@ -25,6 +26,7 @@ export {
   type NutChia,
   type NutLa,
   type TuyChonCay,
+  type TuyChonChayCay,
 } from './cay-quyet-dinh.js';
 export {
   danhGiaCay,
@@ -36,3 +38,4 @@ export {
 } from './danh-gia.js';
 export { cayDeVe, nguongGon, type CauHoi, type NutVe } from './ve-cay.js';
 export { duDoanNgayMoi } from './du-doan-moi.js';
+export { moduleDuDoan, type DuLieuDuDoan, type KetQuaDuDoanMoi, type MoHinhDuDoan } from './module.js';
