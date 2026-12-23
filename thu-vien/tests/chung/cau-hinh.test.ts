@@ -68,12 +68,13 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     });
   });
 
-  it('BR-V01 đến BR-V05, đặc tả V.1: Đọc', () => {
+  it('BR-V01 đến BR-V05, đặc tả V.1, P44: Đọc', () => {
     expect(CAU_HINH.doc).toEqual({
       soLopToiThieu: 2,
       soCauToiThieu: 5,
       doDaiCau: { nhoNhat: 1, lonNhat: 300 },
       tuDienToiDa: 5000,
+      tongCauToiDa: 5000,
       soTuDuaVao: 3,
     });
   });

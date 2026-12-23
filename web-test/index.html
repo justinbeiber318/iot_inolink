@@ -21,6 +21,7 @@
         <button data-trang="trang-hlm">File .hlm</button>
         <button data-trang="trang-gia">Module giả (trọn vòng)</button>
         <button data-trang="trang-tu-choi">Tự chơi</button>
+        <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
 
@@ -233,6 +234,42 @@
             </div>
           </div>
           <div id="kq-tu-choi" class="ket-qua"></div>
+        </section>
+        <section id="trang-doc" class="trang an">
+          <h1>Dạy máy đọc: dữ liệu câu</h1>
+          <div class="hai-cot">
+            <div class="the">
+              <h2>Gõ tay</h2>
+              <div class="hang">
+                <input id="doc-ten-lop" placeholder="Tên lớp" />
+                <button id="doc-them-lop">Thêm lớp</button>
+              </div>
+              <div class="hang">
+                <input id="doc-lop-cua-cau" placeholder="Lớp của câu" />
+                <input id="doc-cau" placeholder="Câu" />
+                <button id="doc-them-cau">Thêm câu</button>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Nhập từ file</h2>
+              <p class="ghi-chu">.xlsx, .xls hoặc .csv: một cột câu, một cột lớp.</p>
+              <div class="hang">
+                <input type="file" id="doc-tep" accept=".xlsx,.xls,.csv" />
+                <button id="doc-doc-tep">Đọc file</button>
+              </div>
+              <div class="hang">
+                <label>Cột câu <select id="doc-cot-cau"></select></label>
+                <label>Cột lớp <select id="doc-cot-lop"></select></label>
+                <button id="doc-nhap" class="chinh">Nhập câu</button>
+              </div>
+            </div>
+          </div>
+          <div class="hang">
+            <button id="doc-kiem-tra" class="chinh">Kiểm tra dữ liệu</button>
+            <button id="doc-xoa-het">Xóa hết</button>
+          </div>
+          <div id="kq-doc" class="ket-qua"></div>
+          <div id="doc-ds-lop"></div>
         </section>
       </main>
     </div>
