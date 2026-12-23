@@ -1,7 +1,7 @@
 /**
- * Chạy việc nặng không đơ trang, báo tiến độ, dừng được (NFR-04, BA 6a, P37).
+ * Chạy việc nặng không đơ trang, báo tiến độ, dừng được (NFR-04, BA 6a, P39).
  *
- * Thư viện không dùng Web Worker (P37): việc đồng bộ thì chia thành phần nhỏ bằng `chayTungPhan`,
+ * Thư viện không dùng Web Worker (P39): việc đồng bộ thì chia thành phần nhỏ bằng `chayTungPhan`,
  * việc có `await` (TF.js) tự nhả luồng ở mỗi `await`. `taoPhienHuanLuyen` bọc một module để web thật
  * không phải tự lo: bấm Dừng, bấm Huấn luyện chồng lên nhau, giữ mô hình cũ, dọn mô hình bị bỏ.
  */

@@ -36,7 +36,7 @@ export interface KhaNangMay {
   readonly micro: boolean;
   /** Tự lưu bài vào IndexedDB (NFR-06). */
   readonly tuLuu: boolean;
-  /** Trình duyệt có Web Worker. Chỉ để biết: thư viện chia nhỏ việc trên luồng chính, không cần Worker (P37). */
+  /** Trình duyệt có Web Worker. Chỉ để biết: thư viện chia nhỏ việc trên luồng chính, không cần Worker (P39). */
   readonly chayNen: boolean;
 }
 
@@ -112,7 +112,7 @@ export async function kiemTraCauHinhMay(
     });
   }
 
-  const chayNen = typeof moiTruong.Worker === 'function'; // P37: không cảnh báo, thư viện không cần Worker
+  const chayNen = typeof moiTruong.Worker === 'function'; // P39: không cảnh báo, thư viện không cần Worker
 
   return {
     duDieuKien: backend !== null,

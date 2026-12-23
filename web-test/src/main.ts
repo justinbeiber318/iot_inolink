@@ -6,9 +6,11 @@ import {
   CAC_CHUC_NANG,
   chayTungPhan,
   chuanBiBangDuDoan,
+  danhGiaCay,
   dieuTietTienTrien,
   docBang,
   docFileHlm,
+  huanLuyenCay,
   LoiHuanLuyenMay,
   moKho,
   phanTichCot,
@@ -17,6 +19,7 @@ import {
   taoPhienHuanLuyen,
   TEN_CHUC_NANG,
   type Bang,
+  type BangDuDoan,
   type GoiMoHinh,
   type IdChucNang,
   type KhoBai,
@@ -176,12 +179,32 @@ khiBam('kiem-tra-bang', kqBang, () => {
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isInteger(n) && n > 0);
   const { ketQua, bang: duLieu } = chuanBiBangDuDoan(bang, { cotVao, cotDoan, boDong });
+  bangDuDoan = duLieu ?? undefined;
   veBang(bang, new Set(ketQua.loi.flatMap((l) => (l.viTri?.dong === undefined ? [] : [`${l.viTri.dong}|${l.viTri.cot ?? ''}`]))));
   return Promise.resolve(
     ketQua.hopLe
       ? { hopLe: true, cotVao: duLieu?.cotVao, lop: duLieu?.lop, soDong: duLieu?.x.length, haiDongDau: duLieu?.x.slice(0, 2) }
       : { hopLe: false, loi: ketQua.loi.map((l) => ({ ma: l.ma, thongBao: l.thongBao, viTri: l.viTri })) },
   );
+});
+
+let bangDuDoan: BangDuDoan | undefined;
+khiBam('huan-luyen-cay', kqBang, () => {
+  if (bangDuDoan === undefined) return Promise.reject(new Error('Hãy bấm Kiểm tra bảng Dự đoán trước, và bảng phải hợp lệ.'));
+  const ketQua = huanLuyenCay(bangDuDoan, {
+    hatGiong: Number(lay<HTMLInputElement>('hat-giong-cay').value),
+    doSau: Number(lay<HTMLSelectElement>('do-sau').value),
+  });
+  const dg = danhGiaCay(bangDuDoan, ketQua);
+  return Promise.resolve({
+    doChinhXac: dg.doChinhXac === null ? 'không có dòng kiểm tra' : `${(dg.doChinhXac * 100).toFixed(1)}% (${dg.soDung}/${dg.soDongKiemTra})`,
+    bangNhamLan: Object.fromEntries(
+      dg.lop.map((that, i) => [`thật ${that}`, Object.fromEntries(dg.lop.map((doan, k) => [`đoán ${doan}`, dg.maTranNham[i]?.[k]]))]),
+    ),
+    doQuanTrong: [...dg.doQuanTrong].sort((a, b) => b.giaTri - a.giaTri).map((c) => `${c.cot}: ${(c.giaTri * 100).toFixed(1)}%`),
+    dongKiemTra: dg.dong.map((d) => `dòng ${d.soDongTrongFile}: thật ${d.that}, đoán ${d.doan} ${d.dung ? '✓' : '✗'}`),
+    soDongHoc: ketQua.hoc.length,
+  });
 });
 
 // ---------- 4. File .hlm ----------
@@ -240,7 +263,7 @@ khiBam('nhap-hlm', kqHlm, async () => {
 
 // ---------- 5. Module giả ----------
 const kqGia = lay('kq-gia');
-// NFR-04, BA 6a: phiên lo việc dừng, bấm chồng, giữ mô hình cũ và dọn mô hình bị bỏ (P37).
+// NFR-04, BA 6a: phiên lo việc dừng, bấm chồng, giữ mô hình cũ và dọn mô hình bị bỏ (P39).
 const nhanTrangThaiGia = lay('trang-thai-gia');
 const thanhGia = lay('thanh-tien-do-gia');
 const TEN_TRANG_THAI = { nghi: 'Nghỉ', 'dang-chay': 'Đang huấn luyện', 'dang-dung': 'Đang dừng' } as const;

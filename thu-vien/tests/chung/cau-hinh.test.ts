@@ -127,7 +127,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.taiMoHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
   });
 
-  it('NFR-04, P37: mỗi phần việc tối đa 12 ms, báo tiến độ tối đa 10 lần mỗi giây', () => {
+  it('NFR-04, P39: mỗi phần việc tối đa 12 ms, báo tiến độ tối đa 10 lần mỗi giây', () => {
     expect(CAU_HINH.chayNen).toEqual({ thoiGianMoiPhanMs: 12, khoangBaoTienTrienMs: 100 });
   });
 
