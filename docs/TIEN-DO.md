@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm việc Chưa kế tiếp theo PHAN-CONG (giai đoạn 3 backend: 3.1), quay lại phần ảnh 2E.2 khi Hoàng xong 2D.1, 2D.2. Hoàng làm; chưa có thì làm phần bảng số trước). Hoàng làm 2C.2 (quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã `UC-V2`, câu trùng ở hai lớp; dùng `chuanHoaCau` để so trùng, P41) rồi 2C.3 (bộ phân loại chung `ml/bo-phan-loai.ts`).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm; chưa có thì làm phần bảng số trước). Hoàng làm 2C.2 (quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã `UC-V2`, câu trùng ở hai lớp; dùng `chuanHoaCau` để so trùng, P41) rồi 2C.3 (bộ phân loại chung `ml/bo-phan-loai.ts`).
 - **Đang vướng:** 2E.2 phần ảnh chờ 2D.1, 2D.2 (Hoàng)
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -23,9 +23,9 @@
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 3/4 |
 | 2F. Nghe | 0/5 |
-| Giai đoạn 3. Backend Python | 0/3 |
+| Giai đoạn 3. Backend Python | 1/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **20/43** |
+| **Tổng** | **21/43** |
 
 ## Từng việc
 
@@ -111,7 +111,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL | Chưa | |  |
+| 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL | Xong | 2026-12-23 | P47; 91 test backend qua (có PostgreSQL 17 thật trong Docker). Chưa kiểm: chạy uvicorn thật sau Nginx (3.3), máy chủ Linux |
 | 3.2 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
 | 3.3 | Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS | Chưa | |  |
 
@@ -131,6 +131,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 3.1 | backend/: FastAPI 4 đường dẫn /v1, khóa API, kiểm .hlm trong bộ nhớ như P27, kho file đĩa + PostgreSQL; review subagent sửa 6 điểm; P47 | 673 + 16 qua; backend 91 qua | 3.2 |
 | 2026-12-23 | 2E.4 | moduleChiaNhom, gói chia-nhom.json kiểm chặt; K-means, chọn tâm chạy theo khối, chuẩn bị bảng 294→28 ms; nghiệm thu 9.4 (ảnh chờ); P46 | 673 + 16 qua | 3.1 |
 | 2026-12-23 | 2E.3 | chia.ts (chiaNhom, goiYK từng phần, tâm từng vòng trên mặt phẳng), nhom.ts (tên nhóm, mẫu mới), chayTheoBuoc; trang test; P45 | 644 + 16 qua | 2E.4 |
 | 2026-12-23 | 2E.2 (bảng số) | chia-nhom/du-lieu.ts chọn cột số, ô lỗi, bỏ dòng; chung/doc-so.ts dùng chung; nút Chia nhóm ở trang test; P44. Phần ảnh vướng chờ 2D.2 | 619 + 16 qua | 2E.3 |

@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Starlette báo httpx sắp thay bằng httpx2; chưa ảnh hưởng test.
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]

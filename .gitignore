@@ -38,3 +38,7 @@ Thumbs.db
 
 # File khóa tạm của Excel, Word khi đang mở file
 ~$*
+
+# Backend: mật khẩu PostgreSQL chỉ dùng cho test, dữ liệu bài khi chạy thử
+backend/.mat-khau-pg-test
+backend/du-lieu/

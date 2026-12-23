@@ -59,13 +59,15 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js
 │       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
 │
-├── backend/                         Python, chỉ lưu và mở file .hlm
+├── backend/                         Python, chỉ lưu và mở file .hlm (P47); .venv không commit
 │   ├── app/
-│   │   ├── main.py                  khởi động FastAPI
-│   │   ├── api/                     các đường dẫn /v1/projects
-│   │   ├── luu_tru/                 PostgreSQL và file, nằm sau một interface (P14)
-│   │   └── cau_hinh.py              đọc biến môi trường
-│   ├── tests/
+│   │   ├── main.py                  khởi động FastAPI, xử lý lỗi thống nhất
+│   │   ├── api/                     du_an.py: các đường dẫn /v1/projects, loi.py
+│   │   ├── kiem_tra_hlm.py          kiểm file .hlm trong bộ nhớ, cùng luật P10, P27 với thư viện
+│   │   ├── luu_tru/                 __init__.py (interface KhoFile, KhoDuAn), file_dia.py, postgres.py (P14)
+│   │   └── cau_hinh.py              đọc biến môi trường, giới hạn chung với thư viện
+│   ├── tests/                       du_lieu/ (file .hlm do thư viện tạo), test_*.py
+│   ├── requirements.txt, requirements-dev.txt, pyproject.toml
 │   └── .env.example
 │
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build

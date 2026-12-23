@@ -73,10 +73,10 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
 - reached by: P3, P4
 - input: khóa API, mã bài, file `.hlm`
 - invariants:
-  - I7 Mọi đường dẫn `/v1` kiểm tra khóa API trước khi đọc nội dung request (assumed). Enforced: `backend/app/api/`.
-  - I15 Mọi câu lệnh PostgreSQL dùng tham số, không ghép chuỗi từ request (assumed). Enforced: `backend/app/luu_tru/`.
-  - I8 Tên file trên đĩa do server sinh, không lấy từ request (assumed). Enforced: `backend/app/luu_tru/`.
-  - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết (assumed). Enforced: `backend/app/api/`.
+  - I7 Mọi đường dẫn `/v1` kiểm tra khóa API trước khi đọc nội dung request, so bằng `hmac.compare_digest`. Enforced: `backend/app/api/du_an.py` (`kiem_khoa`, dependency của router); test `backend/tests/test_api.py`.
+  - I15 Mọi câu lệnh PostgreSQL dùng tham số, không ghép chuỗi từ request. Enforced: `backend/app/luu_tru/postgres.py`; test `backend/tests/test_postgres.py`.
+  - I8 Tên file trên đĩa do server sinh, không lấy từ request; kho file chỉ nhận tên đúng mẫu server sinh. Enforced: `backend/app/luu_tru/file_dia.py`.
+  - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết. Enforced: `backend/app/api/du_an.py` (`doc_than`); file .hlm kiểm lại trong bộ nhớ theo P10, P27 ở `backend/app/kiem_tra_hlm.py`.
 - sinks: ghi, đọc, xóa file trên đĩa, câu lệnh PostgreSQL
 
 ### S5 Mô hình nền và thư viện ngoài
