@@ -100,6 +100,24 @@ export {
   type ThongTinCot,
 } from './modules/du-doan/index.js';
 export {
+  apChuanHoa,
+  chieuPCA,
+  chonTamBanDau,
+  chuanBiBangChiaNhom,
+  diemSilhouette,
+  hocChuanHoa,
+  hocPCA,
+  kiemTraK,
+  kMeans,
+  kMeansTungVong,
+  nhomGanNhat,
+  type BangChiaNhom,
+  type KetQuaKMeans,
+  type LuaChonCotChiaNhom,
+  type ThongSoChuanHoa,
+  type ThongSoPCA,
+} from './modules/chia-nhom/index.js';
+export {
   cauThanhDaySo,
   chuanHoaCau,
   lapTuDien,

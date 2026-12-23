@@ -5,9 +5,9 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1 xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 2E.2 nhận ảnh và bảng số cho Chia nhóm (cần hàm MobileNet của 2D.2 do Hoàng làm; chưa có thì làm phần bảng số trước). Hoàng làm 2C.2 (quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã `UC-V2`, câu trùng ở hai lớp; dùng `chuanHoaCau` để so trùng, P41) rồi 2C.3 (bộ phân loại chung `ml/bo-phan-loai.ts`).
-- **Đang vướng:** không
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1 xong, 2E.2 phần bảng số xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2E.3 (tâm từng vòng cho hoạt ảnh, gợi ý K bằng silhouette có chia nhỏ, chia lại, đặt tên nhóm, xếp mẫu mới) trên bảng số; quay lại phần ảnh của 2E.2 khi Hoàng xong 2D.2. Hoàng làm; chưa có thì làm phần bảng số trước). Hoàng làm 2C.2 (quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã `UC-V2`, câu trùng ở hai lớp; dùng `chuanHoaCau` để so trùng, P41) rồi 2C.3 (bộ phân loại chung `ml/bo-phan-loai.ts`).
+- **Đang vướng:** 2E.2 phần ảnh chờ 2D.1, 2D.2 (Hoàng)
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
 
@@ -93,7 +93,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 2E.1 | K-means, chuẩn hóa, PCA, silhouette và đối chiếu scikit-learn | Xong | 2026-12-23 | P43; 6 ca khớp scikit-learn 1.9.1. PCA 300×1280 mất 1,5 s, silhouette O(n²): 2E.2, 2E.3 phải chia nhỏ |
-| 2E.2 | Nhận ảnh và bảng số, lấy đặc trưng bằng MobileNet | Chưa | |  |
+| 2E.2 | Nhận ảnh và bảng số, lấy đặc trưng bằng MobileNet | Vướng | | Phần bảng số xong 2026-12-23 (P44). Phần ảnh chờ 2D.1 (nhận ảnh) và 2D.2 (MobileNet) của Hoàng; khi làm nhớ chia nhỏ PCA (300×1280 mất 1,5 s) |
 | 2E.3 | Trả tâm từng vòng, gợi ý K, chia lại, đặt tên nhóm, xếp mẫu mới | Chưa | |  |
 | 2E.4 | Xuất/nhập và nghiệm thu mục 9.4 | Chưa | |  |
 
@@ -131,6 +131,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 2E.2 (bảng số) | chia-nhom/du-lieu.ts chọn cột số, ô lỗi, bỏ dòng; chung/doc-so.ts dùng chung; nút Chia nhóm ở trang test; P44. Phần ảnh vướng chờ 2D.2 | 619 + 16 qua | 2E.3 |
 | 2026-12-23 | 2E.1 | chia-nhom/: chuẩn hóa, K-means từng vòng, k-means++, PCA Jacobi, silhouette; đối chiếu 6 ca scikit-learn; P43 | 608 + 16 qua | 2E.2 |
 | 2026-12-23 | 2B.5 | moduleDuDoan, xây cây từng phần qua chayTungPhan, gói du-doan.json kiểm chặt khi mở; nghiệm thu 7.4; P42; review subagent: sửa chuẩn bị bảng chạy 2 lần; gộp 2C.1 | 578 + 16 qua | 2E.1 |
 | 2026-12-23 | 2B.4 | ve-cay.ts (nút phẳng, câu hỏi có/không), du-doan-moi.ts (kiểm dòng mới, xác suất, đường đi); xem cây và dự đoán ở trang test; P40 | 513 + 16 qua sau khi gộp 1.6 | 2B.5 |

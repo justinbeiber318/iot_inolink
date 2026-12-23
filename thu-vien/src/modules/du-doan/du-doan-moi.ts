@@ -6,7 +6,8 @@ import type { GiaTriO } from '../../chung/doc-bang.js';
 import { ketQuaKiemTra, type KetQuaKiemTra } from '../../chung/khuon-module.js';
 import type { LoiDuLieu } from '../../chung/loi.js';
 import { duDoanCay, type CayQuyetDinh, type DuDoanCay } from './cay-quyet-dinh.js';
-import { docSo, laSoMoHo, type CotDauVao } from './kiem-tra-bang.js';
+import { docSo, giaiThichSoMoHo, laSoMoHo } from '../../chung/doc-so.js';
+import type { CotDauVao } from './kiem-tra-bang.js';
 
 const chuan = (chu: string) => chu.trim().normalize('NFC');
 const chuThuong = (chu: string) => chuan(chu).toLocaleLowerCase('vi');
@@ -21,7 +22,7 @@ function docO(cot: CotDauVao, o: GiaTriO): { giaTri: number | string } | { loi: 
   if (viet === null || viet === '') return { loi: `Hãy nhập ${cot.ten}.` };
   if (cot.kieu === 'so') {
     if (typeof viet === 'string' && laSoMoHo(viet)) {
-      return { loi: `${cot.ten} ghi "${viet}", máy không biết là ${viet.replace(/[.,]/, '')} hay ${viet.replace('.', ',')} lẻ. Hãy ghi số không có dấu ngăn hàng nghìn.` };
+      return { loi: `${cot.ten} ghi "${viet}", ${giaiThichSoMoHo(viet)}` };
     }
     const so = docSo(viet);
     if (so === null || Number.isNaN(so)) return { loi: `${cot.ten} cần là số, đang ghi "${String(viet)}".` };

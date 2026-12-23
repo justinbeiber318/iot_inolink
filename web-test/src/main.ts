@@ -3,13 +3,21 @@
  * logic nghiệp vụ ở đây. Chữ do học sinh hay file lạ đặt luôn hiện bằng textContent (I4).
  */
 import {
+  apChuanHoa,
   CAC_CHUC_NANG,
   cayDeVe,
   chayTungPhan,
+  chieuPCA,
+  chonTamBanDau,
+  chuanBiBangChiaNhom,
   chuanBiBangDuDoan,
+  diemSilhouette,
   dieuTietTienTrien,
   docBang,
   docFileHlm,
+  hocChuanHoa,
+  hocPCA,
+  kMeans,
   LoiHuanLuyenMay,
   moduleDuDoan,
   moKho,
@@ -266,6 +274,32 @@ khiBam('du-doan-cay', kqBang, async () => {
     duongDi: duDoan.duongDi,
     cay: cayThanhChu(cay, duDoan.duongDi),
   };
+});
+
+// UC-G1, 2E.1: chia nhóm trên các cột số đã tích, gọi thẳng hàm thuần (khuôn module ở 2E.3).
+khiBam('chia-nhom-bang', kqBang, () => {
+  if (bang === undefined) return Promise.reject(new Error('Hãy đọc bảng trước.'));
+  const cot = [...document.querySelectorAll<HTMLInputElement>('input[name="cot-vao"]:checked')].map((o) => o.value);
+  const boDong = lay<HTMLInputElement>('bo-dong')
+    .value.split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+  const { ketQua, bang: duLieu } = chuanBiBangChiaNhom(bang, { cot, boDong });
+  if (duLieu === null) return Promise.resolve(ketQua);
+  const chuan = hocChuanHoa(duLieu.x);
+  const xs = duLieu.x.map((d) => apChuanHoa(chuan, d));
+  const k = Number(lay<HTMLInputElement>('k-chia-nhom').value);
+  const km = kMeans(xs, chonTamBanDau(xs, k, Number(lay<HTMLInputElement>('hat-giong-chia-nhom').value)));
+  const pca = hocPCA(xs);
+  return Promise.resolve({
+    soVong: km.soVong,
+    silhouette: diemSilhouette(xs, km.nhan),
+    nhom: km.tam.map((t, c) => ({
+      tamTheoDonViGoc: Object.fromEntries(duLieu.cot.map((ten, j) => [ten, Number(((t[j] ?? 0) * (chuan.doLech[j] ?? 1) + (chuan.trungBinh[j] ?? 0)).toFixed(3))])),
+      cacDong: duLieu.soDongTrongFile.filter((_, i) => km.nhan[i] === c),
+    })),
+    toaDoPCA: xs.slice(0, 10).map((d) => chieuPCA(pca, d).map((v) => Number(v.toFixed(3)))),
+  });
 });
 
 // ---------- 4. File .hlm ----------

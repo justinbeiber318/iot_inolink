@@ -3,3 +3,4 @@ export { apChuanHoa, hocChuanHoa, type ThongSoChuanHoa } from './chuan-hoa.js';
 export { chonTamBanDau, kiemTraK, kMeans, kMeansTungVong, nhomGanNhat, type KetQuaKMeans } from './k-means.js';
 export { chieuPCA, hocPCA, type ThongSoPCA } from './pca.js';
 export { diemSilhouette } from './silhouette.js';
+export { chuanBiBangChiaNhom, type BangChiaNhom, type LuaChonCotChiaNhom } from './du-lieu.js';
