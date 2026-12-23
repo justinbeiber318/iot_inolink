@@ -1,7 +1,7 @@
-/** Dạy máy dự đoán (BA mục 7). Khuôn module thêm ở 2B.3 đến 2B.5. */
+/** Dạy máy dự đoán (BA mục 7). */
+export { docSo } from '../../chung/doc-so.js';
 export {
   chuanBiBangDuDoan,
-  docSo,
   phanTichCot,
   type BangDuDoan,
   type CotDauVao,

@@ -33,7 +33,7 @@ function loiTenLop(ten: string): string | null {
   return null;
 }
 
-/** Lỗi của một câu đã cắt khoảng trắng (BR-V03, P44); `null` là hợp lệ. */
+/** Lỗi của một câu đã cắt khoảng trắng (BR-V03, P48); `null` là hợp lệ. */
 function loiCau(cau: string): string | null {
   const { nhoNhat, lonNhat } = SO.doDaiCau;
   if (cau.length < nhoNhat) return 'câu đang trống.';

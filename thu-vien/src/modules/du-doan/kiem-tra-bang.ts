@@ -5,24 +5,12 @@
  */
 import { CAU_HINH } from '../../chung/cau-hinh.js';
 import { tenO, type Bang, type GiaTriO } from '../../chung/doc-bang.js';
+import { docSo, giaiThichSoMoHo, laSoMoHo } from '../../chung/doc-so.js';
 import { ketQuaKiemTra, type KetQuaKiemTra } from '../../chung/khuon-module.js';
 import type { LoiDuLieu } from '../../chung/loi.js';
 
 const { duDoan: SO } = CAU_HINH;
-const DANG_SO = /^[+-]?\d+(?:[.,]\d+)?$/;
-/** "1.013" hay "1,013": có thể là 1013 (dấu ngăn hàng nghìn) hoặc 1,013. Không đoán (P29). "0.125" thì rõ. */
-const MO_HO = /^[+-]?[1-9]\d{0,2}[.,]\d{3}$/;
 const xepChu = new Intl.Collator('vi').compare;
-
-/** Chữ như "1.013" mà không biết là một nghìn mười ba hay một phẩy không mười ba (P29). */
-export const laSoMoHo = (chu: string): boolean => MO_HO.test(chu);
-
-/** Ô thành số nếu được. Nhận cả dấu phẩy thập phân kiểu Việt Nam ("25,5"). */
-export function docSo(o: GiaTriO): number | null {
-  if (typeof o === 'number') return o;
-  if (typeof o === 'string' && DANG_SO.test(o) && !MO_HO.test(o)) return Number(o.replace(',', '.'));
-  return null;
-}
 
 export type KieuCot = 'so' | 'chu';
 
@@ -179,8 +167,8 @@ export function chuanBiBangDuDoan(bang: Bang, chon: LuaChonCot): { ketQua: KetQu
     if (o === null) loiO.push({ ma: 'UC-D3', thongBao: `Ô ${tenO(cot, so)} đang trống.`, viTri });
     else if (laSo && docSo(o) === null) {
       const thongBao =
-        typeof o === 'string' && MO_HO.test(o)
-          ? `Ô ${tenO(cot, so)} ghi "${o}", máy không biết là ${o.replace(/[.,]/, '')} hay ${o.replace('.', ',')} lẻ. Hãy ghi số không có dấu ngăn hàng nghìn.`
+        typeof o === 'string' && laSoMoHo(o)
+          ? `Ô ${tenO(cot, so)} ghi "${o}", ${giaiThichSoMoHo(o)}`
           : `Ô ${tenO(cot, so)} có chữ "${String(o)}" trong cột số ${ten}.`;
       loiO.push({ ma: 'BR-D01', thongBao, viTri });
     }

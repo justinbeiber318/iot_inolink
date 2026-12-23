@@ -56,6 +56,10 @@ export const CAU_HINH = dongBang({
     soMauMoiNhom: 3, // BR-G02, P9: ít nhất 3 × K mẫu
     goiYK: { tu: 2, den: 6 }, // UC-G3
     soVongToiDa: 300, // P43: như max_iter mặc định của scikit-learn
+    soLoiBaoToiDa: 100, // P44: như Dự đoán (P29)
+    silhouetteMauToiDa: 1000, // P45: nhiều mẫu hơn thì chấm silhouette trên 1000 mẫu chọn theo hạt giống
+    doDaiTenNhomToiDa: 40, // P45: tên nhóm (UC-G4)
+    moHinhToiDa: 256 * 1024, // P46: tệp chia-nhom.json trong .hlm; bảng 50 cột, K 8 chỉ vài chục KB
   },
   nghe: {
     tenLopNen: 'Tiếng ồn nền', // BR-N01
@@ -80,7 +84,7 @@ export const CAU_HINH = dongBang({
     soCauToiThieu: 5, // BR-V02
     doDaiCau: { nhoNhat: 1, lonNhat: 300 }, // BR-V03
     tuDienToiDa: 5000, // BR-V05
-    tongCauToiDa: 5000, // P44: tổng số câu mẫu, giữ bộ nhớ huấn luyện vừa máy yếu; bằng số dòng tối đa của bảng (P29)
+    tongCauToiDa: 5000, // P48: tổng số câu mẫu, giữ bộ nhớ huấn luyện vừa máy yếu; bằng số dòng tối đa của bảng (P29)
     soTuDuaVao: 3, // V.1 bước 4
   },
   fileHlm: {

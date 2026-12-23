@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  chayTheoBuoc,
   chayTungPhan,
   dieuTietTienTrien,
   nhuongLuot,
@@ -153,6 +154,43 @@ describe('NFR-04: chayTungPhan chia việc đồng bộ thành từng phần nh�
     dangChay = false;
     // 150 ms bận chia thành phần 12 ms: việc hẹn giờ phải xen vào được nhiều lần.
     expect(soLanHenGio).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('NFR-04, P45: chayTheoBuoc chạy generator khi không biết trước số bước', () => {
+  function* dem(n: number, dongHo?: { toi: (ms: number) => void }): Generator<number, string, void> {
+    for (let i = 0; i < n; i++) {
+      dongHo?.toi(5);
+      yield i;
+    }
+    return 'xong';
+  }
+
+  it('chạy tới hết, trả giá trị cuối, đưa từng giá trị nhả ra cho hàm nghe', async () => {
+    const nghe: number[] = [];
+    await expect(chayTheoBuoc(dem(4), { khiNhaGiaTri: (v) => nghe.push(v) })).resolves.toBe('xong');
+    expect(nghe).toEqual([0, 1, 2, 3]);
+  });
+
+  it('nhả luồng mỗi khi một phần đã dùng hết thời gian', async () => {
+    const dongHo = dongHoGia();
+    const nhuong = vi.fn(() => Promise.resolve());
+    // Mỗi bước 5 ms, mỗi phần 12 ms: nhả sau bước thứ 3, 6, 9.
+    await chayTheoBuoc(dem(10, dongHo), { bayGio: dongHo.bayGio, nhuong });
+    expect(nhuong).toHaveBeenCalledTimes(3);
+  });
+
+  it('bấm Dừng thì từ chối DA-DUNG ở lần nhả luồng kế tiếp, không chạy tiếp', async () => {
+    const dung = new AbortController();
+    const nghe: number[] = [];
+    const hua = chayTheoBuoc(dem(100), {
+      tinHieuDung: dung.signal,
+      thoiGianMoiPhanMs: 0,
+      nhuong: () => (dung.abort(), Promise.resolve()),
+      khiNhaGiaTri: (v) => nghe.push(v),
+    });
+    await expect(hua).rejects.toMatchObject({ ma: 'DA-DUNG' });
+    expect(nghe).toEqual([0]);
   });
 });
 

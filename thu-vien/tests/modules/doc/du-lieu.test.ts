@@ -98,7 +98,7 @@ describe('UC-V2: gõ câu mẫu', () => {
     expect(themCau(d, 0, 'a'.repeat(SO.doDaiCau.lonNhat))[0]?.cau).toHaveLength(1);
   });
 
-  it('P44: câu không có chữ hay số nào (chỉ dấu câu) bị từ chối', () => {
+  it('P48: câu không có chữ hay số nào (chỉ dấu câu) bị từ chối', () => {
     expect(loiCua(() => themCau(themLop([], 'Khen'), 0, '!!! ...')).ma).toBe('BR-V03');
   });
 
@@ -113,7 +113,7 @@ describe('UC-V2: gõ câu mẫu', () => {
     expect(loiCua(() => suaCau(duLieuDu(), 0, 99, 'x')).ma).toBe('UC-V2');
   });
 
-  it(`P44: tổng tối đa ${SO.tongCauToiDa} câu`, () => {
+  it(`P48: tổng tối đa ${SO.tongCauToiDa} câu`, () => {
     const day: DuLieuDoc = [{ ten: 'Khen', cau: nCau('x', SO.tongCauToiDa) }];
     expect(loiCua(() => themCau(day, 0, 'thêm một câu')).ma).toBe('UC-V2');
   });
@@ -171,7 +171,7 @@ describe('BR-V01, BR-V02, BR-V03, BR-V07: kiểm tra trước khi huấn luyện
     expect(cacMa(d)).toEqual(['BR-V07']);
   });
 
-  it('BR-V03, P44: câu chỉ có dấu câu ở hai lớp chỉ báo BR-V03, không báo thêm BR-V07', () => {
+  it('BR-V03, P48: câu chỉ có dấu câu ở hai lớp chỉ báo BR-V03, không báo thêm BR-V07', () => {
     const d: DuLieuDoc = [
       { ten: 'Khen', cau: [...nCau('a', 5), '!!!'] },
       { ten: 'Chê', cau: [...nCau('b', 5), '...'] },
@@ -179,7 +179,7 @@ describe('BR-V01, BR-V02, BR-V03, BR-V07: kiểm tra trước khi huấn luyện
     expect(cacMa(d)).toEqual(['BR-V03', 'BR-V03']);
   });
 
-  it(`P44: dữ liệu dựng tay vượt ${SO.tongCauToiDa} câu thì báo UC-V2`, () => {
+  it(`P48: dữ liệu dựng tay vượt ${SO.tongCauToiDa} câu thì báo UC-V2`, () => {
     const d: DuLieuDoc = [
       { ten: 'Khen', cau: nCau('a', SO.tongCauToiDa) },
       { ten: 'Chê', cau: nCau('b', 1) },
@@ -330,7 +330,7 @@ describe('UC-V2: nhập Excel/CSV hai cột', () => {
     for (const t of thongBao) expect(t.toLowerCase()).not.toContain('bí mật');
   });
 
-  it(`P44: nhập làm tổng số câu vượt ${SO.tongCauToiDa} thì báo, giữ dữ liệu cũ`, () => {
+  it(`P48: nhập làm tổng số câu vượt ${SO.tongCauToiDa} thì báo, giữ dữ liệu cũ`, () => {
     const cu: DuLieuDoc = [
       { ten: 'Khen', cau: nCau('a', SO.tongCauToiDa - 1) },
       { ten: 'Chê', cau: nCau('b', 1) },

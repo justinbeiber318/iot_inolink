@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -37,7 +37,8 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
 │   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, danh-gia.ts (độ chính xác, bảng nhầm lẫn, độ quan trọng), ve-cay.ts (cây để vẽ), du-doan-moi.ts (kiểm dòng mới, dự đoán), module.ts (khuôn, xuất nhập), index.ts
-│   │   │   ├── chia-nhom/           chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts, index.ts
+│   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
+│   │   │   │                        chia.ts (chia từng phần, gợi ý K), nhom.ts (tên nhóm, mẫu mới), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
 │   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), index.ts
@@ -48,6 +49,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── chay-nen.ts          chia nhỏ việc, nhả luồng, điều tiết tiến độ, phiên huấn luyện dừng được (NFR-04, P39)
 │   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P35)
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
+│   │       ├── doc-so.ts            đọc ô thành số, số mơ hồ (P29), dùng chung Dự đoán và Chia nhóm
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
@@ -57,13 +59,15 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │       ├── quy-tac-eslint.test.ts   kiểm luật trong eslint.config.js
 │       └── du-lieu/                 file mẫu và kết quả từ scikit-learn
 │
-├── backend/                         Python, chỉ lưu và mở file .hlm
+├── backend/                         Python, chỉ lưu và mở file .hlm (P47); .venv không commit
 │   ├── app/
-│   │   ├── main.py                  khởi động FastAPI
-│   │   ├── api/                     các đường dẫn /v1/projects
-│   │   ├── luu_tru/                 PostgreSQL và file, nằm sau một interface (P14)
-│   │   └── cau_hinh.py              đọc biến môi trường
-│   ├── tests/
+│   │   ├── main.py                  khởi động FastAPI, xử lý lỗi thống nhất
+│   │   ├── api/                     du_an.py: các đường dẫn /v1/projects, loi.py
+│   │   ├── kiem_tra_hlm.py          kiểm file .hlm trong bộ nhớ, cùng luật P10, P27 với thư viện
+│   │   ├── luu_tru/                 __init__.py (interface KhoFile, KhoDuAn), file_dia.py, postgres.py (P14)
+│   │   └── cau_hinh.py              đọc biến môi trường, giới hạn chung với thư viện
+│   ├── tests/                       du_lieu/ (file .hlm do thư viện tạo), test_*.py
+│   ├── requirements.txt, requirements-dev.txt, pyproject.toml
 │   └── .env.example
 │
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build

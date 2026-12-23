@@ -65,6 +65,6 @@ Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên. `npm inst
 | Build thư viện ra `thu-vien/dist/` | `npm run build` | 1.1 |
 | Trang test, mở http://localhost:5173 (cổng bận thì báo lỗi, không tự đổi) | `npm run dev` | 1.7 |
 | Tạo lại dữ liệu so với scikit-learn (cài venv: xem đầu `tools/doi-chieu/cay_quyet_dinh.py`) | `tools/doi-chieu/.venv/Scripts/python -I tools/doi-chieu/cay_quyet_dinh.py` (cây), `... chia_nhom.py` (chia nhóm) | 2B.1, 2E.1 |
-| Test backend (cần PostgreSQL, chạy bằng Docker) | `cd backend && python -m pytest` | chưa có, việc 3.1 |
+| Test backend (cài: `python -m venv backend/.venv` rồi `backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt`). Test PostgreSQL cần biến `HLM_DATABASE_URL_TEST`, không có thì bỏ qua; PostgreSQL test chạy bằng Docker: `docker run -d --name hlm-pg-test -e POSTGRES_USER=hlm -e POSTGRES_PASSWORD=<mật khẩu> -e POSTGRES_DB=hlm_test -p 127.0.0.1:55433:5432 postgres:17` | `cd backend && .venv/Scripts/python -m pytest` | 3.1 |
 
 Máy dev: Windows 11, Node 22.19, npm 10.9 (không có pnpm), Python 3.11 và pip (không có uv), Docker 29, Git LFS 3.7. Shell có cả PowerShell và Git Bash. Công cụ và phiên bản khóa: P22 trong `docs/QUYET-DINH.md`.

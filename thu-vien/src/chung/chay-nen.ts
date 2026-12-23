@@ -67,6 +67,37 @@ export async function chayTungPhan(
   }
 }
 
+export interface TuyChonChayTheoBuoc<B> extends TuyChonChayTungPhan {
+  /** Gọi với từng giá trị generator nhả ra, ví dụ để báo tiến độ. */
+  readonly khiNhaGiaTri?: (giaTri: B) => void;
+}
+
+/**
+ * Như `chayTungPhan` nhưng cho việc không biết trước số bước (P45): chạy generator tới hết, mỗi lần
+ * `next()` là một bước ngắn, hết một phần thì nhả luồng rồi kiểm nút Dừng. Trả giá trị `return` của generator.
+ */
+export async function chayTheoBuoc<B, T>(buoc: Iterator<B, T, undefined>, tuyChon: TuyChonChayTheoBuoc<B> = {}): Promise<T> {
+  const {
+    tinHieuDung,
+    thoiGianMoiPhanMs = CAU_HINH.chayNen.thoiGianMoiPhanMs,
+    bayGio = bayGioMacDinh,
+    nhuong = nhuongLuot,
+    khiNhaGiaTri,
+  } = tuyChon;
+  if (tinHieuDung) nemLoiNeuDaDung(tinHieuDung);
+  let dauPhan = bayGio();
+  for (;;) {
+    const r = buoc.next();
+    if (r.done === true) return r.value;
+    khiNhaGiaTri?.(r.value);
+    if (bayGio() - dauPhan >= thoiGianMoiPhanMs) {
+      await nhuong();
+      if (tinHieuDung) nemLoiNeuDaDung(tinHieuDung);
+      dauPhan = bayGio();
+    }
+  }
+}
+
 export interface TuyChonDieuTiet {
   /** Giữa hai lần báo ít nhất bấy nhiêu ms. Mặc định theo cấu hình. */
   readonly khoangCachMs?: number;

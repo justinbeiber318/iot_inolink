@@ -11,8 +11,11 @@ export interface ThongSoPCA {
   readonly thanhPhan: readonly [readonly number[], readonly number[]];
 }
 
-/** Trị riêng và vectơ riêng (cột của `vecto`) của ma trận đối xứng m × m, bằng phép quay Jacobi vòng. */
-function jacobi(a: Float64Array, m: number): { giaTri: number[]; vecto: Float64Array } {
+/**
+ * Trị riêng và vectơ riêng (cột của `vecto`) của ma trận đối xứng m × m, bằng phép quay Jacobi vòng.
+ * Nhả một bước sau mỗi hàng p (khoảng m phép quay) để chạy được từng phần (P39).
+ */
+function* jacobi(a: Float64Array, m: number): Generator<void, { giaTri: number[]; vecto: Float64Array }, void> {
   const v = new Float64Array(m * m);
   for (let i = 0; i < m; i++) v[i * m + i] = 1;
   const o = (i: number, j: number) => a[i * m + j] ?? 0;
@@ -49,6 +52,7 @@ function jacobi(a: Float64Array, m: number): { giaTri: number[]; vecto: Float64A
           v[k * m + q] = s * vkp + c * vkq;
         }
       }
+      yield;
     }
   }
   return { giaTri: Array.from({ length: m }, (_, i) => o(i, i)), vecto: v };
@@ -63,7 +67,8 @@ function latDau(truc: number[]): number[] {
   return (truc[lon] ?? 0) < 0 ? truc.map((v) => -v) : truc;
 }
 
-export function hocPCA(x: readonly (readonly number[])[]): ThongSoPCA {
+/** Học PCA từng bước: mỗi bước một hàng của ma trận XᵀX hoặc XXᵀ, hoặc một hàng phép quay Jacobi. */
+export function* hocPCATungBuoc(x: readonly (readonly number[])[]): Generator<void, ThongSoPCA, void> {
   const n = x.length;
   const d = x[0]?.length ?? 0;
   const trungBinh = Array.from({ length: d }, (_, j) => x.reduce((s, r) => s + (r[j] ?? 0), 0) / n);
@@ -79,8 +84,9 @@ export function hocPCA(x: readonly (readonly number[])[]): ThongSoPCA {
       a[i * m + j] = s;
       a[j * m + i] = s;
     }
+    yield;
   }
-  const { giaTri, vecto } = jacobi(a, m);
+  const { giaTri, vecto } = yield* jacobi(a, m);
   const thuTu = giaTri.map((g, i) => ({ g, i })).sort((p, q) => q.g - p.g || p.i - q.i);
   const nho = 1e-12 * Math.max(1, Math.abs(thuTu[0]?.g ?? 0));
   const truc = (thu: number): number[] => {
@@ -92,6 +98,14 @@ export function hocPCA(x: readonly (readonly number[])[]): ThongSoPCA {
     return latDau(t);
   };
   return { trungBinh, thanhPhan: [truc(0), truc(1)] };
+}
+
+export function hocPCA(x: readonly (readonly number[])[]): ThongSoPCA {
+  const buoc = hocPCATungBuoc(x);
+  for (;;) {
+    const r = buoc.next();
+    if (r.done === true) return r.value;
+  }
 }
 
 /** Tọa độ 2 chiều của một mẫu, dùng trung bình và trục đã lưu (BR-G04). */

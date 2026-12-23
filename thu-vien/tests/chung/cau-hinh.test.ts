@@ -41,7 +41,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
   });
 
   it('BR-G01, BR-G02, UC-G3: K từ 2 đến 8, ít nhất 3×K mẫu, gợi ý K từ 2 đến 6', () => {
-    expect(CAU_HINH.chiaNhom).toEqual({ kNhoNhat: 2, kLonNhat: 8, soMauMoiNhom: 3, goiYK: { tu: 2, den: 6 }, soVongToiDa: 300 });
+    expect(CAU_HINH.chiaNhom).toEqual({ kNhoNhat: 2, kLonNhat: 8, soMauMoiNhom: 3, goiYK: { tu: 2, den: 6 }, soVongToiDa: 300, soLoiBaoToiDa: 100, silhouetteMauToiDa: 1000, doDaiTenNhomToiDa: 40, moHinhToiDa: 256 * 1024 });
   });
 
   it('BR-N01 đến BR-N06, P11: Nghe', () => {
@@ -68,7 +68,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     });
   });
 
-  it('BR-V01 đến BR-V05, đặc tả V.1, P44: Đọc', () => {
+  it('BR-V01 đến BR-V05, đặc tả V.1, P48: Đọc', () => {
     expect(CAU_HINH.doc).toEqual({
       soLopToiThieu: 2,
       soCauToiThieu: 5,

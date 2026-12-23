@@ -6,23 +6,31 @@ import {
   CAC_CHUC_NANG,
   cayDeVe,
   chayTungPhan,
+  chiaNhom,
+  chuanBiBangChiaNhom,
   chuanBiBangDuDoan,
+  datTenNhom,
   dieuTietTienTrien,
   docBang,
   docFileHlm,
+  goiYK,
   LoiHuanLuyenMay,
+  moduleChiaNhom,
   moduleDuDoan,
   moKho,
   phanTichCot,
   taoBang,
   taoFileHlm,
+  taoHatGiong,
   taoPhienHuanLuyen,
   TEN_CHUC_NANG,
+  xepMauMoi,
   type Bang,
   type CayQuyetDinh,
   type DuLieuDuDoan,
   type GoiMoHinh,
   type IdChucNang,
+  type KetQuaChiaNhom,
   type KhoBai,
   type MoHinhDuDoan,
 } from '@huan-luyen-may/thu-vien';
@@ -267,6 +275,93 @@ khiBam('du-doan-cay', kqBang, async () => {
     duongDi: duDoan.duongDi,
     cay: cayThanhChu(cay, duDoan.duongDi),
   };
+});
+
+// UC-G1 đến UC-G4 trên bảng số: chuẩn bị bảng, gợi ý K, chia có tiến độ và Dừng, chia lại, đặt tên, xếp mẫu mới.
+let ketQuaChiaNhom: KetQuaChiaNhom | undefined;
+let dungChiaNhom: AbortController | undefined;
+const thanhChiaNhom = lay('thanh-tien-do-chia-nhom');
+const baoChiaNhom = dieuTietTienTrien((p) => {
+  thanhChiaNhom.style.width = `${(100 * p.buoc) / p.tongBuoc}%`;
+  ghiKetQua(kqBang, `${p.moTa}: ${p.buoc}/${p.tongBuoc}`);
+});
+function bangChiaNhom() {
+  if (bang === undefined) throw new Error('Hãy đọc bảng trước.');
+  const cot = [...document.querySelectorAll<HTMLInputElement>('input[name="cot-vao"]:checked')].map((o) => o.value);
+  const boDong = lay<HTMLInputElement>('bo-dong')
+    .value.split(',')
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+  return chuanBiBangChiaNhom(bang, { cot, boDong });
+}
+function tomTatChiaNhom(kq: KetQuaChiaNhom) {
+  return {
+    soVong: kq.soVong,
+    silhouette: kq.silhouette,
+    hatGiong: kq.hatGiong,
+    nhom: kq.tam.map((t, c) => ({
+      ten: kq.tenNhom[c],
+      tamTheoDonViGoc: Object.fromEntries(kq.cot.map((ten, j) => [ten, Number(((t[j] ?? 0) * (kq.chuanHoa.doLech[j] ?? 1) + (kq.chuanHoa.trungBinh[j] ?? 0)).toFixed(3))])),
+      cacDong: kq.soDongTrongFile.filter((_, i) => kq.nhan[i] === c),
+    })),
+    tamTungVongTrenMatPhang: kq.cacVongPCA.map((vong) => vong.map(([a, b]) => [Number(a.toFixed(2)), Number(b.toFixed(2))])),
+  };
+}
+async function chayChiaNhom(hatGiong: number) {
+  const { ketQua, bang: duLieu } = bangChiaNhom();
+  if (duLieu === null) return ketQua;
+  dungChiaNhom?.abort();
+  dungChiaNhom = new AbortController();
+  thanhChiaNhom.style.width = '0';
+  lay<HTMLInputElement>('hat-giong-chia-nhom').value = String(hatGiong);
+  const k = Number(lay<HTMLInputElement>('k-chia-nhom').value);
+  ketQuaChiaNhom = await chiaNhom({ bang: duLieu, k, hatGiong }, { tinHieuDung: dungChiaNhom.signal, khiCoTienTrien: baoChiaNhom });
+  return tomTatChiaNhom(ketQuaChiaNhom);
+}
+khiBam('chia-nhom-bang', kqBang, () => chayChiaNhom(Number(lay<HTMLInputElement>('hat-giong-chia-nhom').value)));
+// BA 4a: tâm ban đầu chọn ngẫu nhiên nên mỗi lần chia có thể khác; Chia lại là đổi hạt giống.
+khiBam('chia-lai', kqBang, () => chayChiaNhom(taoHatGiong()));
+khiBam('dung-chia-nhom', kqBang, () => {
+  dungChiaNhom?.abort();
+  return Promise.resolve('Đã bấm Dừng: giữ kết quả chia lần trước.');
+});
+khiBam('goi-y-k', kqBang, async () => {
+  const { ketQua, bang: duLieu } = bangChiaNhom();
+  if (duLieu === null) return ketQua;
+  dungChiaNhom?.abort();
+  dungChiaNhom = new AbortController();
+  const goiY = await goiYK(duLieu, Number(lay<HTMLInputElement>('hat-giong-chia-nhom').value), {
+    tinHieuDung: dungChiaNhom.signal,
+    khiCoTienTrien: baoChiaNhom,
+  });
+  lay<HTMLInputElement>('k-chia-nhom').value = String(goiY.kTot);
+  return goiY;
+});
+khiBam('dat-ten-nhom', kqBang, () => {
+  if (ketQuaChiaNhom === undefined) throw new Error('Hãy chia nhóm trước.');
+  const { ketQua, tenNhom } = datTenNhom(ketQuaChiaNhom.tenNhom, Number(lay<HTMLInputElement>('so-nhom-dat-ten').value) - 1, lay<HTMLInputElement>('ten-nhom-moi').value);
+  if (tenNhom === null) return Promise.resolve(ketQua);
+  ketQuaChiaNhom = { ...ketQuaChiaNhom, tenNhom };
+  return Promise.resolve({ tenNhom });
+});
+khiBam('xep-mau-moi', kqBang, () => {
+  if (ketQuaChiaNhom === undefined) throw new Error('Hãy chia nhóm trước.');
+  const dong = lay<HTMLInputElement>('mau-moi-chia-nhom').value.split(';').map((s) => (s.trim() === '' ? null : s));
+  const { ketQua, xep } = xepMauMoi(ketQuaChiaNhom, dong);
+  return Promise.resolve(xep ?? ketQua);
+});
+// BR-G04: xuất kèm chuẩn hóa, PCA, tên nhóm; nhập thì xếp mẫu mới được ngay (BA 9.4 tiêu chí 4).
+khiBam('xuat-chia-nhom', kqBang, async () => {
+  if (ketQuaChiaNhom === undefined) throw new Error('Hãy chia nhóm trước.');
+  const file = await taoFileHlm({ chucNang: 'chia-nhom', goi: await moduleChiaNhom.dongGoiMoHinh(ketQuaChiaNhom) });
+  const url = taiVe(file, 'chia-nhom.hlm');
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  return { kichThuoc: file.length };
+});
+khiBam('nhap-chia-nhom', kqBang, async () => {
+  const { duLieu } = await docTep(lay<HTMLInputElement>('tep-chia-nhom'));
+  ketQuaChiaNhom = await moduleChiaNhom.moGoiMoHinh((await docFileHlm(duLieu, { chucNang: 'chia-nhom' })).goi);
+  return { daNhap: true, cot: ketQuaChiaNhom.cot, tenNhom: ketQuaChiaNhom.tenNhom, k: ketQuaChiaNhom.k };
 });
 
 // ---------- 4. File .hlm ----------
