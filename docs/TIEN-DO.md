@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 2A Tự chơi xong 4/4 (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 2B.1 cây quyết định và đối chiếu scikit-learn (`/trien-khai doi-chieu`, `tools/doi-chieu/`). Người A làm 1.2
+- **Làm tới bước:** 2A xong 4/4, 2B.1 xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2B.3 độ chính xác, bảng đúng/sai, độ quan trọng của cột. Người A làm 1.2
 - **Đang vướng:** không
 - **Ai làm gì:** Huy là Người B, Người A chưa có tên. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -18,14 +18,14 @@
 | Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 3/7 |
 | 2A. Tự chơi | 4/4 |
-| 2B. Dự đoán | 1/5 |
+| 2B. Dự đoán | 2/5 |
 | 2C. Đọc | 0/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **9/43** |
+| **Tổng** | **10/43** |
 
 ## Từng việc
 
@@ -62,7 +62,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 2B.1 | Cây quyết định và đối chiếu scikit-learn | Chưa | |  |
+| 2B.1 | Cây quyết định và đối chiếu scikit-learn | Xong | 2026-12-23 | P35; 12 ca khớp scikit-learn 1.9.1; bảng 5000×50 mất 1–2,5 s nên 2B.5 phải chạy trong Worker |
 | 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Xong | 2026-12-22 | P28, P29; chưa thử trên trình duyệt thật |
 | 2B.3 | Độ chính xác, bảng đúng/sai, độ quan trọng của cột | Chưa | |  |
 | 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Chưa | |  |
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 2B.1 | Cây Gini sâu 3–4, one-hot, chia 80/20 theo hạt giống; đối chiếu 12 ca với scikit-learn; P35 | 372 + 16 qua | 2B.3 |
 | 2026-12-22 | 2A.4 | moduleTuChoi theo khuôn, xuất nhập .hlm kèm bàn/luật/tham số, Zod khi mở; nghiệm thu 8.4; P34 | 341 + 16 qua | 2B.1 |
 | 2026-12-22 | 2A.3 | Bản đồ trí nhớ, so bàn, cảnh báo 7a; mũi tên trên trang test | 319 + 16 qua | 2A.4 |
 | 2026-12-22 | giao diện | Trang test: menu trái, thẻ, hộp báo, nhãn trạng thái, bàn cờ lưới bấm được, biểu đồ điểm, hoạt ảnh chạy thử | 312 + 16 qua | Bấm thử, 2A.3 |
