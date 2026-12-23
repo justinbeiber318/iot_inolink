@@ -57,6 +57,8 @@ export const CAU_HINH = dongBang({
     goiYK: { tu: 2, den: 6 }, // UC-G3
     soVongToiDa: 300, // P43: như max_iter mặc định của scikit-learn
     soLoiBaoToiDa: 100, // P44: như Dự đoán (P29)
+    silhouetteMauToiDa: 1000, // P45: nhiều mẫu hơn thì chấm silhouette trên 1000 mẫu chọn theo hạt giống
+    doDaiTenNhomToiDa: 40, // P45: tên nhóm (UC-G4)
   },
   nghe: {
     tenLopNen: 'Tiếng ồn nền', // BR-N01

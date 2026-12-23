@@ -4,3 +4,5 @@ export { chonTamBanDau, kiemTraK, kMeans, kMeansTungVong, nhomGanNhat, type KetQ
 export { chieuPCA, hocPCA, type ThongSoPCA } from './pca.js';
 export { diemSilhouette } from './silhouette.js';
 export { chuanBiBangChiaNhom, type BangChiaNhom, type LuaChonCotChiaNhom } from './du-lieu.js';
+export { chiaNhom, chonKTot, goiYK, type DuLieuChiaNhom, type GoiYK, type KetQuaChiaNhom, type TuyChonChiaNhom } from './chia.js';
+export { datTenNhom, xepMauMoi, type XepMau } from './nhom.js';

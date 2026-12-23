@@ -14,6 +14,7 @@ export {
   type TienTrien,
 } from './chung/khuon-module.js';
 export {
+  chayTheoBuoc,
   chayTungPhan,
   dieuTietTienTrien,
   nhuongLuot,
@@ -21,6 +22,7 @@ export {
   type ModuleHuanLuyen,
   type PhienHuanLuyen,
   type TrangThaiPhien,
+  type TuyChonChayTheoBuoc,
   type TuyChonChayTungPhan,
   type TuyChonDieuTiet,
   type TuyChonPhien,
@@ -101,21 +103,31 @@ export {
 } from './modules/du-doan/index.js';
 export {
   apChuanHoa,
+  chiaNhom,
   chieuPCA,
+  chonKTot,
   chonTamBanDau,
   chuanBiBangChiaNhom,
+  datTenNhom,
   diemSilhouette,
+  goiYK,
   hocChuanHoa,
   hocPCA,
   kiemTraK,
   kMeans,
   kMeansTungVong,
   nhomGanNhat,
+  xepMauMoi,
   type BangChiaNhom,
+  type DuLieuChiaNhom,
+  type GoiYK,
+  type KetQuaChiaNhom,
   type KetQuaKMeans,
   type LuaChonCotChiaNhom,
   type ThongSoChuanHoa,
   type ThongSoPCA,
+  type TuyChonChiaNhom,
+  type XepMau,
 } from './modules/chia-nhom/index.js';
 export {
   cauThanhDaySo,
@@ -168,3 +180,4 @@ export {
   type TuyChonNhap,
   type TuyChonXuat,
 } from './chung/hlm/index.js';
+export { taoHatGiong } from './chung/ngau-nhien.js';
