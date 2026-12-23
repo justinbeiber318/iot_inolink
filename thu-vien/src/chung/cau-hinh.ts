@@ -87,6 +87,17 @@ export const CAU_HINH = dongBang({
     tongCauToiDa: 5000, // P48: tổng số câu mẫu, giữ bộ nhớ huấn luyện vừa máy yếu; bằng số dòng tối đa của bảng (P29)
     soTuDuaVao: 3, // V.1 bước 4
   },
+  /** Bộ phân loại nhỏ dùng chung cho Đọc, Nhìn, Nghe (quy tắc 5, `ml/bo-phan-loai.ts`). */
+  boPhanLoai: {
+    soNoRon: 32, // P49: một lớp ẩn dense relu
+    tiLeBoQua: 0.2, // P49: dropout sau lớp ẩn
+    tocDoHoc: 0.01, // P49: Adam
+    soEpoch: 50, // P49
+    kichThuocLo: 16, // P49: số mẫu mỗi lô
+    soDauVaoToiDa: 5000, // P49: bằng từ điển Đọc (BR-V05); MobileNet 1280, YAMNet 1024
+    soMauToiDa: 20_000, // P49: chặn dữ liệu quá lớn làm tràn bộ nhớ máy yếu
+    loDuDoan: 256, // P49: dự đoán nhiều câu, ảnh một lần thì chia lô 256
+  },
   fileHlm: {
     phienBanDinhDang: 1, // BA 10.1
     phienBanUngDung: '0.1.0', // BA 10.1 appVersion, trùng version trong thu-vien/package.json

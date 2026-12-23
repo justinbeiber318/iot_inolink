@@ -128,6 +128,19 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     expect(CAU_HINH.taiMoHinhNen).toEqual({ duongDanGoc: '/mo-hinh-nen/', tenBoDem: 'huan-luyen-may-mo-hinh-nen-v1' });
   });
 
+  it('UC-V3, P49: bộ phân loại nhỏ dùng chung cho Đọc, Nhìn, Nghe', () => {
+    expect(CAU_HINH.boPhanLoai).toEqual({
+      soNoRon: 32,
+      tiLeBoQua: 0.2,
+      tocDoHoc: 0.01,
+      soEpoch: 50,
+      kichThuocLo: 16,
+      soDauVaoToiDa: 5000,
+      soMauToiDa: 20_000,
+      loDuDoan: 256,
+    });
+  });
+
   it('NFR-04, P39: mỗi phần việc tối đa 12 ms, báo tiến độ tối đa 10 lần mỗi giây', () => {
     expect(CAU_HINH.chayNen).toEqual({ thoiGianMoiPhanMs: 12, khoangBaoTienTrienMs: 100 });
   });
