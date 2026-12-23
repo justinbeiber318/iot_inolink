@@ -14,6 +14,18 @@ export {
   type TienTrien,
 } from './chung/khuon-module.js';
 export {
+  chayTungPhan,
+  dieuTietTienTrien,
+  nhuongLuot,
+  taoPhienHuanLuyen,
+  type ModuleHuanLuyen,
+  type PhienHuanLuyen,
+  type TrangThaiPhien,
+  type TuyChonChayTungPhan,
+  type TuyChonDieuTiet,
+  type TuyChonPhien,
+} from './chung/chay-nen.js';
+export {
   kiemTraCauHinhMay,
   type KetQuaCauHinhMay,
   type KhaNangMay,
