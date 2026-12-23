@@ -529,9 +529,10 @@ async function ketThucBai(): Promise<string> {
   if (canhBao === 'chua-xuat-mau') alert('Mẫu chưa được lưu. Muốn học tiếp buổi sau, hãy xuất kèm dữ liệu mẫu (P6, BR-S04).');
   // dong() giải phóng mô hình ngay; xóa bài trên máy luôn, không chờ module trả luồng.
   const choModuleTraLuong = phienGia.dong();
-  xoaHetDoc();
+  const choDocTraLuong = xoaHetDoc();
   await kho?.ketThuc();
   await choModuleTraLuong;
+  await choDocTraLuong;
   capNhatNhanKho();
   return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
 }

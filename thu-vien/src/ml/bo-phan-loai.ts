@@ -9,8 +9,13 @@
  * `Math.random` (quy tắc 3), không kiểm nút Dừng giữa các lô và không nhả luồng trên WASM.
  * Lớp ML không được import `chung/ngau-nhien.ts`, `chung/chay-nen.ts` (P25), nên nơi gọi truyền
  * vào hàm tạo bộ sinh số và hàm nhả luồng (P49).
+ *
+ * Lưu ra `model.json` + `weights.bin` đúng định dạng TF.js (DAC-TA V.3). Nạp thì không dựng mạng
+ * theo cấu trúc trong file (file là không đáng tin, quy tắc 1.5): tự dựng mạng của mình rồi chỉ
+ * nhận trọng số đúng số lượng, đúng hình, đúng số byte và toàn số hữu hạn (P51).
  */
 import * as tf from '@tensorflow/tfjs';
+import { z } from 'zod';
 import { CAU_HINH } from '../chung/cau-hinh.js';
 import { nemLoiNeuDaDung, type TienTrien } from '../chung/khuon-module.js';
 import { LoiHuanLuyenMay } from '../chung/loi.js';
@@ -285,11 +290,118 @@ export async function huanLuyenBoPhanLoai(
  * `CAU_HINH.boPhanLoai.loDuDoan` để dự đoán nhiều mẫu một lần không giữ tensor quá lớn.
  */
 export async function duDoanBoPhanLoai(bo: BoPhanLoai, vecto: readonly Float32Array[]): Promise<Float32Array[]> {
+  const moHinh = layMoHinh(bo);
+  kiemVecto(vecto, bo.soDauVao);
+  return duDoanNoiBo(moHinh, vecto, bo.soDauVao, bo.soLop);
+}
+
+function layMoHinh(bo: BoPhanLoai): tf.Sequential {
   const ben = benTrong.get(bo);
   if (ben === undefined || ben.moHinh === null) throw loiNoiBo('Mô hình này đã được giải phóng hoặc không phải của thư viện.');
   if (ben.theHe !== theHeLopMl()) throw loiDaDatLai();
-  kiemVecto(vecto, bo.soDauVao);
-  return duDoanNoiBo(ben.moHinh, vecto, bo.soDauVao, bo.soLop);
+  return ben.moHinh;
+}
+
+// ---------- Lưu và nạp (BR-X02, BR-X06, P51) ----------
+
+/** Tên tệp trọng số, `model.json` trỏ tới bằng đường dẫn tương đối như TF.js. */
+export const TEN_TEP_TRONG_SO = 'weights.bin';
+
+export interface TepBoPhanLoai {
+  /** `model.json` định dạng layers-model của TF.js. */
+  readonly moHinhJson: Uint8Array;
+  /** `weights.bin`: số thực 32 bit, little-endian, theo thứ tự `weightsManifest`. */
+  readonly trongSo: Uint8Array;
+}
+
+/** Lưu trọng số ra hai tệp. Mô hình đã giải phóng ném `NOI-BO`. */
+export async function luuBoPhanLoai(bo: BoPhanLoai): Promise<TepBoPhanLoai> {
+  const moHinh = layMoHinh(bo);
+  let daLuu: tf.io.ModelArtifacts | undefined;
+  await moHinh.save(
+    tf.io.withSaveHandler((a) => {
+      daLuu = a;
+      return Promise.resolve({ modelArtifactsInfo: tf.io.getModelArtifactsInfoForJSON(a) });
+    }),
+  );
+  if (daLuu?.weightData === undefined || daLuu.weightSpecs === undefined) throw loiNoiBo('Không lưu được trọng số.');
+  const moHinhJson = {
+    format: 'layers-model',
+    generatedBy: `TensorFlow.js tfjs-layers v${tf.version_layers}`,
+    convertedBy: null,
+    modelTopology: daLuu.modelTopology,
+    weightsManifest: [{ paths: [TEN_TEP_TRONG_SO], weights: daLuu.weightSpecs }],
+  };
+  return {
+    moHinhJson: new TextEncoder().encode(JSON.stringify(moHinhJson)),
+    trongSo: new Uint8Array(tf.io.CompositeArrayBuffer.join(daLuu.weightData)),
+  };
+}
+
+const schemaTrongSo = z.object({
+  shape: z.array(z.number().int().min(1).max(SO.soDauVaoToiDa)).min(1).max(2),
+  dtype: z.literal('float32'),
+});
+/** Chỉ đọc phần cần; `modelTopology` và các trường khác bị bỏ qua, không dùng để dựng mạng. */
+const schemaMoHinhJson = z.object({
+  weightsManifest: z.tuple([z.object({ paths: z.tuple([z.literal(TEN_TEP_TRONG_SO)]), weights: z.array(schemaTrongSo).length(4) })]),
+});
+
+const loiTep = (): LoiHuanLuyenMay =>
+  new LoiHuanLuyenMay({ ma: 'BR-X06', thongBao: 'Phần trọng số trong file bị hỏng hoặc không đúng cấu trúc.' });
+
+/**
+ * Nạp trọng số đã lưu cho mạng `soDauVao` đầu vào, `soLop` lớp (lấy từ phần đã kiểm của file,
+ * ví dụ độ dài từ điển và số tên lớp). Số nơ-ron lớp ẩn đọc từ hình trọng số, từ 1 tới 1024.
+ * Sai bất cứ chỗ nào thì ném `BR-X06` trước khi tạo tensor.
+ */
+export async function napBoPhanLoai(
+  tep: TepBoPhanLoai,
+  kieu: { readonly soDauVao: number; readonly soLop: number },
+): Promise<BoPhanLoai> {
+  const { soDauVao, soLop } = kieu;
+  let tho: unknown;
+  try {
+    tho = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(tep.moHinhJson));
+  } catch {
+    throw loiTep();
+  }
+  const doc = schemaMoHinhJson.safeParse(tho);
+  if (!doc.success) throw loiTep();
+  const hinh = doc.data.weightsManifest[0].weights.map((w) => w.shape);
+  const soNoRon = hinh[0]?.[1] ?? 0;
+  const mong = [[soDauVao, soNoRon], [soNoRon], [soNoRon, soLop], [soLop]];
+  const dungHinh = hinh.length === mong.length && hinh.every((h, i) => h.join() === mong[i]?.join());
+  if (!dungHinh || !laSoNguyenTrong(soNoRon, 1, 1024) || !laSoNguyenTrong(soLop, 2, CAU_HINH.fileHlm.soLopToiDa)) throw loiTep();
+  const kichThuoc = mong.map((h) => h.reduce((a, b) => a * b, 1));
+  if (tep.trongSo.length !== kichThuoc.reduce((a, b) => a + b, 0) * 4) throw loiTep();
+  // Chép ra bộ đệm mới: Uint8Array có thể nằm lệch vị trí trong bộ đệm gốc, Float32Array cần bội số 4.
+  const so = new Float32Array(tep.trongSo.slice().buffer);
+  for (const x of so) if (!Number.isFinite(x)) throw loiTep();
+
+  return chayCoDuPhong(() => {
+    const theHe = theHeLopMl();
+    const ts: ThamSoBoPhanLoai = { soNoRon, tiLeBoQua: 0, tocDoHoc: SO.tocDoHoc, soEpoch: 1, kichThuocLo: 1 };
+    const moHinh = taoMoHinh(soDauVao, soLop, ts, () => 0);
+    let dau = 0;
+    const giaTri = mong.map((h, i) => {
+      const n = kichThuoc[i] ?? 0;
+      const t = tf.tensor(so.subarray(dau, dau + n), h, 'float32');
+      dau += n;
+      return t;
+    });
+    try {
+      moHinh.setWeights(giaTri);
+    } catch (loi) {
+      moHinh.dispose();
+      throw loi;
+    } finally {
+      for (const t of giaTri) t.dispose();
+    }
+    const boPhanLoai: BoPhanLoai = Object.freeze({ soDauVao, soLop });
+    benTrong.set(boPhanLoai, { moHinh, theHe });
+    return Promise.resolve(boPhanLoai);
+  });
 }
 
 /** Dọn mô hình khỏi bộ nhớ (NFR-03). Gọi nhiều lần không sao. */

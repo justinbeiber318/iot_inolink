@@ -1,4 +1,5 @@
-/** Dạy máy đọc (DAC-TA-NHIN-DOC mục V). Khuôn module thêm ở 2C.2 đến 2C.5. */
+/** Dạy máy đọc (DAC-TA-NHIN-DOC mục V): `moduleDoc` theo khuôn chung và các hàm bên dưới. */
+export { CACH_CHUAN_HOA, moduleDoc, type DuLieuModuleDoc } from './module.js';
 export { chuanHoaCau, PHIEN_BAN_TACH_TU, tachTu } from './tach-tu.js';
 export {
   doiTenLop,

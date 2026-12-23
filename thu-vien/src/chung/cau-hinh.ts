@@ -86,6 +86,7 @@ export const CAU_HINH = dongBang({
     tuDienToiDa: 5000, // BR-V05
     tongCauToiDa: 5000, // P48: tổng số câu mẫu, giữ bộ nhớ huấn luyện vừa máy yếu; bằng số dòng tối đa của bảng (P29)
     soTuDuaVao: 3, // V.1 bước 4
+    goiToiDa: 1024 * 1024, // P51: doc.json và model.json trong .hlm; từ điển 5.000 mục chỉ vài trăm KB
   },
   /** Bộ phân loại nhỏ dùng chung cho Đọc, Nhìn, Nghe (quy tắc 5, `ml/bo-phan-loai.ts`). */
   boPhanLoai: {
