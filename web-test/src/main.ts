@@ -15,6 +15,7 @@ import {
   docFileHlm,
   goiYK,
   LoiHuanLuyenMay,
+  moduleChiaNhom,
   moduleDuDoan,
   moKho,
   phanTichCot,
@@ -347,6 +348,19 @@ khiBam('xep-mau-moi', kqBang, () => {
   const dong = lay<HTMLInputElement>('mau-moi-chia-nhom').value.split(';').map((s) => (s.trim() === '' ? null : s));
   const { ketQua, xep } = xepMauMoi(ketQuaChiaNhom, dong);
   return Promise.resolve(xep ?? ketQua);
+});
+// BR-G04: xuất kèm chuẩn hóa, PCA, tên nhóm; nhập thì xếp mẫu mới được ngay (BA 9.4 tiêu chí 4).
+khiBam('xuat-chia-nhom', kqBang, async () => {
+  if (ketQuaChiaNhom === undefined) throw new Error('Hãy chia nhóm trước.');
+  const file = await taoFileHlm({ chucNang: 'chia-nhom', goi: await moduleChiaNhom.dongGoiMoHinh(ketQuaChiaNhom) });
+  const url = taiVe(file, 'chia-nhom.hlm');
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  return { kichThuoc: file.length };
+});
+khiBam('nhap-chia-nhom', kqBang, async () => {
+  const { duLieu } = await docTep(lay<HTMLInputElement>('tep-chia-nhom'));
+  ketQuaChiaNhom = await moduleChiaNhom.moGoiMoHinh((await docFileHlm(duLieu, { chucNang: 'chia-nhom' })).goi);
+  return { daNhap: true, cot: ketQuaChiaNhom.cot, tenNhom: ketQuaChiaNhom.tenNhom, k: ketQuaChiaNhom.k };
 });
 
 // ---------- 4. File .hlm ----------

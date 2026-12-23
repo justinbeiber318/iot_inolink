@@ -19,9 +19,14 @@ function laHangSo(phuongSai: number, trungBinh: number, n: number): boolean {
 export function hocChuanHoa(x: readonly (readonly number[])[]): ThongSoChuanHoa {
   const n = x.length;
   const d = x[0]?.length ?? 0;
-  const trungBinh = Array.from({ length: d }, (_, j) => x.reduce((s, dong) => s + (dong[j] ?? 0), 0) / n);
+  // Một lượt qua các dòng cho mỗi tổng; cộng theo đúng thứ tự dòng như trước.
+  const tong = new Array<number>(d).fill(0);
+  for (const dong of x) for (let j = 0; j < d; j++) tong[j] = (tong[j] ?? 0) + (dong[j] ?? 0);
+  const trungBinh = tong.map((t) => t / n);
+  const binhPhuong = new Array<number>(d).fill(0);
+  for (const dong of x) for (let j = 0; j < d; j++) binhPhuong[j] = (binhPhuong[j] ?? 0) + ((dong[j] ?? 0) - (trungBinh[j] ?? 0)) ** 2;
   const doLech = trungBinh.map((tb, j) => {
-    const phuongSai = x.reduce((s, dong) => s + ((dong[j] ?? 0) - tb) ** 2, 0) / n;
+    const phuongSai = (binhPhuong[j] ?? 0) / n;
     return laHangSo(phuongSai, tb, n) ? 1 : Math.sqrt(phuongSai);
   });
   return { trungBinh, doLech };

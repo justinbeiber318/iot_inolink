@@ -9,7 +9,7 @@ import type { TienTrien } from '../../chung/khuon-module.js';
 import { LoiHuanLuyenMay } from '../../chung/loi.js';
 import { apChuanHoa, hocChuanHoa, type ThongSoChuanHoa } from './chuan-hoa.js';
 import type { BangChiaNhom } from './du-lieu.js';
-import { chonTamBanDau, kMeansTungVong, type KetQuaKMeans } from './k-means.js';
+import { chonTamBanDauTungBuoc, kMeansTungVong, soMauKhacNhau, type KetQuaKMeans } from './k-means.js';
 import { chieuPCA, hocPCATungBuoc, type ThongSoPCA } from './pca.js';
 import { chonMauSilhouette, maTranKhoangCachTungBuoc, silhouetteTungBuoc } from './silhouette.js';
 
@@ -68,8 +68,21 @@ function* baoTien<T>(buoc: Generator<unknown, T, void>, moTa: string, tong: numb
   }
 }
 
+/** Chọn tâm rồi chạy K-means; tiến độ đếm theo vòng (bước con `null` giữa vòng không tăng số vòng). */
 function* kMeansCoTien(xs: MaTran, k: number, hatGiong: number, moTa: string): Generator<TienTrien, KetQuaKMeans, void> {
-  return yield* baoTien(kMeansTungVong(xs, chonTamBanDau(xs, k, hatGiong)), moTa, CN.soVongToiDa);
+  const tamDau = yield* baoTien(chonTamBanDauTungBuoc(xs, k, hatGiong), 'Đang chọn tâm ban đầu', k);
+  const buoc = kMeansTungVong(xs, tamDau);
+  const tong = CN.soVongToiDa;
+  let vong = 0;
+  for (;;) {
+    const r = buoc.next();
+    if (r.done === true) {
+      yield { buoc: tong, tongBuoc: tong, moTa };
+      return r.value;
+    }
+    if (r.value !== null) vong++;
+    yield { buoc: Math.min(vong, tong - 1), tongBuoc: tong, moTa };
+  }
 }
 
 /** Silhouette trên các mẫu `mau` (chỉ số), dùng ma trận khoảng cách đã tính sẵn của chính các mẫu đó. */
@@ -84,9 +97,21 @@ function* silhouetteMau(kc: Float64Array, mau: readonly number[], nhan: readonly
   );
 }
 
+/** Chuẩn hóa từng phần: học thông số, rồi áp cho từng khối mẫu (bảng 5000 dòng mất vài chục ms). */
+function* chuanHoaTungBuoc(x: MaTran): Generator<TienTrien, { chuanHoa: ThongSoChuanHoa; xs: number[][] }, void> {
+  const moTa = 'Đang chuẩn hóa';
+  const chuanHoa = hocChuanHoa(x);
+  const xs: number[][] = [];
+  const khoi = 500;
+  for (let i = 0; i < x.length; i += khoi) {
+    yield { buoc: i, tongBuoc: x.length, moTa };
+    for (const dong of x.slice(i, i + khoi)) xs.push(apChuanHoa(chuanHoa, dong));
+  }
+  return { chuanHoa, xs };
+}
+
 function* chiaNhomTungBuoc({ bang, k, hatGiong }: DuLieuChiaNhom): Generator<TienTrien, KetQuaChiaNhom, void> {
-  const chuanHoa = hocChuanHoa(bang.x);
-  const xs = bang.x.map((d) => apChuanHoa(chuanHoa, d));
+  const { chuanHoa, xs } = yield* chuanHoaTungBuoc(bang.x);
   const km = yield* kMeansCoTien(xs, k, hatGiong, 'Đang chia nhóm');
   const soChieu = Math.min(xs.length, xs[0]?.length ?? 0);
   const pca = yield* baoTien(hocPCATungBuoc(xs), 'Đang tính vị trí để vẽ', soChieu * 11);
@@ -127,15 +152,14 @@ export interface GoiYK {
 
 function* goiYKTungBuoc(bang: BangChiaNhom, hatGiong: number): Generator<TienTrien, GoiYK, void> {
   const n = bang.x.length;
-  const khacNhau = new Set(bang.x.map((d) => d.join(','))).size;
+  const khacNhau = soMauKhacNhau(bang.x, CN.goiYK.den);
   const cacK: number[] = [];
   for (let k = CN.goiYK.tu; k <= CN.goiYK.den; k++) if (n >= CN.soMauMoiNhom * k && khacNhau >= k) cacK.push(k);
   if (cacK.length === 0) {
     const can = CN.soMauMoiNhom * CN.goiYK.tu;
     throw new LoiHuanLuyenMay({ ma: 'BR-G02', thongBao: `Để máy gợi ý số nhóm cần ít nhất ${can} mẫu khác nhau, đang có ${khacNhau}.` });
   }
-  const chuanHoa = hocChuanHoa(bang.x);
-  const xs = bang.x.map((d) => apChuanHoa(chuanHoa, d));
+  const { xs } = yield* chuanHoaTungBuoc(bang.x);
   const mau = chonMauSilhouette(n, hatGiong);
   const kc = yield* baoTien(maTranKhoangCachTungBuoc(mau.map((i) => xs[i] ?? [])), 'Đang đo khoảng cách', mau.length);
   const ket: { k: number; silhouette: number | null }[] = [];

@@ -31,14 +31,24 @@ function binhPhuongKhoangCach(a: readonly number[], b: readonly number[]): numbe
 export function nhomGanNhat(tam: MaTran, dong: readonly number[]): number {
   let tot = 0;
   let ganNhat = Number.POSITIVE_INFINITY;
-  tam.forEach((t, c) => {
-    const d = binhPhuongKhoangCach(dong, t);
+  for (let c = 0; c < tam.length; c++) {
+    const d = binhPhuongKhoangCach(dong, tam[c] ?? []);
     if (d < ganNhat) {
       ganNhat = d;
       tot = c;
     }
-  });
+  }
   return tot;
+}
+
+/** Số mẫu khác nhau, đếm tới `toiDa` thì thôi (đủ để biết chia được K nhóm không, không phải so cả bảng). */
+export function soMauKhacNhau(x: MaTran, toiDa: number): number {
+  const dai: (readonly number[])[] = [];
+  for (const dong of x) {
+    if (!dai.some((m) => m.every((v, j) => v === dong[j]))) dai.push(dong);
+    if (dai.length >= toiDa) break;
+  }
+  return dai.length;
 }
 
 /** BR-G01: K từ 2 đến 8. BR-G02 (P9): ít nhất 3 × K mẫu. */
@@ -66,10 +76,10 @@ function kiemTraMaTran(x: MaTran, tam: MaTran): void {
  * Chọn K tâm ban đầu kiểu k-means++ theo hạt giống (P43): tâm đầu là một mẫu ngẫu nhiên, mỗi tâm sau là
  * một mẫu, mẫu càng xa các tâm đã chọn càng dễ được chọn. Vẫn ngẫu nhiên nên "Chia lại" ra kết quả khác (BA 4a).
  */
-export function chonTamBanDau(x: MaTran, k: number, hatGiong: number): number[][] {
+export function* chonTamBanDauTungBuoc(x: MaTran, k: number, hatGiong: number): Generator<void, number[][], void> {
   kiemTraK(x.length, k);
   kiemTraMaTran(x, []);
-  const khacNhau = new Set(x.map((r) => r.join(','))).size;
+  const khacNhau = soMauKhacNhau(x, k);
   if (khacNhau < k) {
     throw new LoiHuanLuyenMay({
       ma: 'BR-G02',
@@ -92,25 +102,39 @@ export function chonTamBanDau(x: MaTran, k: number, hatGiong: number): number[][
     }
     const moi = [...(x[chon] ?? [])];
     tam.push(moi);
-    x.forEach((dong, i) => (ganNhat[i] = Math.min(ganNhat[i] ?? 0, binhPhuongKhoangCach(dong, moi))));
+    for (let i = 0; i < x.length; i++) ganNhat[i] = Math.min(ganNhat[i] ?? 0, binhPhuongKhoangCach(x[i] ?? [], moi));
+    yield;
   }
   return tam;
 }
 
+export function chonTamBanDau(x: MaTran, k: number, hatGiong: number): number[][] {
+  const buoc = chonTamBanDauTungBuoc(x, k, hatGiong);
+  for (;;) {
+    const r = buoc.next();
+    if (r.done === true) return r.value;
+  }
+}
+
+/** Mỗi bước con của một vòng làm khoảng bấy nhiêu phép nhân cộng (vài ms), để vòng lớn không đơ trang. */
+const PHEP_TINH_MOI_BUOC = 200_000;
+
 /**
- * Chạy từng vòng: mỗi lần `next()` là một vòng gán nhóm rồi dời tâm, giá trị nhả ra là tâm sau vòng đó.
- * Dừng khi tâm đứng yên hẳn hoặc hết số vòng.
+ * Chạy từng vòng: giá trị nhả ra là tâm sau mỗi vòng gán nhóm rồi dời tâm. Dữ liệu lớn thì giữa một vòng
+ * còn nhả `null` sau mỗi khối dòng (P46), để chạy từng phần không đơ trang. Dừng khi tâm đứng yên hẳn
+ * hoặc hết số vòng.
  */
 export function* kMeansTungVong(
   x: MaTran,
   tamBanDau: MaTran,
   soVongToiDa: number = CN.soVongToiDa,
-): Generator<number[][], KetQuaKMeans, void> {
+): Generator<number[][] | null, KetQuaKMeans, void> {
   const k = tamBanDau.length;
   kiemTraK(x.length, k);
   kiemTraMaTran(x, tamBanDau);
   const n = x.length;
   const d = x[0]?.length ?? 0;
+  const khoi = Math.max(1, Math.floor(PHEP_TINH_MOI_BUOC / (k * d)));
   let tam = tamBanDau.map((t) => [...t]);
   const cacVong = [tam.map((t) => [...t])];
   const nhan = new Array<number>(n).fill(-1);
@@ -118,14 +142,18 @@ export function* kMeansTungVong(
 
   while (soVong < Math.max(1, soVongToiDa)) {
     soVong++;
-    x.forEach((dong, i) => (nhan[i] = nhomGanNhat(tam, dong)));
     const tong = tam.map(() => new Array<number>(d).fill(0));
     const dem = new Array<number>(k).fill(0);
-    x.forEach((dong, i) => {
-      const c = nhan[i] ?? 0;
+    // Vòng nóng: viết bằng for cho nhanh, giữ thứ tự cộng như trước để vẫn khớp scikit-learn.
+    for (let i = 0; i < n; i++) {
+      const dong = x[i] ?? [];
+      const c = nhomGanNhat(tam, dong);
+      nhan[i] = c;
       dem[c] = (dem[c] ?? 0) + 1;
-      dong.forEach((v, j) => ((tong[c] ?? [])[j] = ((tong[c] ?? [])[j] ?? 0) + v));
-    });
+      const t = tong[c] ?? [];
+      for (let j = 0; j < d; j++) t[j] = (t[j] ?? 0) + (dong[j] ?? 0);
+      if ((i + 1) % khoi === 0 && i + 1 < n) yield null;
+    }
     // Nhóm rỗng: lấy mẫu xa tâm cũ của nó nhất làm tâm mới (như scikit-learn); xa bằng nhau thì mẫu đứng trước.
     const rong = dem.flatMap((c, i) => (c === 0 ? [i] : []));
     if (rong.length > 0) {
@@ -152,8 +180,14 @@ export function* kMeansTungVong(
     if (dichChuyen <= 0) break;
   }
   // Gán nhóm lại theo tâm cuối để nhãn khớp tâm (cần khi dừng vì hết số vòng).
-  x.forEach((dong, i) => (nhan[i] = nhomGanNhat(tam, dong)));
-  const quanTinh = x.reduce((s, dong, i) => s + binhPhuongKhoangCach(dong, tam[nhan[i] ?? 0] ?? []), 0);
+  let quanTinh = 0;
+  for (let i = 0; i < n; i++) {
+    const dong = x[i] ?? [];
+    const c = nhomGanNhat(tam, dong);
+    nhan[i] = c;
+    quanTinh += binhPhuongKhoangCach(dong, tam[c] ?? []);
+    if ((i + 1) % khoi === 0 && i + 1 < n) yield null;
+  }
   return { nhan, tam, cacVong, soVong, quanTinh };
 }
 

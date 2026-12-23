@@ -81,17 +81,26 @@ describe('K-means', () => {
     expect(kq.quanTinh).toBeCloseTo(8 * 0.5, 9);
   });
 
-  it('chạy từng vòng: mỗi bước là tâm sau một vòng, dừng được giữa chừng', () => {
-    const buoc = kMeansTungVong(HAI_CUM, [[0, 0], [1, 0]]);
-    const dau = buoc.next();
-    expect(dau.done).toBe(false);
-    let r = dau;
-    let soBuoc = 1;
-    while (r.done !== true) {
-      r = buoc.next();
-      if (r.done !== true) soBuoc++;
-    }
-    expect(soBuoc).toBe(r.value.soVong);
+  it('chạy từng vòng: mỗi vòng nhả tâm sau vòng đó; dữ liệu lớn thì giữa vòng nhả thêm bước con null', () => {
+    const dem = (x: number[][], tam: number[][]) => {
+      const buoc = kMeansTungVong(x, tam);
+      let soTam = 0;
+      let soCon = 0;
+      for (;;) {
+        const r = buoc.next();
+        if (r.done === true) return { soTam, soCon, soVong: r.value.soVong, tam: r.value.tam };
+        if (r.value === null) soCon++;
+        else soTam++;
+      }
+    };
+    const nho = dem(HAI_CUM, [[0, 0], [1, 0]]);
+    expect([nho.soTam, nho.soCon]).toEqual([nho.soVong, 0]);
+    // 3000 dòng × 40 cột × 2 tâm: mỗi khối 2500 dòng, nên mỗi vòng (và lượt gán lại cuối) nhả thêm 1 bước con.
+    const lon = Array.from({ length: 3000 }, (_, i) => Array.from({ length: 40 }, (_, j) => (i % 2) * 10 + ((i * j) % 7) / 7));
+    const ket = dem(lon, [lon[0] ?? [], lon[1] ?? []]);
+    expect(ket.soTam).toBe(ket.soVong);
+    expect(ket.soCon).toBe(ket.soVong + 1);
+    expect(ket.tam).toEqual(kMeans(lon, [lon[0] ?? [], lon[1] ?? []]).tam);
   });
 
   it('giới hạn số vòng; dừng vì hết vòng thì nhãn vẫn khớp tâm cuối', () => {

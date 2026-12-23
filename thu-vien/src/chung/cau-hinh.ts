@@ -59,6 +59,7 @@ export const CAU_HINH = dongBang({
     soLoiBaoToiDa: 100, // P44: như Dự đoán (P29)
     silhouetteMauToiDa: 1000, // P45: nhiều mẫu hơn thì chấm silhouette trên 1000 mẫu chọn theo hạt giống
     doDaiTenNhomToiDa: 40, // P45: tên nhóm (UC-G4)
+    moHinhToiDa: 256 * 1024, // P46: tệp chia-nhom.json trong .hlm; bảng 50 cột, K 8 chỉ vài chục KB
   },
   nghe: {
     tenLopNen: 'Tiếng ồn nền', // BR-N01

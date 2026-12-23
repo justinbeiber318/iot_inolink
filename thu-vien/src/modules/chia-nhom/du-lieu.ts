@@ -34,11 +34,16 @@ function loiChon(bang: Bang, chon: LuaChonCotChiaNhom): LoiDuLieu[] {
   return loi;
 }
 
-/** Cột là số khi ít nhất một nửa ô có chữ của nó là số (như Dự đoán, P29). */
-function laCotSo(cacO: readonly GiaTriO[]): boolean {
-  const coChu = cacO.filter((o) => o !== null);
-  const soLuongSo = coChu.filter((o) => docSo(o) !== null).length;
-  return soLuongSo > 0 && soLuongSo * 2 >= coChu.length;
+/** Cột là số khi ít nhất một nửa ô có chữ của nó là số (như Dự đoán, P29). `so` là ô đã đọc thành số. */
+function laCotSo(cacO: readonly GiaTriO[], so: readonly (number | null)[]): boolean {
+  let coChu = 0;
+  let soLuongSo = 0;
+  cacO.forEach((o, i) => {
+    if (o === null) return;
+    coChu++;
+    if (so[i] !== null) soLuongSo++;
+  });
+  return soLuongSo > 0 && soLuongSo * 2 >= coChu;
 }
 
 export function chuanBiBangChiaNhom(bang: Bang, chon: LuaChonCotChiaNhom): { ketQua: KetQuaKiemTra; bang: BangChiaNhom | null } {
@@ -50,11 +55,16 @@ export function chuanBiBangChiaNhom(bang: Bang, chon: LuaChonCotChiaNhom): { ket
     const so = bang.soDongTrongFile[i] ?? 0;
     return boDong.has(so) ? [] : [{ dong, so }];
   });
-  const cot = chon.cot.map((ten) => ({ ten, viTri: bang.tenCot.indexOf(ten) }));
+  // Mỗi ô đọc thành số đúng một lần (bảng 5000 × 50 có 250 nghìn ô).
+  const cot = chon.cot.map((ten) => {
+    const viTri = bang.tenCot.indexOf(ten);
+    const o = giu.map(({ dong }) => dong[viTri] ?? null);
+    return { ten, viTri, o, so: o.map(docSo) };
+  });
 
   const loiCot: LoiDuLieu[] = [];
-  const cotSo = cot.filter(({ ten, viTri }) => {
-    if (laCotSo(giu.map(({ dong }) => dong[viTri] ?? null))) return true;
+  const cotSo = cot.filter(({ ten, o, so }) => {
+    if (laCotSo(o, so)) return true;
     loiCot.push({ ma: 'BR-G03', thongBao: `Cột "${ten}" không phải cột số. Chia nhóm chỉ dùng cột số.`, viTri: { cot: ten } });
     return false;
   });
@@ -64,16 +74,17 @@ export function chuanBiBangChiaNhom(bang: Bang, chon: LuaChonCotChiaNhom): { ket
   }
 
   const loiO: LoiDuLieu[] = [];
-  for (const { dong, so } of giu) {
-    for (const { ten, viTri } of cotSo) {
-      const o = dong[viTri] ?? null;
-      const oFile = tenO(bang.cotTrongFile[viTri] ?? viTri, so);
-      const viTriLoi = { cot: ten, dong: so };
+  giu.forEach(({ so: soDong }, i) => {
+    for (const { ten, viTri, o: cacO, so } of cotSo) {
+      const o = cacO[i] ?? null;
+      if (so[i] !== null) continue;
+      const oFile = tenO(bang.cotTrongFile[viTri] ?? viTri, soDong);
+      const viTriLoi = { cot: ten, dong: soDong };
       if (o === null) loiO.push({ ma: 'UC-G1', thongBao: `Ô ${oFile} đang trống.`, viTri: viTriLoi });
       else if (typeof o === 'string' && laSoMoHo(o)) loiO.push({ ma: 'BR-G03', thongBao: `Ô ${oFile} ghi "${o}", ${giaiThichSoMoHo(o)}`, viTri: viTriLoi });
-      else if (docSo(o) === null) loiO.push({ ma: 'BR-G03', thongBao: `Ô ${oFile} có chữ "${String(o)}", Chia nhóm chỉ dùng cột số.`, viTri: viTriLoi });
+      else loiO.push({ ma: 'BR-G03', thongBao: `Ô ${oFile} có chữ "${String(o)}", Chia nhóm chỉ dùng cột số.`, viTri: viTriLoi });
     }
-  }
+  });
 
   const tatCa = [...loiCot, ...loiO];
   if (tatCa.length > 0) {
@@ -85,7 +96,7 @@ export function chuanBiBangChiaNhom(bang: Bang, chon: LuaChonCotChiaNhom): { ket
     ketQua: ketQuaKiemTra([]),
     bang: {
       cot: chon.cot,
-      x: giu.map(({ dong }) => cot.map(({ viTri }) => docSo(dong[viTri] ?? null) ?? 0)),
+      x: giu.map((_, i) => cot.map(({ so }) => so[i] ?? 0)),
       soDongTrongFile: giu.map(({ so }) => so),
     },
   };
