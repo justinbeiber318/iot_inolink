@@ -1,7 +1,7 @@
 """Đối chiếu cây quyết định với scikit-learn (việc 2B.1, BA mục 7 tiêu chí 1).
 
 Tạo các bộ dữ liệu có hạt giống, cho DecisionTreeClassifier(criterion='gini') học, rồi ghi nhãn và xác
-suất từng dòng ra thu-vien/tests/du-lieu/doi-chieu-cay.json để Vitest so mà không cần Python.
+suất từng dòng, cùng độ quan trọng của từng cột, ra thu-vien/tests/du-lieu/doi-chieu-cay.json để Vitest so mà không cần Python.
 
 scikit-learn chia nút theo thứ tự cột ngẫu nhiên, nên khi có hai cách chia tốt ngang nhau thì cây đổi
 theo random_state. Script học lại với 40 random_state và ghi mọi cây khác nhau cùng xác suất của chúng.
@@ -149,6 +149,8 @@ def mot_ca(ten, cot_vao, x, y, lop, do_sau, chi_so_hoc):
         "onDinh": on_dinh,
         "soCayKhacNhau": len(cac_cay),
         "cacCay": [json.loads(k) for k in cac_cay],
+        # feature_importances_ của từng cây trong cacCay, cùng thứ tự (việc 2B.3).
+        "doQuanTrong": [c.feature_importances_.tolist() for c in cac_cay.values()],
         "bienThe": [{"nhan": [int(v) for v in p.argmax(axis=1)], "xacSuat": p.tolist()} for p in bien_the.values()],
     }
 
@@ -177,7 +179,7 @@ def main():
         "phienBan": {"scikit-learn": sklearn.__version__, "numpy": np.__version__},
         "ca": ca,
     }
-    RA.write_text(json.dumps(ket_qua, ensure_ascii=False) + "\n", encoding="utf-8")
+    RA.write_text(json.dumps(ket_qua, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     for c in ca:
         print(c["ten"], "ổn định" if c["onDinh"] else f"{c['soCayKhacNhau']} cây, {len(c['bienThe'])} biến thể")
 

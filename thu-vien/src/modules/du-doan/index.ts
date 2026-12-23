@@ -25,3 +25,11 @@ export {
   type NutLa,
   type TuyChonCay,
 } from './cay-quyet-dinh.js';
+export {
+  danhGiaCay,
+  doQuanTrongCot,
+  doQuanTrongDacTrung,
+  type DongDanhGia,
+  type KetQuaDanhGia,
+  type MucQuanTrong,
+} from './danh-gia.js';

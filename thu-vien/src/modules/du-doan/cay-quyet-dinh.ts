@@ -89,7 +89,8 @@ function kiemTraDoSau(doSau: number): void {
   }
 }
 
-function gini(dem: readonly number[], n: number): number {
+/** Độ lẫn Gini của một nút, cùng phép tính với scikit-learn. */
+export function gini(dem: readonly number[], n: number): number {
   let binhPhuong = 0;
   for (const c of dem) binhPhuong += c * c;
   return 1 - binhPhuong / (n * n);
