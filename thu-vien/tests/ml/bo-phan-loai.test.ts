@@ -9,6 +9,8 @@ import {
   duDoanBoPhanLoai,
   giaiPhongBoPhanLoai,
   huanLuyenBoPhanLoai,
+  luuBoPhanLoai,
+  napBoPhanLoai,
   type DuLieuBoPhanLoai,
   type TuyChonHuanLuyenBoPhanLoai,
 } from '../../src/ml/bo-phan-loai.js';
@@ -314,5 +316,115 @@ describe('Dữ liệu vào sai thì báo lỗi có mã, không học', () => {
     } finally {
       giaiPhongBoPhanLoai(kq.boPhanLoai);
     }
+  });
+});
+
+describe('BR-X02, BR-X06, P8: lưu và nạp trọng số', () => {
+  const docJson = (b: Uint8Array): Record<string, unknown> => JSON.parse(new TextDecoder().decode(b)) as Record<string, unknown>;
+  const ghiJson = (o: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(o));
+
+  async function hocVaLuu() {
+    const du = duLieuMau();
+    const kq = await huanLuyenBoPhanLoai(du, tuyChon({ thamSo: { soEpoch: 10 } }));
+    const tep = await luuBoPhanLoai(kq.boPhanLoai);
+    return { du, bo: kq.boPhanLoai, tep };
+  }
+
+  it('P8: lưu rồi nạp cho đúng cùng xác suất; model.json theo định dạng TF.js trỏ tới weights.bin', async () => {
+    const { du, bo, tep } = await hocVaLuu();
+    try {
+      const mj = docJson(tep.moHinhJson);
+      expect(mj['format']).toBe('layers-model');
+      expect(mj['weightsManifest']).toEqual([{ paths: ['weights.bin'], weights: expect.any(Array) as unknown }]);
+      expect(tep.trongSo.length).toBe((SO_DAU_VAO * 32 + 32 + 32 * 3 + 3) * 4);
+      const nap = await napBoPhanLoai(tep, { soDauVao: SO_DAU_VAO, soLop: 3 });
+      try {
+        expect(nap).toMatchObject({ soDauVao: SO_DAU_VAO, soLop: 3 });
+        expect(await duDoanBoPhanLoai(nap, du.vecto)).toEqual(await duDoanBoPhanLoai(bo, du.vecto));
+      } finally {
+        giaiPhongBoPhanLoai(nap);
+      }
+    } finally {
+      giaiPhongBoPhanLoai(bo);
+    }
+  });
+
+  it('NFR-03: lưu, nạp, giải phóng nhiều lần không làm tăng số tensor', async () => {
+    const { bo, tep } = await hocVaLuu();
+    try {
+      giaiPhongBoPhanLoai(await napBoPhanLoai(tep, { soDauVao: SO_DAU_VAO, soLop: 3 }));
+      const moc = thongTinBoNho().soTensor;
+      for (let i = 0; i < 3; i++) {
+        await luuBoPhanLoai(bo);
+        giaiPhongBoPhanLoai(await napBoPhanLoai(tep, { soDauVao: SO_DAU_VAO, soLop: 3 }));
+      }
+      expect(thongTinBoNho().soTensor).toBe(moc);
+    } finally {
+      giaiPhongBoPhanLoai(bo);
+    }
+  });
+
+  it('BR-X06: không dựng mạng theo cấu trúc ghi trong file (lớp lạ trong modelTopology không có tác dụng)', async () => {
+    const { du, bo, tep } = await hocVaLuu();
+    try {
+      const mj = docJson(tep.moHinhJson);
+      mj['modelTopology'] = { class_name: 'Sequential', config: { layers: [{ class_name: 'LopLa', config: {} }] } };
+      const nap = await napBoPhanLoai({ ...tep, moHinhJson: ghiJson(mj) }, { soDauVao: SO_DAU_VAO, soLop: 3 });
+      try {
+        expect(await duDoanBoPhanLoai(nap, du.vecto)).toEqual(await duDoanBoPhanLoai(bo, du.vecto));
+      } finally {
+        giaiPhongBoPhanLoai(nap);
+      }
+    } finally {
+      giaiPhongBoPhanLoai(bo);
+    }
+  });
+
+  it('BR-X06: trọng số sai thì từ chối, không để lại tensor', async () => {
+    const { bo, tep } = await hocVaLuu();
+    giaiPhongBoPhanLoai(bo);
+    const moc = thongTinBoNho().soTensor;
+    const mj = docJson(tep.moHinhJson);
+    const manifest = (mj['weightsManifest'] as Array<{ paths: string[]; weights: Array<{ name: string; shape: number[]; dtype: string }> }>)[0];
+    const voiManifest = (doi: (w: Array<{ name: string; shape: number[]; dtype: string }>) => unknown) =>
+      ghiJson({ ...mj, weightsManifest: [{ ...manifest, weights: doi(structuredClone(manifest?.weights ?? [])) }] });
+    const nan = tep.trongSo.slice();
+    new DataView(nan.buffer).setFloat32(8, NaN, true);
+    const voCuc = tep.trongSo.slice();
+    new DataView(voCuc.buffer).setFloat32(12, Infinity, true);
+    // Lớp ẩn 1025 nơ-ron, đúng hình và đúng số byte: chỉ giới hạn 1024 chặn được.
+    const N = 1025;
+    const hinhLon = [[SO_DAU_VAO, N], [N], [N, 3], [3]];
+    const lopAnLon = {
+      moHinhJson: voiManifest((w) => w.map((x, i) => ({ ...x, shape: hinhLon[i] ?? [] }))),
+      trongSo: new Uint8Array(hinhLon.reduce((t, h) => t + h.reduce((a, b) => a * b, 1), 0) * 4),
+    };
+    const SAI: Array<[string, { moHinhJson: Uint8Array; trongSo: Uint8Array }, { soDauVao: number; soLop: number }]> = [
+      ['weights.bin thiếu byte', { ...tep, trongSo: tep.trongSo.slice(4) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['weights.bin thừa byte', { ...tep, trongSo: new Uint8Array([...tep.trongSo, 0, 0, 0, 0]) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['có số NaN', { ...tep, trongSo: nan }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['có số vô cực', { ...tep, trongSo: voCuc }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['lớp ẩn quá 1024 nơ-ron', lopAnLon, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['số đầu vào khác từ điển', tep, { soDauVao: SO_DAU_VAO + 1, soLop: 3 }],
+      ['số lớp khác', tep, { soDauVao: SO_DAU_VAO, soLop: 4 }],
+      ['model.json không phải JSON', { ...tep, moHinhJson: new TextEncoder().encode('{không') }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['kiểu dữ liệu không phải float32', { ...tep, moHinhJson: voiManifest((w) => w.map((x) => ({ ...x, dtype: 'int32' }))) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['thiếu một trọng số', { ...tep, moHinhJson: voiManifest((w) => w.slice(1)) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['lớp ẩn khai cỡ khổng lồ', { ...tep, moHinhJson: voiManifest((w) => w.map((x) => ({ ...x, shape: x.shape.map(() => 1e9) }))) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      // Đúng số byte, sai hình: đảo chiều ma trận lớp ra ([32, 3] thành [3, 32]).
+      ['hình trọng số bị đảo', { ...tep, moHinhJson: voiManifest((w) => w.map((x, i) => (i === 2 ? { ...x, shape: [...x.shape].reverse() } : x))) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+      ['trỏ tới tệp khác', { ...tep, moHinhJson: ghiJson({ ...mj, weightsManifest: [{ ...manifest, paths: ['../khac.bin'] }] }) }, { soDauVao: SO_DAU_VAO, soLop: 3 }],
+    ];
+    for (const [ten, t, kieu] of SAI) {
+      const loi = await loiCua(napBoPhanLoai(t, kieu));
+      expect(loi.ma, ten).toBe('BR-X06');
+    }
+    expect(thongTinBoNho().soTensor).toBe(moc);
+  });
+
+  it('lưu mô hình đã giải phóng báo NOI-BO', async () => {
+    const { bo } = await hocVaLuu();
+    giaiPhongBoPhanLoai(bo);
+    expect((await loiCua(luuBoPhanLoai(bo))).ma).toBe('NOI-BO');
   });
 });

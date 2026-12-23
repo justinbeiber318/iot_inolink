@@ -134,6 +134,7 @@ export {
   type XepMau,
 } from './modules/chia-nhom/index.js';
 export {
+  CACH_CHUAN_HOA,
   cauThanhDaySo,
   chuanHoaCau,
   docThu,
@@ -143,6 +144,7 @@ export {
   goiYCotCauLop,
   kiemTraDuLieuDoc,
   lapTuDien,
+  moduleDoc,
   nhapTuBang,
   PHIEN_BAN_TACH_TU,
   suaCau,
@@ -154,6 +156,7 @@ export {
   type CauDaSo,
   type ChonCotDoc,
   type DuLieuDoc,
+  type DuLieuModuleDoc,
   type KetQuaDocThu,
   type KetQuaNhapCau,
   type LopCau,

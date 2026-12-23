@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 đến 2C.4 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2C.5: Đọc theo khuôn module (`moduleDoc`: kiemTra, huanLuyen dùng `huanLuyenDoc`, chayThu dùng `docThu`, giaiPhong), lưu và nạp trọng số bộ phân loại kèm từ điển và phiên bản bộ tách từ (BR-V09, kiểm chặt khi mở như 2B.5), nghiệm thu V.4; rồi 2D.1, 2D.2.
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2D.1 (nhận ảnh từ file và webcam, cắt vuông 224×224, bỏ ảnh lỗi kèm tên file, BR-H03, H04) rồi 2D.2 (MobileNet rút đặc trưng mỗi ảnh một lần, dùng chung với Chia nhóm, P18), để Huy làm phần ảnh của 2E.2. Nhìn dùng lại `ml/bo-phan-loai.ts` (lưu, nạp P51) và khuôn như `modules/doc/module.ts`.
 - **Đang vướng:** 2E.2 phần ảnh chờ 2D.1, 2D.2 (Hoàng)
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -19,13 +19,13 @@
 | Giai đoạn 1. Nền móng của thư viện | 6/7 |
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
-| 2C. Đọc | 4/5 |
+| 2C. Đọc | 5/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 3/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 1/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **24/43** |
+| **Tổng** | **25/43** |
 
 ## Từng việc
 
@@ -76,7 +76,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2C.2 | Quản lý lớp và câu mẫu, nhập Excel/CSV, câu trùng | Xong | 2026-12-23 | Hoàng. P48. Đã bấm tay trên Chrome: nhập CSV đúng, CSV có lỗi (giữ dữ liệu cũ), câu trùng hai lớp. Chưa kiểm: file .xlsx thật |
 | 2C.3 | Bộ phân loại nhỏ dùng chung, chạy trên 3 backend | Xong | 2026-12-23 | Hoàng. P49. Test Node: WASM thật, WebGPU và WebGL là backend giả mượn CPU. Chưa kiểm: GPU thật trên trình duyệt, máy yếu, 5.000 câu × 5.000 từ |
 | 2C.4 | Đọc thử: % từng lớp, từ máy dựa vào, câu toàn từ lạ | Xong | 2026-12-23 | Hoàng. P50. Trang test mục Đọc có Huấn luyện, Dừng, Đọc thử. Chưa kiểm: bấm tay trên trình duyệt, GPU thật |
-| 2C.5 | Xuất/nhập kèm từ điển (BR-V09) và nghiệm thu mục V.4 | Chưa | |  |
+| 2C.5 | Xuất/nhập kèm từ điển (BR-V09) và nghiệm thu mục V.4 | Xong | 2026-12-23 | Hoàng. P51. Nghiệm thu V.4: 4 mục Đạt bằng test (Unikey, .xlsx/.xls/.csv tiếng Việt, câu toàn từ lạ, 500 câu không tăng tensor); 3 backend và xuất nhập Đạt trong Node. Chưa kiểm: GPU thật, xuất ở trình duyệt này nhập ở trình duyệt khác, bấm tay. Gói kèm mẫu chưa có (như module khác) |
 
 ### 2D. Nhìn
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 2C.5 | (Hoàng) moduleDoc, lưu và nạp trọng số an toàn (không dựng mạng theo file), doc.json kèm từ điển; nghiệm thu V.4; review subagent: sửa bài tự xuất không mở lại được; P51 | 775 + 16 qua | 2D.1 |
 | 2026-12-23 | 2C.4 | (Hoàng) doc/doc-thu.ts: huanLuyenDoc, docThu (% từng lớp, 3 từ dựa vào, chưa gặp); trang test Huấn luyện, Dừng, Đọc thử; Kết thúc dọn Đọc; P50 | 754 + 16 qua | 2C.5 |
 | 2026-12-23 | 2C.3 | (Hoàng) ml/bo-phan-loai.ts: dense relu, dropout, softmax, Adam, vòng học tự viết có hạt giống, Dừng từng lô, chuyển backend, lô dự đoán; P49 | 740 + 16 qua | 2C.4 |
 | 2026-12-23 | 2C.2 | (Hoàng) doc/du-lieu.ts: thêm, sửa, xóa lớp và câu; kiểm BR-V01/02/03/07; nhập Excel/CSV hai cột, gộp lớp trùng tên; trang test mục Đọc; P48; review subagent Đạt, cần lưu ý: thêm vị trí lỗi tên lớp và 6 test; sửa dòng 1.6 bị trộn; gộp main (tới 3.1), đổi P44 thành P48 | 711 + 16 qua sau khi gộp | 2C.3 |
@@ -142,9 +143,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 | 2026-12-23 | 2B.5 | moduleDuDoan, xây cây từng phần qua chayTungPhan, gói du-doan.json kiểm chặt khi mở; nghiệm thu 7.4; P42; review subagent: sửa chuẩn bị bảng chạy 2 lần; gộp 2C.1 | 578 + 16 qua | 2E.1 |
 | 2026-12-23 | 2B.4 | ve-cay.ts (nút phẳng, câu hỏi có/không), du-doan-moi.ts (kiểm dòng mới, xác suất, đường đi); xem cây và dự đoán ở trang test; P40 | 513 + 16 qua sau khi gộp 1.6 | 2B.5 |
 | 2026-12-23 | 1.6 | (Hoàng) chung/chay-nen.ts: chia nhỏ việc, điều tiết tiến độ, phiên huấn luyện dừng được; P39; trang test có ô thử không đơ trang | 499 + 16 qua | Mở PR |
-| 2026-12-23 | 2B.3 | danh-gia.ts: độ chính xác, bảng nhầm lẫn, độ quan trọng khớp scikit-learn; nút Huấn luyện cây ở trang test; P38 | 470 + 16 qua | 2B.4 |
-| 2026-12-23 | 2B.1 | Cây Gini sâu 3–4, one-hot, chia 80/20 theo hạt giống; đối chiếu 12 ca với scikit-learn; P37; gộp 1.2, 1.3 của Hoàng | 451 + 16 qua | 2B.3 |
-| 2026-12-22 | 0.1–2B.2 | Gộp: lập repo, tài liệu, khung thư viện; .hlm (P27), doc-bang (P28, P29), luu-tru (P14, P30), trang test; Tự chơi 2A.1–2A.4 (P32–P34); 1.2, 1.3 (P35, P36) | 72 → 420 qua | |
+| 2026-12-22, 23 | 0.1–2B.3 | Gộp: lập repo, tài liệu, khung thư viện; .hlm (P27), doc-bang (P28, P29), luu-tru (P14, P30), trang test; Tự chơi 2A (P32–P34); 1.2, 1.3 (P35, P36); cây Gini và đánh giá khớp scikit-learn (P37, P38) | 72 → 470 qua | |
 
 ## Cách ghi
 

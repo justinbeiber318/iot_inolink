@@ -68,7 +68,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     });
   });
 
-  it('BR-V01 đến BR-V05, đặc tả V.1, P48: Đọc', () => {
+  it('BR-V01 đến BR-V05, đặc tả V.1, P48, P51: Đọc', () => {
     expect(CAU_HINH.doc).toEqual({
       soLopToiThieu: 2,
       soCauToiThieu: 5,
@@ -76,6 +76,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
       tuDienToiDa: 5000,
       tongCauToiDa: 5000,
       soTuDuaVao: 3,
+      goiToiDa: 1024 * 1024,
     });
   });
 

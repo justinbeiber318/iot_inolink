@@ -1,6 +1,7 @@
+import * as XLSX from 'xlsx';
 import { describe, expect, it } from 'vitest';
 import { CAU_HINH } from '../../../src/chung/cau-hinh.js';
-import { taoBang } from '../../../src/chung/doc-bang.js';
+import { docBang, taoBang } from '../../../src/chung/doc-bang.js';
 import { LoiHuanLuyenMay } from '../../../src/chung/loi.js';
 import {
   doiTenLop,
@@ -338,5 +339,37 @@ describe('UC-V2: nhập Excel/CSV hai cột', () => {
     const { duLieu, loi } = nhapTuBang(cu, taoBang(['Câu', 'Lớp'], [['câu mới', 'Chê']], 'UC-V2'), { cotCau: 'Câu', cotLop: 'Lớp' });
     expect(duLieu).toBe(cu);
     expect(loi.map((l) => l.ma)).toEqual(['UC-V2']);
+  });
+});
+
+describe('V.4: đọc được .xlsx, .xls, .csv có tiêu đề và nội dung tiếng Việt có dấu', () => {
+  const DONG = [
+    ['Câu', 'Lớp'],
+    ['Hôm nay trời mưa rất to', 'Thời tiết'],
+    ['Đội tuyển thắng trận bóng đá', 'Thể thao'],
+    ['Phở bò Hà Nội ngon tuyệt', 'Ẩm thực'],
+  ];
+  const excel = (loai: 'xlsx' | 'biff8'): Uint8Array => {
+    const so = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(so, XLSX.utils.aoa_to_sheet(DONG), 'Trang 1');
+    return new Uint8Array(XLSX.write(so, { type: 'array', bookType: loai }) as ArrayBuffer);
+  };
+  const csvUtf8 = new TextEncoder().encode(`\uFEFF${DONG.map((d) => d.join(',')).join('\r\n')}`);
+
+  it.each<[string, Uint8Array]>([
+    ['bai.xlsx', excel('xlsx')],
+    ['bai.xls', excel('biff8')],
+    ['bai.csv', csvUtf8],
+  ])('V.4: %s', async (ten, tep) => {
+    const bang = await docBang(tep, ten, 'UC-V2');
+    const chon = goiYCotCauLop(bang);
+    expect(chon).toEqual({ cotCau: 'Câu', cotLop: 'Lớp' });
+    const { duLieu, loi } = nhapTuBang([], bang, chon);
+    expect(loi).toEqual([]);
+    expect(duLieu).toEqual([
+      { ten: 'Thời tiết', cau: ['Hôm nay trời mưa rất to'] },
+      { ten: 'Thể thao', cau: ['Đội tuyển thắng trận bóng đá'] },
+      { ten: 'Ẩm thực', cau: ['Phở bò Hà Nội ngon tuyệt'] },
+    ]);
   });
 });
