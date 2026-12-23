@@ -204,6 +204,22 @@ describe('BR-V01, BR-V02, BR-V03, BR-V07: kiểm tra trước khi huấn luyện
     expect(cacMa(d).filter((m) => m === 'UC-V1')).toHaveLength(2);
   });
 
+  it('UC-V1: lớp tên trống báo vị trí, các câu báo khác gọi lớp đó theo số thứ tự', () => {
+    const loi = kiemTraDuLieuDoc([
+      { ten: 'Khen', cau: nCau('a', 5) },
+      { ten: '', cau: nCau('b', 3) },
+    ]);
+    expect(loi).toEqual([
+      { ma: 'UC-V1', thongBao: 'Lớp thứ 2: Tên lớp đang trống.', viTri: { lop: '' } },
+      { ma: 'BR-V02', thongBao: 'Lớp thứ 2 còn thiếu 2 câu.', viTri: { lop: '' } },
+    ]);
+  });
+
+  it(`P27: dữ liệu dựng tay hơn ${fileHlm.soLopToiDa} lớp thì báo UC-V1`, () => {
+    const d: DuLieuDoc = Array.from({ length: fileHlm.soLopToiDa + 1 }, (_, i) => ({ ten: `Lớp ${i}`, cau: nCau(`c${i}`, 5) }));
+    expect(cacMa(d)).toEqual(['UC-V1']);
+  });
+
   it('lỗi không lộ nội dung câu trong message (quy tắc 1.4)', () => {
     const d: DuLieuDoc = [
       { ten: 'Khen', cau: [...nCau('a', 4), 'bí mật của em'] },
@@ -295,6 +311,23 @@ describe('UC-V2: nhập Excel/CSV hai cột', () => {
     const { duLieu, loi } = nhapTuBang([], taoBang(['Câu', 'Lớp'], dong, 'UC-V2'), { cotCau: 'Câu', cotLop: 'Lớp' });
     expect(duLieu).toEqual([]);
     expect(loi.map((l) => l.ma)).toContain('UC-V2');
+  });
+
+  it('UC-V2: chọn cùng một cột làm cột câu và cột lớp thì báo', () => {
+    const bang = taoBang(['Câu', 'Lớp'], [['hay quá', 'Khen']], 'UC-V2');
+    expect(loiCua(() => nhapTuBang([], bang, { cotCau: 'Câu', cotLop: 'Câu' })).ma).toBe('UC-V2');
+  });
+
+  it('lỗi khi nhập hay thêm, sửa câu không lộ nội dung câu (quy tắc 1.4)', () => {
+    const dai = `bí mật ${'x'.repeat(300)}`;
+    const bang = taoBang(['Câu', 'Lớp'], [['bí mật!!!', 'Khen'], ['bí mật', null], ['!!!bí mật', 'L'.repeat(101)]], 'UC-V2');
+    const thongBao = [
+      ...nhapTuBang([], bang, { cotCau: 'Câu', cotLop: 'Lớp' }).loi.map((l) => l.thongBao),
+      loiCua(() => themCau(duLieuDu(), 0, dai)).thongBao,
+      loiCua(() => suaCau(duLieuDu(), 0, 0, dai)).thongBao,
+    ];
+    expect(thongBao.length).toBeGreaterThan(3);
+    for (const t of thongBao) expect(t.toLowerCase()).not.toContain('bí mật');
   });
 
   it(`P44: nhập làm tổng số câu vượt ${SO.tongCauToiDa} thì báo, giữ dữ liệu cũ`, () => {

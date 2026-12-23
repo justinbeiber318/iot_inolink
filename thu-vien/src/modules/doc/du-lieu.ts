@@ -118,14 +118,16 @@ export function xoaCau(d: DuLieuDoc, chiSoLop: number, chiSoCau: number): DuLieu
 export function kiemTraDuLieuDoc(d: DuLieuDoc): LoiDuLieu[] {
   const loi: LoiDuLieu[] = [];
 
+  // Lớp tên trống thì gọi theo số thứ tự, để câu báo vẫn đọc được.
+  const ten = (lop: LopCau, i: number): string => (nfc(lop.ten) === '' ? `thứ ${i + 1}` : lop.ten);
   const daGapTen = new Set<string>();
-  for (const lop of d) {
+  d.forEach((lop, i) => {
     const loiTen = loiTenLop(nfc(lop.ten));
     const khoa = khoaTen(lop.ten);
-    if (loiTen !== null) loi.push({ ma: 'UC-V1', thongBao: loiTen });
+    if (loiTen !== null) loi.push({ ma: 'UC-V1', thongBao: `Lớp thứ ${i + 1}: ${loiTen}`, viTri: { lop: lop.ten } });
     else if (daGapTen.has(khoa)) loi.push({ ma: 'UC-V1', thongBao: `Có hai lớp cùng tên "${lop.ten}".`, viTri: { lop: lop.ten } });
     daGapTen.add(khoa);
-  }
+  });
   if (d.length > fileHlm.soLopToiDa) loi.push({ ma: 'UC-V1', thongBao: `Tối đa ${fileHlm.soLopToiDa} lớp, đang có ${d.length}.` });
 
   if (d.length < SO.soLopToiThieu) {
@@ -136,19 +138,19 @@ export function kiemTraDuLieuDoc(d: DuLieuDoc): LoiDuLieu[] {
     loi.push({ ma: 'UC-V2', thongBao: `Tối đa ${SO.tongCauToiDa.toLocaleString('vi')} câu, đang có ${tong.toLocaleString('vi')}.` });
   }
 
-  for (const lop of d) {
+  d.forEach((lop, i) => {
     const thieu = SO.soCauToiThieu - lop.cau.length;
-    if (thieu > 0) loi.push({ ma: 'BR-V02', thongBao: `Lớp ${lop.ten} còn thiếu ${thieu} câu.`, viTri: { lop: lop.ten } });
-  }
+    if (thieu > 0) loi.push({ ma: 'BR-V02', thongBao: `Lớp ${ten(lop, i)} còn thiếu ${thieu} câu.`, viTri: { lop: lop.ten } });
+  });
 
-  for (const lop of d) {
+  d.forEach((lop, i) => {
     lop.cau.forEach((cau, j) => {
       const loiMot = loiCau(nfc(cau));
       if (loiMot !== null) {
-        loi.push({ ma: 'BR-V03', thongBao: `Câu thứ ${j + 1} của lớp ${lop.ten}: ${loiMot}`, viTri: { lop: lop.ten, mau: j + 1 } });
+        loi.push({ ma: 'BR-V03', thongBao: `Câu thứ ${j + 1} của lớp ${ten(lop, i)}: ${loiMot}`, viTri: { lop: lop.ten, mau: j + 1 } });
       }
     });
-  }
+  });
 
   // BR-V07: so sau chuẩn hóa (cùng hàm với lúc tách từ, BR-V04). Lặp trong cùng một lớp thì không sao.
   const daGapCau = new Map<string, { lop: string; chiSoLop: number; mau: number }>();
@@ -157,11 +159,11 @@ export function kiemTraDuLieuDoc(d: DuLieuDoc): LoiDuLieu[] {
       const khoa = chuanHoaCau(cau);
       if (khoa === '') return;
       const truoc = daGapCau.get(khoa);
-      if (truoc === undefined) daGapCau.set(khoa, { lop: lop.ten, chiSoLop: i, mau: j + 1 });
+      if (truoc === undefined) daGapCau.set(khoa, { lop: ten(lop, i), chiSoLop: i, mau: j + 1 });
       else if (truoc.chiSoLop !== i) {
         loi.push({
           ma: 'BR-V07',
-          thongBao: `Câu thứ ${j + 1} của lớp ${lop.ten} giống câu thứ ${truoc.mau} của lớp ${truoc.lop}. Một câu chỉ được nằm ở một lớp.`,
+          thongBao: `Câu thứ ${j + 1} của lớp ${ten(lop, i)} giống câu thứ ${truoc.mau} của lớp ${truoc.lop}. Một câu chỉ được nằm ở một lớp.`,
           viTri: { lop: lop.ten, mau: j + 1 },
         });
       }
