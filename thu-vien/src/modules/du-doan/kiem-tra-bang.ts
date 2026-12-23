@@ -14,6 +14,9 @@ const DANG_SO = /^[+-]?\d+(?:[.,]\d+)?$/;
 const MO_HO = /^[+-]?[1-9]\d{0,2}[.,]\d{3}$/;
 const xepChu = new Intl.Collator('vi').compare;
 
+/** Chữ như "1.013" mà không biết là một nghìn mười ba hay một phẩy không mười ba (P29). */
+export const laSoMoHo = (chu: string): boolean => MO_HO.test(chu);
+
 /** Ô thành số nếu được. Nhận cả dấu phẩy thập phân kiểu Việt Nam ("25,5"). */
 export function docSo(o: GiaTriO): number | null {
   if (typeof o === 'number') return o;

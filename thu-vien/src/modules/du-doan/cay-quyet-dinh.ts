@@ -199,18 +199,57 @@ export function xayCay(x: readonly (readonly number[])[], y: readonly number[], 
   return xay(tatCa, 0, gini(demGoc, nTong));
 }
 
-/** Xác suất từng lớp cho một dòng đã mã hóa: tỉ lệ các lớp trong lá mà dòng rơi vào. */
-export function xacSuatCay(goc: NutCay, x: readonly number[]): number[] {
-  let nut = goc;
-  while (nut.loai === 'chia') nut = (x[nut.dacTrung] ?? 0) <= nut.nguong ? nut.trai : nut.phai;
-  const tong = nut.soMau.reduce((a, b) => a + b, 0);
-  return nut.soMau.map((c) => c / tong);
+/** Số nút của cây con, để đánh số nút theo thứ tự trước (gốc, cây trái, cây phải) như `cayDeVe`. */
+export function soNut(nut: NutCay): number {
+  return nut.loai === 'la' ? 1 : 1 + soNut(nut.trai) + soNut(nut.phai);
 }
 
-/** Dự đoán một dòng chưa mã hóa: lớp có xác suất cao nhất (bằng nhau thì lấy lớp đứng trước). */
-export function duDoanCay(cay: CayQuyetDinh, dong: readonly (number | string)[]): { lop: string; xacSuat: number[] } {
-  const xacSuat = xacSuatCay(cay.goc, maHoaDong(cay.cotVao, dong));
-  return { lop: cay.lop[xacSuat.indexOf(Math.max(...xacSuat))] ?? '', xacSuat };
+/** Tỉ lệ các lớp trong một nút. */
+export function tiLeLop(soMau: readonly number[]): number[] {
+  const tong = soMau.reduce((a, b) => a + b, 0);
+  return soMau.map((c) => c / tong);
+}
+
+/** Lớp có xác suất cao nhất; bằng nhau thì lấy lớp đứng trước, như scikit-learn. */
+export function lopCaoNhat(lop: readonly string[], xacSuat: readonly number[]): string {
+  return lop[xacSuat.indexOf(Math.max(...xacSuat))] ?? '';
+}
+
+/** Đi từ gốc tới lá cho một dòng đã mã hóa; trả số thứ tự các nút đã qua và lá cuối. */
+function diXuong(goc: NutCay, x: readonly number[]): { duongDi: number[]; la: NutCay } {
+  const duongDi = [0];
+  let nut = goc;
+  let id = 0;
+  while (nut.loai === 'chia') {
+    if ((x[nut.dacTrung] ?? 0) <= nut.nguong) {
+      id += 1;
+      nut = nut.trai;
+    } else {
+      id += 1 + soNut(nut.trai);
+      nut = nut.phai;
+    }
+    duongDi.push(id);
+  }
+  return { duongDi, la: nut };
+}
+
+/** Xác suất từng lớp cho một dòng đã mã hóa: tỉ lệ các lớp trong lá mà dòng rơi vào. */
+export function xacSuatCay(goc: NutCay, x: readonly number[]): number[] {
+  return tiLeLop(diXuong(goc, x).la.soMau);
+}
+
+export interface DuDoanCay {
+  readonly lop: string;
+  readonly xacSuat: number[];
+  /** Số thứ tự các nút đã đi qua, từ gốc tới lá, cùng cách đánh số với `cayDeVe` (UC-D5 tô nhánh). */
+  readonly duongDi: number[];
+}
+
+/** Dự đoán một dòng đã đúng kiểu (học sinh nhập thì qua `duDoanNgayMoi` để kiểm trước). */
+export function duDoanCay(cay: CayQuyetDinh, dong: readonly (number | string)[]): DuDoanCay {
+  const { duongDi, la } = diXuong(cay.goc, maHoaDong(cay.cotVao, dong));
+  const xacSuat = tiLeLop(la.soMau);
+  return { lop: lopCaoNhat(cay.lop, xacSuat), xacSuat, duongDi };
 }
 
 export interface TuyChonCay {

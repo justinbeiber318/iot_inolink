@@ -165,8 +165,8 @@ describe('cách chia theo Gini', () => {
       soDongTrongFile: [2, 3, 4, 5, 6, 7],
     };
     const { cay } = huanLuyenCay(bang, { hatGiong: 1 });
-    expect(duDoanCay(cay, ['Nắng'])).toEqual({ lop: 'Không', xacSuat: [0, 1] });
-    expect(duDoanCay(cay, ['Mưa'])).toEqual({ lop: 'Có', xacSuat: [1, 0] });
+    expect(duDoanCay(cay, ['Nắng'])).toEqual({ lop: 'Không', xacSuat: [0, 1], duongDi: [0, 1] });
+    expect(duDoanCay(cay, ['Mưa'])).toEqual({ lop: 'Có', xacSuat: [1, 0], duongDi: [0, 2] });
   });
 
   it('BR-D01: số quá lớn để tính thì báo đúng cột', () => {

@@ -19,6 +19,7 @@ export {
   xayCay,
   type CayQuyetDinh,
   type DacTrung,
+  type DuDoanCay,
   type KetQuaCay,
   type NutCay,
   type NutChia,
@@ -33,3 +34,5 @@ export {
   type KetQuaDanhGia,
   type MucQuanTrong,
 } from './danh-gia.js';
+export { cayDeVe, nguongGon, type CauHoi, type NutVe } from './ve-cay.js';
+export { duDoanNgayMoi } from './du-doan-moi.js';

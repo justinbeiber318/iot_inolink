@@ -55,18 +55,22 @@ export {
 export { docBang, taoBang, tenO, type Bang, type GiaTriO } from './chung/doc-bang.js';
 export { KhoBai, moKho, type TinhTrangKho, type TrangThaiXuat, type TuyChonKho } from './chung/luu-tru/index.js';
 export {
+  cayDeVe,
   chuanBiBangDuDoan,
   danhGiaCay,
   doQuanTrongCot,
   duDoanCay,
+  duDoanNgayMoi,
   huanLuyenCay,
   maHoaCot,
   phanTichCot,
   type BangDuDoan,
+  type CauHoi,
   type CayQuyetDinh,
   type CotDauVao,
   type DacTrung,
   type DongDanhGia,
+  type DuDoanCay,
   type KetQuaCay,
   type KetQuaDanhGia,
   type NutCay,
@@ -76,6 +80,7 @@ export {
   type KieuCot,
   type LuaChonCot,
   type MucQuanTrong,
+  type NutVe,
   type ThongTinCot,
 } from './modules/du-doan/index.js';
 export {

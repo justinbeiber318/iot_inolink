@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3 Xong (Hoàng). 2A xong 4/4, 2B.1 và 2B.3 xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 2B.4 trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi (kiểm giá trị chữ lạ, NFC lúc dự đoán). Hoàng làm 1.6 (chạy nền, tiến độ, dừng; NFR-04). Trang test (Vite) và Nginx (3.3) phải phát `public-models/` ở `/mo-hinh-nen/` và file `.wasm` của TF.js cùng server (P35, P36)
+- **Làm tới bước:** 1.2, 1.3 Xong (Hoàng). 2A xong 4/4, 2B.1, 2B.3, 2B.4 xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2B.5 Dự đoán theo khuôn module (huấn luyện chạy nền trong Worker vì bảng lớn mất 1–2,5 s; lưu hạt giống, cột vào, cây vào .hlm, BR-D06) và nghiệm thu 7.4. Hoàng làm 1.6 (chạy nền, tiến độ, dừng; NFR-04). Trang test (Vite) và Nginx (3.3) phải phát `public-models/` ở `/mo-hinh-nen/` và file `.wasm` của TF.js cùng server (P35, P36)
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -18,14 +18,14 @@
 | Giai đoạn 0. Khảo sát | 1/1 |
 | Giai đoạn 1. Nền móng của thư viện | 5/7 |
 | 2A. Tự chơi | 4/4 |
-| 2B. Dự đoán | 3/5 |
+| 2B. Dự đoán | 4/5 |
 | 2C. Đọc | 0/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **13/43** |
+| **Tổng** | **14/43** |
 
 ## Từng việc
 
@@ -65,7 +65,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2B.1 | Cây quyết định và đối chiếu scikit-learn | Xong | 2026-12-23 | P37; 12 ca khớp scikit-learn 1.9.1; bảng 5000×50 mất 1–2,5 s nên 2B.5 phải chạy trong Worker |
 | 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Xong | 2026-12-22 | P28, P29; chưa thử trên trình duyệt thật |
 | 2B.3 | Độ chính xác, bảng đúng/sai, độ quan trọng của cột | Xong | 2026-12-23 | P38; độ quan trọng khớp scikit-learn 12 ca; nút Huấn luyện cây trên trang test chưa bấm thử |
-| 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Chưa | |  |
+| 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Xong | 2026-12-23 | P39; sơ đồ cây thật thuộc giao diện thật; nút Dự đoán trên trang test chưa bấm thử |
 | 2B.5 | Xuất/nhập (BR-D06) và nghiệm thu mục 7.4 | Chưa | |  |
 
 ### 2C. Đọc
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | 2B.4 | ve-cay.ts (nút phẳng, câu hỏi có/không), du-doan-moi.ts (kiểm dòng mới, xác suất, đường đi); xem cây và dự đoán ở trang test; P39 | 484 + 16 qua | 2B.5 |
 | 2026-12-23 | 2B.3 | danh-gia.ts: độ chính xác, bảng nhầm lẫn, độ quan trọng khớp scikit-learn; nút Huấn luyện cây ở trang test; P38 | 470 + 16 qua | 2B.4 |
 | 2026-12-23 | 2B.1 | Cây Gini sâu 3–4, one-hot, chia 80/20 theo hạt giống; đối chiếu 12 ca với scikit-learn; P37; gộp 1.2, 1.3 của Hoàng | 451 + 16 qua | 2B.3 |
 | 2026-12-22 | 1.2, 1.3 | (Hoàng) ml/backend.ts, chung/kiem-tra-may.ts; ml/mo-hinh-nen.ts, MobileNet v2 và YAMNet ở public-models/ (LFS); P35, P36; gộp với main (tới 2A.4) | 420 + 16 qua | Làm 1.6 |
