@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5 (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 2E.1 Chia nhóm: K-means, chuẩn hóa, PCA, silhouette và đối chiếu scikit-learn (`tools/doi-chieu/`). Hoàng: bấm thử ô "Thử không đơ trang" trên trình duyệt, rồi nhận việc tiếp theo
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C.1 Xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5 (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 2E.1 Chia nhóm: K-means, chuẩn hóa, PCA, silhouette và đối chiếu scikit-learn (`tools/doi-chieu/`). Hoàng làm 2C.2 (quản lý lớp và câu mẫu, nhập Excel/CSV hai cột qua `chung/doc-bang.ts` với mã `UC-V2`, câu trùng ở hai lớp; dùng `chuanHoaCau` để so trùng, P41) rồi 2C.3 (bộ phân loại chung `ml/bo-phan-loai.ts`).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -19,13 +19,13 @@
 | Giai đoạn 1. Nền móng của thư viện | 6/7 |
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
-| 2C. Đọc | 0/5 |
+| 2C. Đọc | 1/5 |
 | 2D. Nhìn | 0/4 |
 | 2E. Chia nhóm | 0/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 0/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **16/43** |
+| **Tổng** | **17/43** |
 
 ## Từng việc
 
@@ -46,7 +46,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 1.3 | Lớp ML: nạp và lưu đệm mô hình nền từ server mình | Xong | 2026-12-22 | Hoàng. P36, I10. Chưa kiểm: Cache Storage và fetch thật trên trình duyệt (test dùng bản giả) |
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
-| 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Xong | 2026-12-23 | Hoàng. P39. Chưa kiểm: bấm tay trên trình duyệt thật (ô "Thử không đơ trang" ở trang Module giả), tab chạy nền, máy yếu |
+| 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Xong | 2026-12-23 | 2C.1 | (Hoàng) modules/doc: chuẩn hóa NFC, tách tiếng và cặp hai tiếng, từ điển 5.000 mục, câu thành dãy số; P41 | 541 + 16 qua | 2C.2 |
+| 2026-12-23 | Hoàng. P39. Chưa kiểm: bấm tay trên trình duyệt thật (ô "Thử không đơ trang" ở trang Module giả), tab chạy nền, máy yếu |
 | 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chờ kiểm tay | | Code, test, review xong. Cần chạy `npm run dev`, mở http://localhost:5173, bấm qua 5 mục (nhất là mục 5: module giả chạy trọn vòng) trên Chrome |
 
 ### 2A. Tự chơi
@@ -66,13 +67,13 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2B.2 | Đọc .xlsx, .xls, .csv ngay trên máy, chọn cột, chỉ ra ô lỗi | Xong | 2026-12-22 | P28, P29; chưa thử trên trình duyệt thật |
 | 2B.3 | Độ chính xác, bảng đúng/sai, độ quan trọng của cột | Xong | 2026-12-23 | P38; độ quan trọng khớp scikit-learn 12 ca; nút Huấn luyện cây trên trang test chưa bấm thử |
 | 2B.4 | Trả cây để vẽ, dự đoán kèm xác suất và nhánh đã đi | Xong | 2026-12-23 | P40; sơ đồ cây thật thuộc giao diện thật; nút Dự đoán trên trang test chưa bấm thử |
-| 2B.5 | Xuất/nhập (BR-D06) và nghiệm thu mục 7.4 | Xong | 2026-12-23 | P41; nghiệm thu 7.4: tiêu chí 1–3 Đạt, tiêu chí 4 thư viện Đạt (vẽ sơ đồ thuộc giao diện thật). Chưa kiểm: bấm tay trên trình duyệt, máy yếu |
+| 2B.5 | Xuất/nhập (BR-D06) và nghiệm thu mục 7.4 | Xong | 2026-12-23 | P42; nghiệm thu 7.4: tiêu chí 1–3 Đạt, tiêu chí 4 thư viện Đạt (vẽ sơ đồ thuộc giao diện thật). Chưa kiểm: bấm tay trên trình duyệt, máy yếu |
 
 ### 2C. Đọc
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 2C.1 | Chuẩn hóa, tách tiếng, từ điển, câu thành dãy số | Chưa | |  |
+| 2C.1 | Chuẩn hóa, tách tiếng, từ điển, câu thành dãy số | Xong | 2026-12-23 | Hoàng. P41. Chưa xử lý kiểu bỏ dấu cũ/mới (hoà, hòa) |
 | 2C.2 | Quản lý lớp và câu mẫu, nhập Excel/CSV, câu trùng | Chưa | |  |
 | 2C.3 | Bộ phân loại nhỏ dùng chung, chạy trên 3 backend | Chưa | |  |
 | 2C.4 | Đọc thử: % từng lớp, từ máy dựa vào, câu toàn từ lạ | Chưa | |  |
@@ -130,7 +131,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-23 | 2B.5 | moduleDuDoan, xây cây từng phần qua chayTungPhan, gói du-doan.json kiểm chặt khi mở; nghiệm thu 7.4; P41; review subagent: sửa chuẩn bị bảng chạy 2 lần | 550 + 16 qua | 2E.1 |
+| 2026-12-23 | 2B.5 | moduleDuDoan, xây cây từng phần qua chayTungPhan, gói du-doan.json kiểm chặt khi mở; nghiệm thu 7.4; P42; review subagent: sửa chuẩn bị bảng chạy 2 lần; gộp 2C.1 | 578 + 16 qua | 2E.1 |
 | 2026-12-23 | 2B.4 | ve-cay.ts (nút phẳng, câu hỏi có/không), du-doan-moi.ts (kiểm dòng mới, xác suất, đường đi); xem cây và dự đoán ở trang test; P40 | 513 + 16 qua sau khi gộp 1.6 | 2B.5 |
 | 2026-12-23 | 1.6 | (Hoàng) chung/chay-nen.ts: chia nhỏ việc, điều tiết tiến độ, phiên huấn luyện dừng được; P39; trang test có ô thử không đơ trang | 499 + 16 qua | Mở PR |
 | 2026-12-23 | 2B.3 | danh-gia.ts: độ chính xác, bảng nhầm lẫn, độ quan trọng khớp scikit-learn; nút Huấn luyện cây ở trang test; P38 | 470 + 16 qua | 2B.4 |

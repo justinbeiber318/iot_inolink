@@ -100,6 +100,16 @@ export {
   type ThongTinCot,
 } from './modules/du-doan/index.js';
 export {
+  cauThanhDaySo,
+  chuanHoaCau,
+  lapTuDien,
+  PHIEN_BAN_TACH_TU,
+  tachTu,
+  type CauDaSo,
+  type TuDien,
+  type TuyChonTuDien,
+} from './modules/doc/index.js';
+export {
   CAC_HUONG,
   chayThu,
   datO,

@@ -1,5 +1,5 @@
 /**
- * Dạy máy dự đoán theo khuôn module chung (QUYET-DINH mục 3, P41). Mô hình là cây quyết định kèm tên và
+ * Dạy máy dự đoán theo khuôn module chung (QUYET-DINH mục 3, P42). Mô hình là cây quyết định kèm tên và
  * kiểu từng cột đầu vào (BR-D06), các lớp, độ sâu, hạt giống chia 80/20 (BR-D05) và kết quả kiểm tra
  * dạng tổng (không có kết quả từng dòng, vì đó là dữ liệu học sinh). Khi mở gói, `model/` là không đáng
  * tin: giới hạn cỡ, Zod chặt, kiểm từng nút cây có giới hạn độ sâu, số mẫu khớp nhau (quy tắc 1.5).
