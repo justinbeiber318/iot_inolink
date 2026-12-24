@@ -67,6 +67,29 @@ export {
   type ViTriLoi,
 } from './chung/loi.js';
 export { docBang, taoBang, tenO, type Bang, type GiaTriO } from './chung/doc-bang.js';
+export {
+  docKichThuocAnh,
+  kiemTraDungLuongAnh,
+  kiemTraTepAnh,
+  SO_KENH_ANH,
+  thuNhoVuong,
+  vungCatVuong,
+  type DinhDangAnh,
+  type KichThuocAnh,
+  type VungCat,
+} from './chung/anh.js';
+export {
+  MOI_TRUONG_TRINH_DUYET,
+  nhanKhungHinh,
+  nhanNhieuTepAnh,
+  nhanTepAnh,
+  type AnhGiaiMa,
+  type AnhVuong,
+  type KetQuaNhanNhieuAnh,
+  type MoiTruongAnh,
+  type NguonKhungHinh,
+  type TuyChonNhanNhieuAnh,
+} from './chung/nhan-anh.js';
 export { KhoBai, moKho, type TinhTrangKho, type TrangThaiXuat, type TuyChonKho } from './chung/luu-tru/index.js';
 export {
   cayDeVe,

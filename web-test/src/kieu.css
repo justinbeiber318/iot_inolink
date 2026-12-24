@@ -100,3 +100,10 @@ td.o-loi { background: #fecaca; font-weight: 600; }
 .tien-do { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-top: 0.75rem; }
 .tien-do > div { height: 100%; width: 0; background: var(--chinh); transition: width 0.1s; }
 canvas { width: 100%; max-width: 360px; background: #fafbfc; border: 1px solid var(--vien); border-radius: 6px; margin-top: 0.5rem; }
+
+/* Nhìn: ảnh 224×224 đã cắt và khung webcam */
+.luoi-anh { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.o-anh { margin: 0; font-size: 12px; text-align: center; }
+.o-anh figcaption { max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anh-nho { width: 112px; height: 112px; border: 1px solid #ccc; }
+.video-nho { width: 240px; background: #222; margin-top: 8px; }

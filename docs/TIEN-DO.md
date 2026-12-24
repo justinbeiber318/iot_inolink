@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** chưa có
+- **Việc đang làm:** 2D.1 chờ kiểm tay trên trang test (Hoàng)
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2D.1 (nhận ảnh từ file và webcam, cắt vuông 224×224, bỏ ảnh lỗi kèm tên file, BR-H03, H04) rồi 2D.2 (MobileNet rút đặc trưng mỗi ảnh một lần, dùng chung với Chia nhóm, P18), để Huy làm phần ảnh của 2E.2. Nhìn dùng lại `ml/bo-phan-loai.ts` (lưu, nạp P51) và khuôn như `modules/doc/module.ts`.
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng bấm thử 2D.1 trên trang test (tải ảnh JPEG, PNG, WebP, file lỗi, ảnh xoay, webcam) rồi ghi Xong, sau đó làm 2D.2 (MobileNet rút đặc trưng mỗi ảnh một lần, dùng chung với Chia nhóm, P18), để Huy làm phần ảnh của 2E.2 (nhận ảnh đã có ở `chung/nhan-anh.ts`, ra `AnhVuong` 224×224 RGB, P52). Nhìn dùng lại `ml/bo-phan-loai.ts` (lưu, nạp P51) và khuôn như `modules/doc/module.ts`.
 - **Đang vướng:** 2E.2 phần ảnh chờ 2D.1, 2D.2 (Hoàng)
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -82,7 +82,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Chưa | |  |
+| 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Chờ kiểm tay | | P52. `chung/anh.ts`, `chung/nhan-anh.ts` (dùng chung Chia nhóm). Đã kiểm bằng test với trình duyệt giả; còn phải bấm tay trên trang test (mục Nhìn: nhận ảnh): `createImageBitmap`, canvas, webcam thật, xoay EXIF, Firefox, Safari |
 | 2D.2 | MobileNet rút đặc trưng, dùng chung với Chia nhóm | Chưa | |  |
 | 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Chưa | |  |
 | 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Chưa | |  |
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | 2D.1 | (Hoàng) nhận ảnh: định dạng theo byte đầu, chặn ảnh khổng lồ trước giải mã, cắt vuông, thu 224 bằng TS, webcam; review subagent: file không đọc được, camera bấm 2 lần; P52 | 825 + 16 qua | bấm tay, 2D.2 |
 | 2026-12-23 | 2C.5 | (Hoàng) moduleDoc, lưu và nạp trọng số an toàn (không dựng mạng theo file), doc.json kèm từ điển; nghiệm thu V.4; review subagent: sửa bài tự xuất không mở lại được; P51 | 775 + 16 qua | 2D.1 |
 | 2026-12-23 | 2C.4 | (Hoàng) doc/doc-thu.ts: huanLuyenDoc, docThu (% từng lớp, 3 từ dựa vào, chưa gặp); trang test Huấn luyện, Dừng, Đọc thử; Kết thúc dọn Đọc; P50 | 754 + 16 qua | 2C.5 |
 | 2026-12-23 | 2C.3 | (Hoàng) ml/bo-phan-loai.ts: dense relu, dropout, softmax, Adam, vòng học tự viết có hạt giống, Dừng từng lô, chuyển backend, lô dự đoán; P49 | 740 + 16 qua | 2C.4 |
