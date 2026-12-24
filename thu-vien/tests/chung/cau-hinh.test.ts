@@ -56,7 +56,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
     });
   });
 
-  it('BR-H01 đến BR-H07, P18, P52: Nhìn', () => {
+  it('BR-H01 đến BR-H07, P18, P52, P53: Nhìn', () => {
     expect(CAU_HINH.nhin).toEqual({
       soLopToiThieu: 2,
       soMauToiThieu: 8,
@@ -68,6 +68,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
       canhAnhToiDa: 16_384,
       soDiemAnhToiDa: 50_000_000,
       canhVeToiDa: 896,
+      loRutDacTrung: 4,
     });
   });
 

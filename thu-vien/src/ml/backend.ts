@@ -112,6 +112,28 @@ export function lichSuThuBackend(): readonly LanThuBackend[] {
 }
 
 /**
+ * Chỉ cho các file khác trong `ml/`: gọi hàm báo tiến độ của bên ngoài từ trong `chayCoDuPhong`. Lỗi của
+ * giao diện bị bỏ qua, để không bị coi là backend hỏng (lỗi thường làm `chayCoDuPhong` bỏ backend).
+ */
+export function baoAnToan<T>(ham: ((giaTri: T) => void) | undefined, giaTri: T): void {
+  try {
+    ham?.(giaTri);
+  } catch {
+    // Lỗi của giao diện, không phải của backend.
+  }
+}
+
+/** Chỉ cho các file khác trong `ml/`: nhả luồng bằng hàm của bên ngoài; lỗi của nó thành `NOI-BO`, không làm hỏng backend. */
+export async function nhuongAnToan(nhuongLuot: () => Promise<void>): Promise<void> {
+  try {
+    await nhuongLuot();
+  } catch (loi) {
+    if (loi instanceof LoiHuanLuyenMay) throw loi;
+    throw new LoiHuanLuyenMay({ ma: 'NOI-BO', thongBao: 'Lỗi khi nhả luồng cho trang vẽ lại.' });
+  }
+}
+
+/**
  * Chạy một việc dùng TF.js. Lỗi giữa chừng mà không phải `LoiHuanLuyenMay` thì coi là backend
  * hỏng (P35): bỏ backend đó, chuyển xuống backend sau và chạy lại `viec` từ đầu. `viec` phải tự
  * tạo lại mọi tensor nó cần, không dùng tensor của lần chạy trước.

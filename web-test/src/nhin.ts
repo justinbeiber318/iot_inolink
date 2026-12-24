@@ -1,13 +1,24 @@
 /**
- * Trang Nhìn của trang test (việc 2D.1): tải nhiều ảnh hoặc chụp webcam, xem ảnh 224×224 thư viện đã cắt,
- * xem ảnh nào bị bỏ và vì sao. Trang test tự mở camera (thư viện không mở). Tên file hiện bằng textContent.
+ * Trang Nhìn của trang test (việc 2D.1, 2D.2): tải nhiều ảnh hoặc chụp webcam, xem ảnh 224×224 thư viện đã cắt,
+ * xem ảnh nào bị bỏ và vì sao; nạp MobileNet, rút đặc trưng, xem ảnh nào giống ảnh đầu. Trang test tự mở camera (thư viện không mở). Tên file hiện bằng textContent.
  */
-import { nhanKhungHinh, nhanNhieuTepAnh, type AnhVuong, type LoiDuLieu } from '@huan-luyen-may/thu-vien';
+import {
+  backendDangDung,
+  MO_HINH_NEN_ANH,
+  napMoHinhNen,
+  nhanKhungHinh,
+  nhanNhieuTepAnh,
+  nhuongLuot,
+  rutDacTrungAnh,
+  type AnhVuong,
+  type LoiDuLieu,
+} from '@huan-luyen-may/thu-vien';
 import { khiBam, lay, tao } from './giao-dien.js';
 
 let anhDaNhan: { ten: string; anh: AnhVuong }[] = [];
 let luongCamera: MediaStream | undefined;
 let dungDoc: AbortController | undefined;
+let dungRut: AbortController | undefined;
 /** Tăng mỗi lần Xóa hết hay Kết thúc: việc chờ lâu về sau đó thì bỏ kết quả. */
 let lanXoa = 0;
 /** Tăng mỗi lần tắt camera: lời xin quyền camera về sau đó thì tắt luồng ngay. */
@@ -48,6 +59,19 @@ function tomTatLoi(loi: readonly LoiDuLieu[]): string[] {
   return loi.map((l) => `${l.ma}: ${l.thongBao}`);
 }
 
+/** Độ giống hai dãy đặc trưng (cosin), từ 0 đến 1 với đặc trưng MobileNet (đều không âm). */
+function doGiong(a: Float32Array, b: Float32Array): number {
+  let tich = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    tich += a[i]! * b[i]!;
+    na += a[i]! * a[i]!;
+    nb += b[i]! * b[i]!;
+  }
+  return na === 0 || nb === 0 ? 0 : tich / Math.sqrt(na * nb);
+}
+
 function tatCamera(): void {
   lanCamera++;
   for (const track of luongCamera?.getTracks() ?? []) track.stop();
@@ -59,6 +83,7 @@ function tatCamera(): void {
 export function xoaHetNhin(): void {
   lanXoa++;
   dungDoc?.abort();
+  dungRut?.abort();
   tatCamera();
   anhDaNhan = [];
   veDanhSach();
@@ -135,6 +160,60 @@ export function khoiTaoNhin(): void {
     anhDaNhan = [...anhDaNhan, { ten: `webcam ${anhDaNhan.length + 1}`, anh }];
     veDanhSach();
     return Promise.resolve({ khungGoc: `${video.videoWidth}×${video.videoHeight}`, thoiGianMs: Math.round(performance.now() - batDau) });
+  });
+
+  khiBam('nhin-nap-mobilenet', kq, async () => {
+    const batDau = performance.now();
+    const tt = await napMoHinhNen(MO_HINH_NEN_ANH, {
+      khiCoTienTrien: (p) => {
+        lay('nhin-tien-do-dt').textContent = `${p.moTa} ${p.buoc}/${p.tongBuoc}`;
+      },
+    });
+    return { ...tt, thoiGianMs: Math.round(performance.now() - batDau) };
+  });
+
+  khiBam('nhin-rut-dac-trung', kq, async () => {
+    if (anhDaNhan.length === 0) return 'Chưa có ảnh: hãy tải ảnh hoặc chụp webcam trước';
+    const lan = lanXoa;
+    dungRut?.abort();
+    const dieuKhien = new AbortController();
+    dungRut = dieuKhien;
+    const ds = anhDaNhan;
+    const batDau = performance.now();
+    const dacTrung = await rutDacTrungAnh(
+      ds.map((a) => a.anh),
+      {
+        tinHieuDung: dieuKhien.signal,
+        nhuongLuot,
+        khiTienTrien: (p) => {
+          lay('nhin-tien-do-dt').textContent = `${p.moTa} ${p.buoc}/${p.tongBuoc}`;
+        },
+        khiChuyenBackend: (tu, sang) => {
+          lay('nhin-tien-do-dt').textContent = `Backend ${tu} hỏng, chuyển sang ${sang} và chạy lại`;
+        },
+      },
+    );
+    if (lan !== lanXoa) return 'Đã xóa trong lúc rút đặc trưng: bỏ kết quả';
+    const thoiGianMs = Math.round(performance.now() - batDau);
+    const dau = dacTrung[0]!;
+    return {
+      backend: backendDangDung(),
+      soAnh: ds.length,
+      thoiGianMs,
+      msMoiAnh: Math.round(thoiGianMs / ds.length),
+      ghiChu: 'Bấm lần nữa: ảnh đã rút không chạy lại, thời gian gần 0',
+      tungAnh: ds.map((a, i) => ({
+        ten: a.ten,
+        soSo: dacTrung[i]!.length,
+        namSoDau: Array.from(dacTrung[i]!.subarray(0, 5), (v) => Number(v.toFixed(3))),
+        giongAnhDauPhanTram: Math.round(doGiong(dau, dacTrung[i]!) * 100),
+      })),
+    };
+  });
+
+  khiBam('nhin-dung-dt', kq, () => {
+    dungRut?.abort();
+    return Promise.resolve(undefined);
   });
 
   khiBam('nhin-xoa-het', kq, () => {

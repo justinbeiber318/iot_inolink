@@ -58,6 +58,13 @@ export {
   type TuyChonNap,
 } from './ml/mo-hinh-nen.js';
 export {
+  MO_HINH_NEN_ANH,
+  rutDacTrungAnh,
+  SO_DAC_TRUNG_ANH,
+  type AnhDauVao,
+  type TuyChonRutDacTrung,
+} from './ml/dac-trung.js';
+export {
   baoCaoLoi,
   LoiHuanLuyenMay,
   loiDaDung,

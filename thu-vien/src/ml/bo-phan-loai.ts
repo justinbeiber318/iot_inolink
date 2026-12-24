@@ -19,7 +19,15 @@ import { z } from 'zod';
 import { CAU_HINH } from '../chung/cau-hinh.js';
 import { nemLoiNeuDaDung, type TienTrien } from '../chung/khuon-module.js';
 import { LoiHuanLuyenMay } from '../chung/loi.js';
-import { chayCoDuPhong, loiDaDatLai, theHeLopMl, type TenBackend, type TuyChonChay } from './backend.js';
+import {
+  baoAnToan,
+  chayCoDuPhong,
+  loiDaDatLai,
+  nhuongAnToan,
+  theHeLopMl,
+  type TenBackend,
+  type TuyChonChay,
+} from './backend.js';
 
 const SO = CAU_HINH.boPhanLoai;
 
@@ -253,7 +261,7 @@ export async function huanLuyenBoPhanLoai(
           }
           kiemDung();
           if (performance.now() - lanNhuong >= CAU_HINH.chayNen.thoiGianMoiPhanMs) {
-            await nhuongLuot();
+            await nhuongAnToan(nhuongLuot);
             lanNhuong = performance.now();
           }
         }
@@ -261,8 +269,8 @@ export async function huanLuyenBoPhanLoai(
         tongMat?.dispose();
         tongMat = null;
         matMat.push(matTrungBinh);
-        khiTienTrien?.({ buoc: epoch, tongBuoc: ts.soEpoch, moTa: `Epoch ${epoch}/${ts.soEpoch}`, soLieu: { matMat: matTrungBinh } });
-        await nhuongLuot();
+        baoAnToan(khiTienTrien, { buoc: epoch, tongBuoc: ts.soEpoch, moTa: `Epoch ${epoch}/${ts.soEpoch}`, soLieu: { matMat: matTrungBinh } });
+        await nhuongAnToan(nhuongLuot);
         lanNhuong = performance.now();
       }
       kiemDung();
