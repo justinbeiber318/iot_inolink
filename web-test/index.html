@@ -179,6 +179,22 @@
               <div class="hang"><button id="nhap-hlm" class="chinh">Nhập file .hlm</button></div>
             </div>
           </div>
+          <div class="the">
+            <h2>Lưu bài lên máy chủ (3.2)</h2>
+            <p class="ghi-chu">
+              Trang gọi /api/luu-bai/v1 cùng gốc; Vite đóng vai server thật, gắn khóa API từ biến môi trường HLM_API_KEY rồi chuyển
+              tới backend (HLM_BACKEND_URL, mặc định http://127.0.0.1:8000). Khóa không tới trình duyệt.
+            </p>
+            <div class="hang">
+              <button id="luu-may-chu" class="chinh">Lưu bài mới (file dựng từ ô Gói mô hình ở trên)</button>
+              <label>Mã bài <input id="ma-bai" size="36" /></label>
+            </div>
+            <div class="hang">
+              <button id="ghi-de-may-chu">Ghi đè</button>
+              <button id="mo-may-chu">Mở từ máy chủ</button>
+              <button id="xoa-may-chu" class="nguy-hiem">Xóa trên máy chủ</button>
+            </div>
+          </div>
           <div id="kq-hlm" class="ket-qua"></div>
         </section>
 

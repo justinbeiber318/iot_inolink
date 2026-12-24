@@ -26,6 +26,7 @@ import {
   taoBang,
   taoFileHlm,
   taoHatGiong,
+  taoKhachLuuBai,
   taoPhienHuanLuyen,
   TEN_CHUC_NANG,
   xepAnhMoi,
@@ -462,6 +463,45 @@ khiBam('nhap-hlm', kqHlm, async () => {
   const locChucNang = lay<HTMLInputElement>('loc-chuc-nang').checked;
   const ket = await docFileHlm(duLieu, locChucNang ? { chucNang: chucNang() } : {});
   return { manifest: ket.manifest, tepMoHinh: ket.goi.tep, mau: ket.mau };
+});
+
+// UC-S1, 3.2: lưu bài lên máy chủ qua server thật (ở đây là proxy của Vite giữ khóa API), cùng một định dạng .hlm.
+const khachLuuBai = taoKhachLuuBai({ duongDanGoc: '/api/luu-bai/v1' });
+const maBai = () => lay<HTMLInputElement>('ma-bai').value.trim();
+async function fileTuGoiJson(): Promise<Uint8Array> {
+  const mauTho = JSON.parse(lay<HTMLTextAreaElement>('mau-json').value) as Record<string, string>;
+  return taoFileHlm({
+    chucNang: chucNang(),
+    goi: docGoiJson(),
+    mau: Object.fromEntries(Object.entries(mauTho).map(([ten, chu]) => [ten, enc.encode(chu)])),
+    kemDuLieuMau: lay<HTMLInputElement>('kem-mau').checked,
+  });
+}
+/** BR-S01: lưu (mới hay ghi đè) lên máy chủ cũng chuyển bài sang "Đã lưu", như xuất file. */
+async function luuLenMayChu<T>(luu: (file: Uint8Array) => Promise<T>): Promise<T & { daDanhDau: unknown }> {
+  const banSuaLucLuu = kho?.tinhTrang().loai === 'dang-mo' ? kho.banSua() : undefined;
+  const kemMau = lay<HTMLInputElement>('kem-mau').checked;
+  const ket = await luu(await fileTuGoiJson());
+  const tinhTrang = kho?.tinhTrang();
+  const daDanhDau =
+    kho !== undefined && banSuaLucLuu !== undefined && tinhTrang?.loai === 'dang-mo' && tinhTrang.chucNang === chucNang()
+      ? await kho.danhDauDaXuat({ kemMau, banSua: banSuaLucLuu })
+      : 'kho chưa mở bài của chức năng này: không đánh dấu đã lưu';
+  return { ...ket, daDanhDau };
+}
+khiBam('luu-may-chu', kqHlm, async () => {
+  const ket = await luuLenMayChu((file) => khachLuuBai.luuMoi(file));
+  lay<HTMLInputElement>('ma-bai').value = ket.ma;
+  return ket;
+});
+khiBam('ghi-de-may-chu', kqHlm, () => luuLenMayChu((file) => khachLuuBai.ghiDe(maBai(), file)));
+khiBam('mo-may-chu', kqHlm, async () => {
+  const ket = await docFileHlm(await khachLuuBai.mo(maBai()), { chucNang: chucNang() });
+  return { manifest: ket.manifest, tepMoHinh: Object.keys(ket.goi.tep), coMau: ket.mau !== null };
+});
+khiBam('xoa-may-chu', kqHlm, async () => {
+  await khachLuuBai.xoa(maBai());
+  return 'Đã xóa bài trên máy chủ.';
 });
 
 // ---------- 5. Module giả ----------

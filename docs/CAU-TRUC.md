@@ -49,6 +49,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── chay-nen.ts          chia nhỏ việc, nhả luồng, điều tiết tiến độ, phiên huấn luyện dừng được (NFR-04, P39)
 │   │       ├── kiem-tra-may.ts      kiểm tra cấu hình máy khi mở trang (NFR-05, P35)
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
+│   │       ├── luu-bai.ts           khách gọi API lưu bài qua server thật, không giữ khóa (P56)
 │   │       ├── doc-so.ts            đọc ô thành số, số mơ hồ (P29), dùng chung Dự đoán và Chia nhóm
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
 │   │       ├── anh.ts               ảnh: đọc định dạng, kích thước trong đầu file, cắt vuông, thu về 224×224 (thuần TS, P52)
@@ -82,7 +83,8 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
 │   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
-│   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53), cấu hình Vitest
+│   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
+│   │                                proxy /api/luu-bai tới backend gắn khóa API phía Node (P56), cấu hình Vitest
 │   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
 ├── public-models/                   YAMNet, MobileNet do server mình phát
 ├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)

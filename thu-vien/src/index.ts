@@ -100,6 +100,14 @@ export {
 } from './chung/nhan-anh.js';
 export { KhoBai, moKho, type TinhTrangKho, type TrangThaiXuat, type TuyChonKho } from './chung/luu-tru/index.js';
 export {
+  taoKhachLuuBai,
+  type GoiMang,
+  type KhachLuuBai,
+  type ThongTinBaiDaLuu,
+  type TuyChonGoi,
+  type TuyChonKhachLuuBai,
+} from './chung/luu-bai.js';
+export {
   cayDeVe,
   chuanBiBangDuDoan,
   danhGiaCay,

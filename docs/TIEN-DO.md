@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1, 3.2 xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.3 Docker (cả PostgreSQL), Nginx phát mô hình nền và proxy `/api/luu-bai` gắn khóa API (như proxy Vite, P56), tắt access log có mã bài (P47), HTTPS (NFR-08). Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -23,9 +23,9 @@
 | 2D. Nhìn | 3/4 |
 | 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 0/5 |
-| Giai đoạn 3. Backend Python | 1/3 |
+| Giai đoạn 3. Backend Python | 2/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **29/43** |
+| **Tổng** | **30/43** |
 
 ## Từng việc
 
@@ -111,7 +111,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL | Xong | 2026-12-23 | P47; 91 test backend qua (có PostgreSQL 17 thật trong Docker). Chưa kiểm: chạy uvicorn thật sau Nginx (3.3), máy chủ Linux |
-| 3.2 | Nối thư viện với backend, thử trên trang test | Chưa | |  |
+| 3.2 | Nối thư viện với backend, thử trên trang test | Xong | 2026-12-24 | P56. Chạy thật: thư viện → proxy Vite → backend → PostgreSQL 17 (lưu, mở, ghi đè, xóa, file xấu). Chưa kiểm: bấm tay các nút trên trình duyệt thật |
 | 3.3 | Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS | Chưa | |  |
 
 ### Giai đoạn 4. Bàn giao
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | 3.2 | chung/luu-bai.ts (khách lưu bài không giữ khóa), proxy Vite gắn khóa phía Node, nút trên trang .hlm; chạy thật tới PostgreSQL; review sửa 2 lỗi; P56 | 925 + 16 qua | 3.3 |
 | 2026-12-24 | 2E.2 (ảnh) | chiaNhomAnh, goiYKAnh, xepAnhMoi qua MobileNet (P53), module loại anh, gói khai MobileNet; review subagent sửa 3 điểm; P55 | 903 + 16 qua | 3.2 |
 | 2026-12-24 | 2D.3 | (Hoàng) lớp và ảnh, `huanLuyenNhin`, `nhinThu` có ngưỡng, `batDauNhinThu` tối đa 10 khung/giây không chồng lượt; trang test 3 bước; bấm tay đạt; review subagent: khiLoi sau dung, lỗi lạ bỏ lượt mãi; P54 | 890 + 16 qua; bấm tay đạt | 2D.4 |
 | 2026-12-24 | 2D.2 | (Hoàng) `rutDacTrungAnh`: MobileNet mỗi ảnh một lần, lô 4, chuyển backend chạy lại, quên khi Kết thúc; trang test phát mô hình nền; bấm tay đạt; review subagent: lỗi giao diện không làm hỏng backend, test đếm tensor; P53 | 848 + 16 qua | 2D.3 |
