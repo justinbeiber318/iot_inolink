@@ -23,7 +23,7 @@ function bangMau(soDong = 36) {
   return taoBang(['Tên', 'Chiều cao', 'Cân nặng'], dong);
 }
 const CHON = { cot: ['Chiều cao', 'Cân nặng'] };
-const duLieu = (them: Partial<DuLieuModuleChiaNhom> = {}): DuLieuModuleChiaNhom => ({ bang: bangMau(), chon: CHON, k: 3, hatGiong: 4, ...them });
+const duLieu = (them: Partial<Extract<DuLieuModuleChiaNhom, { bang: unknown }>> = {}): DuLieuModuleChiaNhom => ({ bang: bangMau(), chon: CHON, k: 3, hatGiong: 4, ...them });
 const dungMoi = () => new AbortController().signal;
 const khongBao = () => undefined;
 

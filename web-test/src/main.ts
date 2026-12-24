@@ -7,6 +7,7 @@ import {
   cayDeVe,
   chayTungPhan,
   chiaNhom,
+  chiaNhomAnh,
   chuanBiBangChiaNhom,
   chuanBiBangDuDoan,
   datTenNhom,
@@ -14,17 +15,22 @@ import {
   docBang,
   docFileHlm,
   goiYK,
+  goiYKAnh,
   LoiHuanLuyenMay,
   moduleChiaNhom,
   moduleDuDoan,
   moKho,
+  nhanNhieuTepAnh,
+  nhanTepAnh,
   phanTichCot,
   taoBang,
   taoFileHlm,
   taoHatGiong,
   taoPhienHuanLuyen,
   TEN_CHUC_NANG,
+  xepAnhMoi,
   xepMauMoi,
+  type AnhCoTen,
   type Bang,
   type CayQuyetDinh,
   type DuLieuDuDoan,
@@ -351,6 +357,45 @@ khiBam('xep-mau-moi', kqBang, () => {
   const { ketQua, xep } = xepMauMoi(ketQuaChiaNhom, dong);
   return Promise.resolve(xep ?? ketQua);
 });
+// UC-G1 ảnh (2E.2): đọc nhiều ảnh (ảnh lỗi bị bỏ, báo tên file, luồng 2b), rút đặc trưng MobileNet rồi chia.
+async function docAnhChiaNhom(): Promise<{ anh: AnhCoTen[]; anhBiBo: string[] }> {
+  const tep = lay<HTMLInputElement>('anh-chia-nhom').files;
+  if (tep === null || tep.length === 0) throw new Error('Hãy chọn ảnh trước.');
+  const ket = await nhanNhieuTepAnh(tep, { khiTienTrien: baoChiaNhom });
+  return { anh: [...ket.anh], anhBiBo: ket.loi.map((l) => l.thongBao) };
+}
+khiBam('chia-nhom-anh', kqBang, async () => {
+  const { anh, anhBiBo } = await docAnhChiaNhom();
+  dungChiaNhom?.abort();
+  dungChiaNhom = new AbortController();
+  thanhChiaNhom.style.width = '0';
+  const k = Number(lay<HTMLInputElement>('k-chia-nhom').value);
+  const hatGiong = Number(lay<HTMLInputElement>('hat-giong-chia-nhom').value);
+  const kq = await chiaNhomAnh({ anh, k, hatGiong }, { tinHieuDung: dungChiaNhom.signal, khiCoTienTrien: baoChiaNhom });
+  ketQuaChiaNhom = kq;
+  return {
+    anhBiBo,
+    silhouette: kq.silhouette,
+    nhom: kq.tenNhom.map((ten, c) => ({ ten, cacAnh: kq.tenAnh.filter((_, i) => kq.nhan[i] === c) })),
+  };
+});
+khiBam('goi-y-k-anh', kqBang, async () => {
+  const { anh } = await docAnhChiaNhom();
+  dungChiaNhom?.abort();
+  dungChiaNhom = new AbortController();
+  const goiY = await goiYKAnh(anh, Number(lay<HTMLInputElement>('hat-giong-chia-nhom').value), {
+    tinHieuDung: dungChiaNhom.signal,
+    khiCoTienTrien: baoChiaNhom,
+  });
+  lay<HTMLInputElement>('k-chia-nhom').value = String(goiY.kTot);
+  return goiY;
+});
+khiBam('xep-anh-moi', kqBang, async () => {
+  if (ketQuaChiaNhom?.loai !== 'anh') throw new Error('Hãy chia nhóm ảnh (hoặc nhập file chia nhóm ảnh) trước.');
+  const tep = lay<HTMLInputElement>('anh-moi-chia-nhom').files?.[0];
+  if (tep === undefined) throw new Error('Hãy chọn một ảnh.');
+  return xepAnhMoi(ketQuaChiaNhom, await nhanTepAnh(tep));
+});
 // BR-G04: xuất kèm chuẩn hóa, PCA, tên nhóm; nhập thì xếp mẫu mới được ngay (BA 9.4 tiêu chí 4).
 khiBam('xuat-chia-nhom', kqBang, async () => {
   if (ketQuaChiaNhom === undefined) throw new Error('Hãy chia nhóm trước.');
@@ -532,6 +577,9 @@ async function ketThucBai(): Promise<string> {
   const choModuleTraLuong = phienGia.dong();
   const choDocTraLuong = xoaHetDoc();
   const choNhinTraLuong = xoaHetNhin();
+  // Kết quả chia nhóm (tên ảnh, nhóm từng mẫu) là dữ liệu học sinh trong bộ nhớ.
+  dungChiaNhom?.abort();
+  ketQuaChiaNhom = undefined;
   await kho?.ketThuc();
   await choModuleTraLuong;
   await choDocTraLuong;

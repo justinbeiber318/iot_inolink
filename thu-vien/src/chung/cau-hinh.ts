@@ -59,7 +59,8 @@ export const CAU_HINH = dongBang({
     soLoiBaoToiDa: 100, // P44: như Dự đoán (P29)
     silhouetteMauToiDa: 1000, // P45: nhiều mẫu hơn thì chấm silhouette trên 1000 mẫu chọn theo hạt giống
     doDaiTenNhomToiDa: 40, // P45: tên nhóm (UC-G4)
-    moHinhToiDa: 256 * 1024, // P46: tệp chia-nhom.json trong .hlm; bảng 50 cột, K 8 chỉ vài chục KB
+    moHinhToiDa: 1024 * 1024, // P46, P55: tệp chia-nhom.json; ảnh 1.280 chiều, K 8 khoảng 300 KB
+    anhToiDa: 500, // P55: như Nhìn (P54), mỗi ảnh 224×224 giữ khoảng 150 KB
   },
   nghe: {
     tenLopNen: 'Tiếng ồn nền', // BR-N01

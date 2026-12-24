@@ -4,6 +4,20 @@ export { chonTamBanDau, chonTamBanDauTungBuoc, kiemTraK, kMeans, kMeansTungVong,
 export { chieuPCA, hocPCA, type ThongSoPCA } from './pca.js';
 export { diemSilhouette } from './silhouette.js';
 export { chuanBiBangChiaNhom, type BangChiaNhom, type LuaChonCotChiaNhom } from './du-lieu.js';
-export { chiaNhom, chonKTot, goiYK, type DuLieuChiaNhom, type GoiYK, type KetQuaChiaNhom, type TuyChonChiaNhom } from './chia.js';
-export { datTenNhom, xepMauMoi, type XepMau } from './nhom.js';
-export { moduleChiaNhom, type DuLieuModuleChiaNhom, type KetQuaXepMau, type MoHinhChiaNhom } from './module.js';
+export {
+  chiaNhom,
+  chiaNhomAnh,
+  chonKTot,
+  dacTrungAnh,
+  goiYK,
+  goiYKAnh,
+  loiQuaNhieuAnh,
+  type AnhCoTen,
+  type DuLieuChiaNhom,
+  type DuLieuChiaNhomAnh,
+  type GoiYK,
+  type KetQuaChiaNhom,
+  type TuyChonChiaNhom,
+} from './chia.js';
+export { datTenNhom, xepAnhMoi, xepMauMoi, type XepMau } from './nhom.js';
+export { moduleChiaNhom, type DuLieuModuleChiaNhom, type KetQuaXepMau, type MauMoiChiaNhom, type MoHinhChiaNhom } from './module.js';

@@ -4,12 +4,14 @@
  * Trả tâm sau từng vòng cả trong không gian đã chuẩn hóa lẫn trên mặt phẳng PCA để giao diện vẽ hoạt ảnh.
  */
 import { CAU_HINH } from '../../chung/cau-hinh.js';
-import { chayTheoBuoc, type TuyChonChayTungPhan } from '../../chung/chay-nen.js';
+import { chayTheoBuoc, nhuongLuot, type TuyChonChayTungPhan } from '../../chung/chay-nen.js';
 import type { TienTrien } from '../../chung/khuon-module.js';
 import { LoiHuanLuyenMay } from '../../chung/loi.js';
+import type { AnhVuong } from '../../chung/nhan-anh.js';
+import { rutDacTrungAnh, SO_DAC_TRUNG_ANH } from '../../ml/dac-trung.js';
 import { apChuanHoa, hocChuanHoa, type ThongSoChuanHoa } from './chuan-hoa.js';
 import type { BangChiaNhom } from './du-lieu.js';
-import { chonTamBanDauTungBuoc, kMeansTungVong, soMauKhacNhau, type KetQuaKMeans } from './k-means.js';
+import { chonTamBanDauTungBuoc, kiemTraK, kMeansTungVong, soMauKhacNhau, type KetQuaKMeans } from './k-means.js';
 import { chieuPCA, hocPCATungBuoc, type ThongSoPCA } from './pca.js';
 import { chonMauSilhouette, maTranKhoangCachTungBuoc, silhouetteTungBuoc } from './silhouette.js';
 
@@ -25,9 +27,26 @@ export interface DuLieuChiaNhom {
   readonly hatGiong: number;
 }
 
+/** Một ảnh học sinh đưa vào, kèm tên file để hiện lưới ảnh theo nhóm (nhận bằng `nhanNhieuTepAnh`, P52). */
+export interface AnhCoTen {
+  readonly tenTep: string;
+  readonly anh: AnhVuong;
+}
+
+export interface DuLieuChiaNhomAnh {
+  readonly anh: readonly AnhCoTen[];
+  readonly k: number;
+  readonly hatGiong: number;
+}
+
 export interface KetQuaChiaNhom {
+  /** Bảng số (chuẩn hóa các cột) hay ảnh (đặc trưng MobileNet, không chuẩn hóa, P55). */
+  readonly loai: 'bang' | 'anh';
+  /** Tên cột của bảng; ảnh thì rỗng. */
   readonly cot: readonly string[];
   readonly soDongTrongFile: readonly number[];
+  /** Tên file từng ảnh, cùng thứ tự `nhan`; bảng số thì rỗng. Không ghi vào file .hlm. */
+  readonly tenAnh: readonly string[];
   readonly k: number;
   readonly hatGiong: number;
   /** Thông số chuẩn hóa và PCA, để mẫu mới xử lý đúng cách cũ (BR-G04). */
@@ -110,8 +129,16 @@ function* chuanHoaTungBuoc(x: MaTran): Generator<TienTrien, { chuanHoa: ThongSoC
   return { chuanHoa, xs };
 }
 
-function* chiaNhomTungBuoc({ bang, k, hatGiong }: DuLieuChiaNhom): Generator<TienTrien, KetQuaChiaNhom, void> {
-  const { chuanHoa, xs } = yield* chuanHoaTungBuoc(bang.x);
+/** Ảnh không chuẩn hóa (P55): trừ 0, chia 1, để mẫu mới vẫn đi cùng một đường `apChuanHoa`. */
+function khongChuanHoa(x: MaTran): { chuanHoa: ThongSoChuanHoa; xs: number[][] } {
+  const d = x[0]?.length ?? 0;
+  return { chuanHoa: { trungBinh: new Array<number>(d).fill(0), doLech: new Array<number>(d).fill(1) }, xs: x.map((r) => [...r]) };
+}
+
+type PhanChung = Omit<KetQuaChiaNhom, 'loai' | 'cot' | 'soDongTrongFile' | 'tenAnh'>;
+
+function* chiaTungBuoc(x: MaTran, coChuanHoa: boolean, k: number, hatGiong: number): Generator<TienTrien, PhanChung, void> {
+  const { chuanHoa, xs } = coChuanHoa ? yield* chuanHoaTungBuoc(x) : khongChuanHoa(x);
   const km = yield* kMeansCoTien(xs, k, hatGiong, 'Đang chia nhóm');
   const soChieu = Math.min(xs.length, xs[0]?.length ?? 0);
   const pca = yield* baoTien(hocPCATungBuoc(xs), 'Đang tính vị trí để vẽ', soChieu * 11);
@@ -120,8 +147,6 @@ function* chiaNhomTungBuoc({ bang, k, hatGiong }: DuLieuChiaNhom): Generator<Tie
   const silhouette = yield* silhouetteMau(kc, mau, km.nhan);
   const chieu = (d: readonly number[]): ToaDo => chieuPCA(pca, d);
   return {
-    cot: bang.cot,
-    soDongTrongFile: bang.soDongTrongFile,
     k,
     hatGiong,
     chuanHoa,
@@ -138,11 +163,52 @@ function* chiaNhomTungBuoc({ bang, k, hatGiong }: DuLieuChiaNhom): Generator<Tie
   };
 }
 
-/** Chia nhóm bảng số theo K và hạt giống (UC-G2). Bấm Dừng thì từ chối `DA-DUNG`. */
-export function chiaNhom(duLieu: DuLieuChiaNhom, tuyChon: TuyChonChiaNhom = {}): Promise<KetQuaChiaNhom> {
-  const { khiCoTienTrien, ...chay } = tuyChon;
-  return chayTheoBuoc(chiaNhomTungBuoc(duLieu), { ...chay, ...(khiCoTienTrien ? { khiNhaGiaTri: khiCoTienTrien } : {}) });
+function chay<T>(buoc: Generator<TienTrien, T, void>, tuyChon: TuyChonChiaNhom): Promise<T> {
+  const { khiCoTienTrien, ...con } = tuyChon;
+  return chayTheoBuoc(buoc, { ...con, ...(khiCoTienTrien ? { khiNhaGiaTri: khiCoTienTrien } : {}) });
 }
+
+/** Chia nhóm bảng số theo K và hạt giống (UC-G2). Bấm Dừng thì từ chối `DA-DUNG`. */
+export async function chiaNhom({ bang, k, hatGiong }: DuLieuChiaNhom, tuyChon: TuyChonChiaNhom = {}): Promise<KetQuaChiaNhom> {
+  const phan = await chay(chiaTungBuoc(bang.x, true, k, hatGiong), tuyChon);
+  return { loai: 'bang', cot: bang.cot, soDongTrongFile: bang.soDongTrongFile, tenAnh: [], ...phan };
+}
+
+/**
+ * Đặc trưng MobileNet của các ảnh (P53: mỗi ảnh chạy một lần, lần sau lấy lại), mỗi ảnh 1.280 số.
+ * Ảnh xử lý ngay trên máy (BR-G05). Báo tiến độ, nhả luồng sau mỗi lô, bấm Dừng được.
+ */
+export async function dacTrungAnh(anh: readonly AnhVuong[], tuyChon: TuyChonChiaNhom = {}): Promise<number[][]> {
+  const so = await rutDacTrungAnh(anh, {
+    ...(tuyChon.tinHieuDung === undefined ? {} : { tinHieuDung: tuyChon.tinHieuDung }),
+    ...(tuyChon.khiCoTienTrien === undefined ? {} : { khiTienTrien: tuyChon.khiCoTienTrien }),
+    nhuongLuot: tuyChon.nhuong ?? nhuongLuot,
+  });
+  return so.map((d) => Array.from(d));
+}
+
+/** Quá số ảnh tối đa (P55) thì báo `UC-G1`; module và hàm chia ảnh dùng chung câu này. */
+export function loiQuaNhieuAnh(soAnh: number): LoiHuanLuyenMay | null {
+  if (soAnh <= CN.anhToiDa) return null;
+  return new LoiHuanLuyenMay({ ma: 'UC-G1', thongBao: `Chia nhóm nhận tối đa ${CN.anhToiDa} ảnh, đang có ${soAnh}. Hãy bớt ảnh.` });
+}
+
+/** Chia nhóm ảnh (UC-G1, UC-G2): rút đặc trưng MobileNet rồi K-means trên đặc trưng, không chuẩn hóa (P55). */
+export async function chiaNhomAnh({ anh, k, hatGiong }: DuLieuChiaNhomAnh, tuyChon: TuyChonChiaNhom = {}): Promise<KetQuaChiaNhom> {
+  // Số ảnh, BR-G01, BR-G02 trước khi chạy MobileNet (vài giây cho cả trăm ảnh).
+  const quaNhieu = loiQuaNhieuAnh(anh.length);
+  if (quaNhieu) throw quaNhieu;
+  kiemTraK(anh.length, k);
+  const x = await dacTrungAnh(
+    anh.map((a) => a.anh),
+    tuyChon,
+  );
+  const phan = await chay(chiaTungBuoc(x, false, k, hatGiong), tuyChon);
+  return { loai: 'anh', cot: [], soDongTrongFile: [], tenAnh: anh.map((a) => a.tenTep), ...phan };
+}
+
+/** Số chiều đặc trưng ảnh, để module kiểm gói loại ảnh. */
+export const SO_CHIEU_ANH = SO_DAC_TRUNG_ANH;
 
 export interface GoiYK {
   /** K nên chọn: silhouette cao nhất, bằng nhau thì K nhỏ hơn. */
@@ -150,16 +216,18 @@ export interface GoiYK {
   readonly cacK: readonly { readonly k: number; readonly silhouette: number | null }[];
 }
 
-function* goiYKTungBuoc(bang: BangChiaNhom, hatGiong: number): Generator<TienTrien, GoiYK, void> {
-  const n = bang.x.length;
-  const khacNhau = soMauKhacNhau(bang.x, CN.goiYK.den);
+function loiItMau(khacNhau: number): LoiHuanLuyenMay {
+  const can = CN.soMauMoiNhom * CN.goiYK.tu;
+  return new LoiHuanLuyenMay({ ma: 'BR-G02', thongBao: `Để máy gợi ý số nhóm cần ít nhất ${can} mẫu khác nhau, đang có ${khacNhau}.` });
+}
+
+function* goiYKTungBuoc(x: MaTran, coChuanHoa: boolean, hatGiong: number): Generator<TienTrien, GoiYK, void> {
+  const n = x.length;
+  const khacNhau = soMauKhacNhau(x, CN.goiYK.den);
   const cacK: number[] = [];
   for (let k = CN.goiYK.tu; k <= CN.goiYK.den; k++) if (n >= CN.soMauMoiNhom * k && khacNhau >= k) cacK.push(k);
-  if (cacK.length === 0) {
-    const can = CN.soMauMoiNhom * CN.goiYK.tu;
-    throw new LoiHuanLuyenMay({ ma: 'BR-G02', thongBao: `Để máy gợi ý số nhóm cần ít nhất ${can} mẫu khác nhau, đang có ${khacNhau}.` });
-  }
-  const { xs } = yield* chuanHoaTungBuoc(bang.x);
+  if (cacK.length === 0) throw loiItMau(khacNhau);
+  const { xs } = coChuanHoa ? yield* chuanHoaTungBuoc(x) : khongChuanHoa(x);
   const mau = chonMauSilhouette(n, hatGiong);
   const kc = yield* baoTien(maTranKhoangCachTungBuoc(mau.map((i) => xs[i] ?? [])), 'Đang đo khoảng cách', mau.length);
   const ket: { k: number; silhouette: number | null }[] = [];
@@ -186,6 +254,17 @@ export function chonKTot(cacK: readonly { readonly k: number; readonly silhouett
 
 /** "Để máy gợi ý" (UC-G3): thử K từ 2 đến 6 (chỉ K đủ 3 × K mẫu), chọn K có silhouette cao nhất. */
 export function goiYK(bang: BangChiaNhom, hatGiong: number, tuyChon: TuyChonChiaNhom = {}): Promise<GoiYK> {
-  const { khiCoTienTrien, ...chay } = tuyChon;
-  return chayTheoBuoc(goiYKTungBuoc(bang, hatGiong), { ...chay, ...(khiCoTienTrien ? { khiNhaGiaTri: khiCoTienTrien } : {}) });
+  return chay(goiYKTungBuoc(bang.x, true, hatGiong), tuyChon);
+}
+
+/** "Để máy gợi ý" cho ảnh: như `goiYK` nhưng trên đặc trưng MobileNet (rút một lần, P53). */
+export async function goiYKAnh(anh: readonly AnhCoTen[], hatGiong: number, tuyChon: TuyChonChiaNhom = {}): Promise<GoiYK> {
+  const quaNhieu = loiQuaNhieuAnh(anh.length);
+  if (quaNhieu) throw quaNhieu;
+  if (anh.length < CN.soMauMoiNhom * CN.goiYK.tu) throw loiItMau(anh.length);
+  const x = await dacTrungAnh(
+    anh.map((a) => a.anh),
+    tuyChon,
+  );
+  return chay(goiYKTungBuoc(x, false, hatGiong), tuyChon);
 }

@@ -10,10 +10,12 @@ import { nhuongLuot } from '../../chung/chay-nen.js';
 import type { Bang, GiaTriO } from '../../chung/doc-bang.js';
 import { ketQuaKiemTra, nemLoiNeuDaDung, type GoiMoHinh, type ModuleChucNang } from '../../chung/khuon-module.js';
 import { LoiHuanLuyenMay, type LoiDuLieu } from '../../chung/loi.js';
-import { chiaNhom, type KetQuaChiaNhom } from './chia.js';
+import type { AnhVuong } from '../../chung/nhan-anh.js';
+import { MO_HINH_NEN_ANH } from '../../ml/dac-trung.js';
+import { chiaNhom, chiaNhomAnh, loiQuaNhieuAnh, SO_CHIEU_ANH, type AnhCoTen, type KetQuaChiaNhom } from './chia.js';
 import { chuanBiBangChiaNhom, type LuaChonCotChiaNhom } from './du-lieu.js';
 import { kiemTraK, soMauKhacNhau } from './k-means.js';
-import { datTenNhom, xepMauMoi, type XepMau } from './nhom.js';
+import { datTenNhom, xepAnhMoi, xepMauMoi, type XepMau } from './nhom.js';
 import { chieuPCA } from './pca.js';
 
 const CN = CAU_HINH.chiaNhom;
@@ -23,13 +25,19 @@ const HAT_GIONG_TOI_DA = 0xffffffff;
 /** Số trong gói lớn hơn mức này là file hỏng: dữ liệu đã chuẩn hóa chỉ vài đơn vị, bảng thật không tới. */
 const SO_TOI_DA = 1e15;
 
-export interface DuLieuModuleChiaNhom {
-  readonly bang: Bang;
-  readonly chon: LuaChonCotChiaNhom;
+interface DuLieuChung {
   readonly k: number;
   /** Hạt giống chọn tâm ban đầu; "Chia lại" là đổi hạt giống (BA 4a). */
   readonly hatGiong: number;
 }
+
+/** Bảng số (`loai` bỏ trống cũng là bảng) hoặc ảnh đã nhận bằng `nhanNhieuTepAnh` (UC-G1, P55). */
+export type DuLieuModuleChiaNhom =
+  | (DuLieuChung & { readonly loai?: 'bang'; readonly bang: Bang; readonly chon: LuaChonCotChiaNhom })
+  | (DuLieuChung & { readonly loai: 'anh'; readonly anh: readonly AnhCoTen[] });
+
+/** Mẫu mới: một dòng số (theo thứ tự cột) cho bảng, một ảnh 224×224 cho ảnh. */
+export type MauMoiChiaNhom = readonly GiaTriO[] | AnhVuong;
 
 /** Mở từ file thì `nhan`, `toaDo`, `soDongTrongFile` rỗng; `cacVong` chỉ còn tâm cuối. */
 export type MoHinhChiaNhom = KetQuaChiaNhom;
@@ -39,8 +47,37 @@ export interface KetQuaXepMau {
   readonly xep: XepMau | null;
 }
 
-/** Lỗi của dữ liệu, dùng kết quả chuẩn bị bảng đã có (chuẩn bị bảng lớn mất vài trăm ms, chỉ làm một lần). */
-function cacLoi(duLieu: DuLieuModuleChiaNhom, { ketQua, bang }: ReturnType<typeof chuanBiBangChiaNhom>): LoiDuLieu[] {
+function loiHatGiong(hatGiong: number): LoiDuLieu[] {
+  return Number.isInteger(hatGiong) && hatGiong >= 0 && hatGiong <= HAT_GIONG_TOI_DA
+    ? []
+    : [{ ma: 'UC-G2', thongBao: 'Hạt giống chọn tâm ban đầu phải là số nguyên không âm.' }];
+}
+
+function loiK(soMau: number, k: number): LoiDuLieu[] {
+  try {
+    kiemTraK(soMau, k);
+    return [];
+  } catch (e) {
+    if (!(e instanceof LoiHuanLuyenMay)) throw e;
+    return [{ ma: e.ma, thongBao: e.thongBao }];
+  }
+}
+
+/** Lỗi của dữ liệu ảnh: đủ ảnh cho K, không quá giới hạn, ảnh đã cắt 224×224 (BR-H03, kèm tên file). */
+function cacLoiAnh(anh: readonly AnhCoTen[], k: number, hatGiong: number): LoiDuLieu[] {
+  const quaNhieu = loiQuaNhieuAnh(anh.length);
+  if (quaNhieu) return [{ ma: quaNhieu.ma, thongBao: quaNhieu.thongBao }];
+  const canh = CAU_HINH.nhin.canhAnh;
+  const saiCo = anh.flatMap((a, i) =>
+    a.anh.canh === canh && a.anh.diem instanceof Uint8Array && a.anh.diem.length === canh * canh * 3
+      ? []
+      : [{ ma: 'BR-H03' as const, thongBao: `Ảnh "${a.tenTep}" chưa được cắt về ${canh}×${canh}.`, viTri: { tep: a.tenTep, mau: i } }],
+  );
+  return [...saiCo, ...loiK(anh.length, k), ...loiHatGiong(hatGiong)];
+}
+
+/** Lỗi của dữ liệu bảng, dùng kết quả chuẩn bị bảng đã có (chuẩn bị bảng lớn mất vài trăm ms, chỉ làm một lần). */
+function cacLoi(duLieu: DuLieuChung, { ketQua, bang }: ReturnType<typeof chuanBiBangChiaNhom>): LoiDuLieu[] {
   const loi = [...ketQua.loi];
   try {
     kiemTraK(bang?.x.length ?? Number.POSITIVE_INFINITY, duLieu.k);
@@ -52,10 +89,7 @@ function cacLoi(duLieu: DuLieuModuleChiaNhom, { ketQua, bang }: ReturnType<typeo
     if (!(e instanceof LoiHuanLuyenMay)) throw e;
     loi.push({ ma: e.ma, thongBao: e.thongBao });
   }
-  if (!Number.isInteger(duLieu.hatGiong) || duLieu.hatGiong < 0 || duLieu.hatGiong > HAT_GIONG_TOI_DA) {
-    loi.push({ ma: 'UC-G2', thongBao: 'Hạt giống chọn tâm ban đầu phải là số nguyên không âm.' });
-  }
-  return loi;
+  return [...loi, ...loiHatGiong(duLieu.hatGiong)];
 }
 
 // ---------- Mở gói ----------
@@ -63,8 +97,8 @@ function cacLoi(duLieu: DuLieuModuleChiaNhom, { ketQua, bang }: ReturnType<typeo
 const so = z.number().min(-SO_TOI_DA).max(SO_TOI_DA);
 const schemaGoi = z.strictObject({
   phienBan: z.literal(PHIEN_BAN_GOI),
-  loai: z.literal('bang'),
-  cot: z.array(z.string().min(1).max(1000)).min(1).max(CAU_HINH.bang.soCotToiDa),
+  loai: z.enum(['bang', 'anh']),
+  cot: z.array(z.string().min(1).max(1000)).max(CAU_HINH.bang.soCotToiDa),
   k: z.number().int().min(CN.kNhoNhat).max(CN.kLonNhat),
   hatGiong: z.number().int().min(0).max(HAT_GIONG_TOI_DA),
   chuanHoa: z.strictObject({ trungBinh: z.array(so), doLech: z.array(z.number().min(1e-12).max(SO_TOI_DA)) }),
@@ -79,8 +113,6 @@ const schemaGoi = z.strictObject({
 const loiGoi = () => new LoiHuanLuyenMay({ ma: 'BR-X06', thongBao: 'File này không có mô hình Chia nhóm hợp lệ.' });
 
 function moGoi(goi: GoiMoHinh): MoHinhChiaNhom {
-  // Bảng số không dùng mô hình nền (BR-X01); khai có là file lạ.
-  if (goi.moHinhNen !== null) throw loiGoi();
   const tep = goi.tep[TEN_TEP];
   if (tep === undefined || tep.length > CN.moHinhToiDa) throw loiGoi();
   let tho: unknown;
@@ -92,10 +124,14 @@ function moGoi(goi: GoiMoHinh): MoHinhChiaNhom {
   const doc = schemaGoi.safeParse(tho);
   if (!doc.success) throw loiGoi();
   const g = doc.data;
-  const d = g.cot.length;
+  // BR-X01: bảng số không dùng mô hình nền, ảnh dùng đúng MobileNet; ảnh không có tên cột, bảng có ít nhất 1 cột.
+  const laAnh = g.loai === 'anh';
+  if (goi.moHinhNen !== (laAnh ? MO_HINH_NEN_ANH : null)) throw loiGoi();
+  if (laAnh ? g.cot.length !== 0 : g.cot.length === 0) throw loiGoi();
+  const d = laAnh ? SO_CHIEU_ANH : g.cot.length;
   const dungCot = (a: readonly unknown[]) => a.length === d;
   const kichThuocDung =
-    new Set(g.cot).size === d &&
+    new Set(g.cot).size === g.cot.length &&
     dungCot(g.chuanHoa.trungBinh) &&
     dungCot(g.chuanHoa.doLech) &&
     dungCot(g.pca.trungBinh) &&
@@ -113,8 +149,10 @@ function moGoi(goi: GoiMoHinh): MoHinhChiaNhom {
   }
   const tamPCA = g.tam.map((t) => chieuPCA(g.pca, t));
   return {
+    loai: g.loai,
     cot: g.cot,
     soDongTrongFile: [],
+    tenAnh: [],
     k: g.k,
     hatGiong: g.hatGiong,
     chuanHoa: g.chuanHoa,
@@ -131,15 +169,29 @@ function moGoi(goi: GoiMoHinh): MoHinhChiaNhom {
   };
 }
 
-export const moduleChiaNhom: ModuleChucNang<DuLieuModuleChiaNhom, MoHinhChiaNhom, readonly GiaTriO[], KetQuaXepMau> = {
+const laAnhVuong = (mau: MauMoiChiaNhom): mau is AnhVuong => !Array.isArray(mau);
+const loiSaiLoaiMau = (laAnh: boolean): KetQuaXepMau => ({
+  ketQua: ketQuaKiemTra([
+    { ma: 'UC-G2', thongBao: laAnh ? 'Nhóm này chia theo ảnh, hãy đưa một ảnh.' : 'Nhóm này chia theo bảng số, hãy nhập số liệu.' },
+  ]),
+  xep: null,
+});
+
+export const moduleChiaNhom: ModuleChucNang<DuLieuModuleChiaNhom, MoHinhChiaNhom, MauMoiChiaNhom, KetQuaXepMau> = {
   id: 'chia-nhom',
 
   kiemTraDuLieu(duLieu) {
+    if (duLieu.loai === 'anh') return ketQuaKiemTra(cacLoiAnh(duLieu.anh, duLieu.k, duLieu.hatGiong));
     return ketQuaKiemTra(cacLoi(duLieu, chuanBiBangChiaNhom(duLieu.bang, duLieu.chon)));
   },
 
   async huanLuyen(duLieu, khiCoTienTrien, tinHieuDung) {
     nemLoiNeuDaDung(tinHieuDung);
+    if (duLieu.loai === 'anh') {
+      const loiAnh = cacLoiAnh(duLieu.anh, duLieu.k, duLieu.hatGiong)[0];
+      if (loiAnh) throw new LoiHuanLuyenMay(loiAnh);
+      return chiaNhomAnh({ anh: duLieu.anh, k: duLieu.k, hatGiong: duLieu.hatGiong }, { tinHieuDung, khiCoTienTrien });
+    }
     const chuanBi = chuanBiBangChiaNhom(duLieu.bang, duLieu.chon);
     const loi = cacLoi(duLieu, chuanBi)[0];
     if (loi) throw new LoiHuanLuyenMay(loi);
@@ -150,18 +202,17 @@ export const moduleChiaNhom: ModuleChucNang<DuLieuModuleChiaNhom, MoHinhChiaNhom
     return chiaNhom({ bang, k: duLieu.k, hatGiong: duLieu.hatGiong }, { tinHieuDung, khiCoTienTrien });
   },
 
-  duDoan(moHinh, dong) {
-    try {
-      return Promise.resolve(xepMauMoi(moHinh, dong));
-    } catch (loi) {
-      return Promise.reject(loi as Error);
-    }
+  async duDoan(moHinh, mau) {
+    const laAnh = moHinh.loai === 'anh';
+    if (laAnh !== laAnhVuong(mau)) return loiSaiLoaiMau(laAnh);
+    if (laAnhVuong(mau)) return { ketQua: ketQuaKiemTra([]), xep: await xepAnhMoi(moHinh, mau) };
+    return xepMauMoi(moHinh, mau);
   },
 
   dongGoiMoHinh(moHinh) {
     const noiDung = {
       phienBan: PHIEN_BAN_GOI,
-      loai: 'bang',
+      loai: moHinh.loai,
       cot: moHinh.cot,
       k: moHinh.k,
       hatGiong: moHinh.hatGiong,
@@ -176,7 +227,7 @@ export const moduleChiaNhom: ModuleChucNang<DuLieuModuleChiaNhom, MoHinhChiaNhom
     return Promise.resolve({
       tep: { [TEN_TEP]: new TextEncoder().encode(JSON.stringify(noiDung)) },
       tenLop: [...moHinh.tenNhom],
-      moHinhNen: null,
+      moHinhNen: moHinh.loai === 'anh' ? MO_HINH_NEN_ANH : null,
     });
   },
 

@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433), và phần ảnh của 2E.2: nhận ảnh bằng `chung/nhan-anh.ts` (P52), rút đặc trưng bằng `rutDacTrungAnh` của `ml/dac-trung.ts` (P53), `baseModel` `mobilenet-v2-1.0-224`. Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend, thử trên trang test (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433). Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -21,11 +21,11 @@
 | 2B. Dự đoán | 5/5 |
 | 2C. Đọc | 5/5 |
 | 2D. Nhìn | 3/4 |
-| 2E. Chia nhóm | 3/4 |
+| 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 1/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **28/43** |
+| **Tổng** | **29/43** |
 
 ## Từng việc
 
@@ -92,9 +92,9 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 2E.1 | K-means, chuẩn hóa, PCA, silhouette và đối chiếu scikit-learn | Xong | 2026-12-23 | P43; 6 ca khớp scikit-learn 1.9.1. PCA 300×1280 mất 1,5 s, silhouette O(n²): 2E.2, 2E.3 phải chia nhỏ |
-| 2E.2 | Nhận ảnh và bảng số, lấy đặc trưng bằng MobileNet | Chưa | | Phần bảng số xong 2026-12-23 (P44). Phần ảnh hết chờ: nhận ảnh 2D.1 (`chung/nhan-anh.ts`, P52) và MobileNet 2D.2 (`ml/dac-trung.ts`, P53) đã xong; khi làm nhớ chia nhỏ PCA (300×1280 mất 1,5 s), thêm loại `anh` vào gói P46, nghiệm thu lại 9.4 tiêu chí 2 và luồng 2b |
+| 2E.2 | Nhận ảnh và bảng số, lấy đặc trưng bằng MobileNet | Xong | 2026-12-24 | P44 (bảng số), P55 (ảnh). Ảnh tổng hợp 3 màu chia đúng 3 nhóm với MobileNet thật; chưa thử bộ ảnh quả thật, chưa bấm tay trang test, chưa đo 500 ảnh trên máy yếu |
 | 2E.3 | Trả tâm từng vòng, gợi ý K, chia lại, đặt tên nhóm, xếp mẫu mới | Xong | 2026-12-23 | P45; trên bảng số. Chưa kiểm: bấm tay trên trình duyệt, hoạt ảnh thật (giao diện thật), ảnh chờ 2E.2 |
-| 2E.4 | Xuất/nhập và nghiệm thu mục 9.4 | Xong | 2026-12-23 | P46; nghiệm thu 9.4 trên bảng số: tiêu chí 1, 3 (thư viện), 4 Đạt; tiêu chí 2 (ảnh 3 loại quả) và luồng 2b chờ phần ảnh 2E.2. Chưa kiểm: bấm tay trên trình duyệt |
+| 2E.4 | Xuất/nhập và nghiệm thu mục 9.4 | Xong | 2026-12-23 | P46; nghiệm thu 9.4 trên bảng số: tiêu chí 1, 3 (thư viện), 4 Đạt; tiêu chí 2 Đạt với ảnh tổng hợp 3 màu (2E.2, chưa thử ảnh quả thật), luồng 2b qua `nhanNhieuTepAnh` (P52). Chưa kiểm: bấm tay trên trình duyệt |
 
 ### 2F. Nghe
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | 2E.2 (ảnh) | chiaNhomAnh, goiYKAnh, xepAnhMoi qua MobileNet (P53), module loại anh, gói khai MobileNet; review subagent sửa 3 điểm; P55 | 903 + 16 qua | 3.2 |
 | 2026-12-24 | 2D.3 | (Hoàng) lớp và ảnh, `huanLuyenNhin`, `nhinThu` có ngưỡng, `batDauNhinThu` tối đa 10 khung/giây không chồng lượt; trang test 3 bước; bấm tay đạt; review subagent: khiLoi sau dung, lỗi lạ bỏ lượt mãi; P54 | 890 + 16 qua; bấm tay đạt | 2D.4 |
 | 2026-12-24 | 2D.2 | (Hoàng) `rutDacTrungAnh`: MobileNet mỗi ảnh một lần, lô 4, chuyển backend chạy lại, quên khi Kết thúc; trang test phát mô hình nền; bấm tay đạt; review subagent: lỗi giao diện không làm hỏng backend, test đếm tensor; P53 | 848 + 16 qua | 2D.3 |
 | 2026-12-24 | 2D.1 | (Hoàng) nhận ảnh: định dạng theo byte đầu, chặn ảnh khổng lồ trước giải mã, cắt vuông, thu 224 bằng TS, webcam; review subagent: file không đọc được, camera bấm 2 lần; P52 | 825 + 16 qua; bấm tay đạt | 2D.2 |
