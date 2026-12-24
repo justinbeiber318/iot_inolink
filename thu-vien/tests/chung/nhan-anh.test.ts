@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { docKichThuocAnh, type VungCat } from '../../src/chung/anh.js';
 import { CAU_HINH } from '../../src/chung/cau-hinh.js';
 import { LoiHuanLuyenMay } from '../../src/chung/loi.js';
 import {
+  loiCamera,
   nhanKhungHinh,
   nhanNhieuTepAnh,
   nhanTepAnh,
@@ -284,5 +285,50 @@ describe('nhanNhieuTepAnh: nhận nhiều ảnh, bỏ ảnh lỗi và báo tên 
   it('quy tắc 3: lỗi lạ (không phải ảnh hỏng) không bị nuốt', async () => {
     const gia = taoMoiTruongGia({ veLoi: new TypeError('lỗi lạ') });
     await expect(nhanNhieuTepAnh([tep(anhPng(9, 9), 'a.png')], { moiTruong: gia.moiTruong })).rejects.toThrow(TypeError);
+  });
+});
+
+describe('loiCamera: bị từ chối quyền hay không có camera vẫn dùng được bằng cách tải ảnh (luồng 2a)', () => {
+  const coCamera = () => vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: () => Promise.resolve() } });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('luồng 2a: từ chối quyền thì chỉ cách cấp lại quyền và nhắc tải ảnh', () => {
+    coCamera();
+    for (const ten of ['NotAllowedError', 'PermissionDeniedError']) {
+      const loi = loiCamera(new DOMException('Permission denied by user', ten));
+      expect(loi.ma).toBe('UC-H2');
+      expect(loi.thongBao).toMatch(/ổ khóa/);
+      expect(loi.thongBao).toMatch(/tải ảnh lên/);
+    }
+  });
+
+  it('luồng 2a: trang không được phép dùng camera (nhúng trong trang khác) thì không bảo bấm ổ khóa', () => {
+    coCamera();
+    const loi = loiCamera(new DOMException('x', 'SecurityError'));
+    expect(loi.ma).toBe('UC-H2');
+    expect(loi.thongBao).not.toMatch(/ổ khóa/);
+    expect(loi.thongBao).toMatch(/báo thầy cô/);
+    expect(loi.thongBao).toMatch(/tải ảnh lên/);
+  });
+
+  it('luồng 2a: máy không có camera, camera đang bị ứng dụng khác dùng, lỗi lạ', () => {
+    coCamera();
+    expect(loiCamera(new DOMException('x', 'NotFoundError')).thongBao).toMatch(/Không tìm thấy camera/);
+    expect(loiCamera(new DOMException('x', 'OverconstrainedError')).thongBao).toMatch(/Không tìm thấy camera/);
+    expect(loiCamera(new DOMException('x', 'NotReadableError')).thongBao).toMatch(/ứng dụng khác/);
+    const la = loiCamera(new Error('chi tiết nội bộ của trình duyệt'));
+    expect(la.ma).toBe('UC-H2');
+    expect(la.thongBao).not.toContain('chi tiết nội bộ');
+    expect(la.thongBao).toMatch(/tải ảnh lên/);
+    expect(loiCamera(null).ma).toBe('UC-H2');
+  });
+
+  it('NFR-08: trang không có HTTPS (không có mediaDevices) thì báo cần https, vẫn tải ảnh được', () => {
+    vi.stubGlobal('navigator', {});
+    const loi = loiCamera(new TypeError("Cannot read properties of undefined (reading 'getUserMedia')"));
+    expect(loi.ma).toBe('NFR-08');
+    expect(loi.thongBao).toMatch(/https/);
   });
 });

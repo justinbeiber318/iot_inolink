@@ -22,7 +22,7 @@
         <button data-trang="trang-gia">Module giả (trọn vòng)</button>
         <button data-trang="trang-tu-choi">Tự chơi</button>
         <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
-        <button data-trang="trang-nhin">Nhìn: ảnh và đặc trưng</button>
+        <button data-trang="trang-nhin">Nhìn</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
 
@@ -317,7 +317,7 @@
           <div id="doc-ds-lop"></div>
         </section>
         <section id="trang-nhin" class="trang an">
-          <h1>Dạy máy nhìn: ảnh và đặc trưng</h1>
+          <h1>Dạy máy nhìn</h1>
           <p class="ghi-chu">Ảnh cắt vuông ở giữa, thu về 224×224 (BR-H03). Nhận JPEG, PNG, WebP tối đa 10 MB (BR-H04); ảnh lỗi bị bỏ kèm tên file.</p>
           <div class="hai-cot">
             <div class="the">
@@ -354,6 +354,34 @@
           </div>
           <div id="kq-nhin" class="ket-qua"></div>
           <div id="nhin-ds-anh" class="luoi-anh"></div>
+          <div class="the">
+            <h2>Dạy máy nhìn (2D.3)</h2>
+            <h3>Bước 1. Tạo lớp và thêm ảnh</h3>
+            <p class="ghi-chu">Cần ít nhất 2 lớp, mỗi lớp ít nhất 8 ảnh. Thêm ảnh ngay trong khung của từng lớp: chọn nhiều ảnh một lúc, hoặc chụp webcam.</p>
+            <div class="hang">
+              <input id="nhin-ten-lop" placeholder="Tên lớp, ví dụ: Mèo" />
+              <button id="nhin-them-lop" class="chinh">Thêm lớp</button>
+              <span id="nhin-tien-do-lop" class="ghi-chu"></span>
+            </div>
+            <div id="nhin-ds-lop"></div>
+            <h3>Bước 2. Huấn luyện</h3>
+            <div class="hang">
+              <button id="nhin-huan-luyen" class="chinh">Huấn luyện</button>
+              <button id="nhin-dung-hoc">Dừng</button>
+              <span id="nhin-tien-do-hoc" class="ghi-chu"></span>
+            </div>
+            <h3>Bước 3. Nhìn thử</h3>
+            <div class="hang">
+              <label>Chọn ảnh để nhìn thử <input type="file" id="nhin-tep-thu" multiple accept="image/*" /></label>
+              <button id="nhin-thu-webcam" class="chinh">Nhìn thử bằng webcam</button>
+              <label>Ngưỡng tin cậy (%) <input id="nhin-nguong" type="number" min="0" max="100" value="80" /></label>
+            </div>
+            <div class="hang">
+              <video id="nhin-video-thu" class="video-nho" muted playsinline></video>
+              <div id="nhin-ket-qua-truc-tiep" class="ket-qua-lon"></div>
+            </div>
+          </div>
+          <div id="kq-nhin-lop" class="ket-qua"></div>
         </section>
       </main>
     </div>

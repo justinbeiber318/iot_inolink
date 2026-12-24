@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433), và phần ảnh của 2E.2: nhận ảnh bằng `chung/nhan-anh.ts` (P52), rút đặc trưng bằng `rutDacTrungAnh` của `ml/dac-trung.ts` (P53), `baseModel` `mobilenet-v2-1.0-224`. Hoàng làm 2D.3 (quản lý lớp và ảnh, huấn luyện bằng `ml/bo-phan-loai.ts`, nhìn thử 10 khung mỗi giây, tự lưu ảnh để tải lại trang không mất).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E.1, 2E.3, 2E.4 xong, 2E.2 phần bảng số xong, 3.1 backend xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.2 nối thư viện với backend (backend chạy `uvicorn app.main:tao_app_tu_moi_truong --factory`, PostgreSQL test là container `hlm-pg-test` cổng 55433), và phần ảnh của 2E.2: nhận ảnh bằng `chung/nhan-anh.ts` (P52), rút đặc trưng bằng `rutDacTrungAnh` của `ml/dac-trung.ts` (P53), `baseModel` `mobilenet-v2-1.0-224`. Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -20,12 +20,12 @@
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
 | 2C. Đọc | 5/5 |
-| 2D. Nhìn | 2/4 |
+| 2D. Nhìn | 3/4 |
 | 2E. Chia nhóm | 3/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 1/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **27/43** |
+| **Tổng** | **28/43** |
 
 ## Từng việc
 
@@ -84,7 +84,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Xong | 2026-12-24 | P52. `chung/anh.ts`, `chung/nhan-anh.ts` (dùng chung Chia nhóm). Anh Hoàng bấm tay trên Chrome/Edge đạt hết (JPEG, PNG, WebP, file lỗi, ảnh xoay, webcam, từ chối camera vẫn tải ảnh). Chưa kiểm: Firefox, Safari, máy yếu |
 | 2D.2 | MobileNet rút đặc trưng, dùng chung với Chia nhóm | Xong | 2026-12-24 | P53. `ml/dac-trung.ts` `rutDacTrungAnh` (mỗi ảnh một lần, lô 4, quên khi Kết thúc). Test chạy MobileNet thật trên WASM; anh Hoàng bấm tay trên trang test đạt. Chưa kiểm: GPU thật (WebGPU, WebGL), máy yếu |
-| 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Chưa | |  |
+| 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Xong | 2026-12-24 | P54. `modules/nhin/du-lieu.ts`, `nhin-thu.ts`, `loiCamera`. Test 300 khung liên tục không tăng tensor (MobileNet thật, WASM); anh Hoàng bấm tay trên trang test đạt (học 100%, webcam 9,8 khung/giây). Chưa kiểm: GPU thật, camera thật chạy đủ 10 phút, Firefox, Safari, máy yếu |
 | 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Chưa | |  |
 
 ### 2E. Chia nhóm
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | 2D.3 | (Hoàng) lớp và ảnh, `huanLuyenNhin`, `nhinThu` có ngưỡng, `batDauNhinThu` tối đa 10 khung/giây không chồng lượt; trang test 3 bước; bấm tay đạt; review subagent: khiLoi sau dung, lỗi lạ bỏ lượt mãi; P54 | 890 + 16 qua; bấm tay đạt | 2D.4 |
 | 2026-12-24 | 2D.2 | (Hoàng) `rutDacTrungAnh`: MobileNet mỗi ảnh một lần, lô 4, chuyển backend chạy lại, quên khi Kết thúc; trang test phát mô hình nền; bấm tay đạt; review subagent: lỗi giao diện không làm hỏng backend, test đếm tensor; P53 | 848 + 16 qua | 2D.3 |
 | 2026-12-24 | 2D.1 | (Hoàng) nhận ảnh: định dạng theo byte đầu, chặn ảnh khổng lồ trước giải mã, cắt vuông, thu 224 bằng TS, webcam; review subagent: file không đọc được, camera bấm 2 lần; P52 | 825 + 16 qua; bấm tay đạt | 2D.2 |
 | 2026-12-23 | 2C.5 | (Hoàng) moduleDoc, lưu và nạp trọng số an toàn (không dựng mạng theo file), doc.json kèm từ điển; nghiệm thu V.4; review subagent: sửa bài tự xuất không mở lại được; P51 | 775 + 16 qua | 2D.1 |
