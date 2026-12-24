@@ -531,10 +531,11 @@ async function ketThucBai(): Promise<string> {
   // dong() giải phóng mô hình ngay; xóa bài trên máy luôn, không chờ module trả luồng.
   const choModuleTraLuong = phienGia.dong();
   const choDocTraLuong = xoaHetDoc();
-  xoaHetNhin();
+  const choNhinTraLuong = xoaHetNhin();
   await kho?.ketThuc();
   await choModuleTraLuong;
   await choDocTraLuong;
+  await choNhinTraLuong;
   capNhatNhanKho();
   return 'Đã dừng huấn luyện, giải phóng mô hình và xóa bài trên máy';
 }

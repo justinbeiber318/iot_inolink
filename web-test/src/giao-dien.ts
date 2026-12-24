@@ -69,15 +69,18 @@ export function ghiLoi(o: HTMLElement, loi: unknown): void {
 
 /** Gắn việc cho nút; lỗi của việc hiện ở ô kết quả, không làm trang dừng. */
 export function khiBam(id: string, ketQua: HTMLElement, viec: () => Promise<unknown>): void {
-  lay(id).addEventListener('click', () => {
-    // Promise.resolve().then(viec): bắt cả lỗi viec ném đồng bộ lẫn lỗi lúc hiện kết quả.
-    Promise.resolve()
-      .then(viec)
-      .then((giaTri) => {
-        if (giaTri !== undefined) ghiKetQua(ketQua, giaTri);
-      })
-      .catch((loi: unknown) => ghiLoi(ketQua, loi));
-  });
+  lay(id).addEventListener('click', () => chay(ketQua, viec));
+}
+
+/** Chạy một việc và hiện kết quả hay lỗi ở ô kết quả; dùng cho nút hay ô chọn file tạo lúc chạy. */
+export function chay(ketQua: HTMLElement, viec: () => Promise<unknown>): void {
+  // Promise.resolve().then(viec): bắt cả lỗi viec ném đồng bộ lẫn lỗi lúc hiện kết quả.
+  Promise.resolve()
+    .then(viec)
+    .then((giaTri) => {
+      if (giaTri !== undefined) ghiKetQua(ketQua, giaTri);
+    })
+    .catch((loi: unknown) => ghiLoi(ketQua, loi));
 }
 
 /** Nhãn tròn nhỏ: xám, xanh, đỏ hoặc vàng. */

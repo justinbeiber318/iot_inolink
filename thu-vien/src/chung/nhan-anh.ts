@@ -193,3 +193,51 @@ export async function nhanNhieuTepAnh(
   }
   return { anh, loi, daDung: tuyChon.tinHieuDung?.aborted ?? false };
 }
+
+const LOI_CAMERA_BI_CHAN = new Set(['NotAllowedError', 'PermissionDeniedError']);
+const LOI_KHONG_CO_CAMERA = new Set(['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError', 'ConstraintNotSatisfiedError']);
+const LOI_CAMERA_BAN = new Set(['NotReadableError', 'TrackStartError', 'AbortError']);
+
+/**
+ * Luồng 2a: đổi lỗi của `navigator.mediaDevices.getUserMedia` (web thật tự gọi) thành câu học sinh hiểu,
+ * chỉ cách cấp lại quyền, và luôn nhắc vẫn tải ảnh lên được. Mã `UC-H2`; trang không có HTTPS (không có
+ * `mediaDevices`) thì `NFR-08`. Câu báo không chép lời lỗi gốc của trình duyệt.
+ */
+export function loiCamera(loi: unknown): LoiHuanLuyenMay {
+  const ten = typeof loi === 'object' && loi !== null && 'name' in loi && typeof loi.name === 'string' ? loi.name : '';
+  const coMediaDevices =
+    typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
+  if (!coMediaDevices) {
+    return new LoiHuanLuyenMay({
+      ma: 'NFR-08',
+      thongBao: 'Trang chưa mở bằng địa chỉ https:// nên trình duyệt không cho dùng camera. Bạn vẫn tải ảnh lên được.',
+    });
+  }
+  if (LOI_CAMERA_BI_CHAN.has(ten)) {
+    return new LoiHuanLuyenMay({
+      ma: 'UC-H2',
+      thongBao:
+        'Máy chưa được phép dùng camera. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, chọn Cho phép ở mục Camera, rồi tải lại trang. Trong lúc đó bạn vẫn tải ảnh lên được.',
+    });
+  }
+  if (ten === 'SecurityError') {
+    // Trang bị nhúng trong trang khác không cho camera, hay trình duyệt chặn theo chính sách: bấm ổ khóa không giúp được.
+    return new LoiHuanLuyenMay({
+      ma: 'UC-H2',
+      thongBao: 'Trang này đang không được phép dùng camera. Hãy báo thầy cô. Trong lúc đó bạn vẫn tải ảnh lên được.',
+    });
+  }
+  if (LOI_KHONG_CO_CAMERA.has(ten)) {
+    return new LoiHuanLuyenMay({
+      ma: 'UC-H2',
+      thongBao: 'Không tìm thấy camera trên máy này. Bạn vẫn tải ảnh lên được.',
+    });
+  }
+  if (LOI_CAMERA_BAN.has(ten)) {
+    return new LoiHuanLuyenMay({
+      ma: 'UC-H2',
+      thongBao: 'Camera đang bị ứng dụng khác dùng (Zoom, Teams…). Tắt ứng dụng đó rồi thử lại, hoặc tải ảnh lên.',
+    });
+  }
+  return new LoiHuanLuyenMay({ ma: 'UC-H2', thongBao: 'Không bật được camera. Bạn vẫn tải ảnh lên được.' });
+}
