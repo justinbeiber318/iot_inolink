@@ -81,6 +81,7 @@ export const CAU_HINH = dongBang({
     canhAnhToiDa: 16_384, // P52: đọc trong đầu file trước khi giải mã, chặn ảnh khai kích thước khổng lồ
     soDiemAnhToiDa: 50_000_000, // P52: ảnh điện thoại 48 MP vẫn qua; giải mã ra tối đa khoảng 200 MB
     canhVeToiDa: 896, // P52: trình duyệt vẽ phần cắt tối đa 896×896 (4 × 224), phần còn lại thu nhỏ bằng TypeScript
+    loRutDacTrung: 4, // P53: MobileNet chạy 4 ảnh một lô (WASM khoảng 130 ms), nhả luồng giữa các lô
   },
   doc: {
     soLopToiThieu: 2, // BR-V01

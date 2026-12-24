@@ -22,7 +22,7 @@
         <button data-trang="trang-gia">Module giả (trọn vòng)</button>
         <button data-trang="trang-tu-choi">Tự chơi</button>
         <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
-        <button data-trang="trang-nhin">Nhìn: nhận ảnh</button>
+        <button data-trang="trang-nhin">Nhìn: ảnh và đặc trưng</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
 
@@ -317,7 +317,7 @@
           <div id="doc-ds-lop"></div>
         </section>
         <section id="trang-nhin" class="trang an">
-          <h1>Dạy máy nhìn: nhận ảnh</h1>
+          <h1>Dạy máy nhìn: ảnh và đặc trưng</h1>
           <p class="ghi-chu">Ảnh cắt vuông ở giữa, thu về 224×224 (BR-H03). Nhận JPEG, PNG, WebP tối đa 10 MB (BR-H04); ảnh lỗi bị bỏ kèm tên file.</p>
           <div class="hai-cot">
             <div class="the">
@@ -337,6 +337,16 @@
                 <button id="nhin-tat-camera">Tắt camera</button>
               </div>
               <video id="nhin-video" class="video-nho" muted playsinline></video>
+            </div>
+          </div>
+          <div class="the">
+            <h2>Đặc trưng MobileNet (2D.2)</h2>
+            <p class="ghi-chu">Mỗi ảnh thành 1.280 số. Ảnh đã rút thì lần sau không chạy lại. "Giống ảnh đầu" cao khi hai ảnh cùng loại vật.</p>
+            <div class="hang">
+              <button id="nhin-nap-mobilenet">Nạp MobileNet</button>
+              <button id="nhin-rut-dac-trung" class="chinh">Rút đặc trưng</button>
+              <button id="nhin-dung-dt">Dừng</button>
+              <span id="nhin-tien-do-dt" class="ghi-chu"></span>
             </div>
           </div>
           <div class="hang">

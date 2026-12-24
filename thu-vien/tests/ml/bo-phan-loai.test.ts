@@ -4,7 +4,7 @@ import { CAU_HINH } from '../../src/chung/cau-hinh.js';
 import { LoiHuanLuyenMay } from '../../src/chung/loi.js';
 import type { TienTrien } from '../../src/chung/khuon-module.js';
 import { taoNgauNhien } from '../../src/chung/ngau-nhien.js';
-import { datLaiLopMl, khoiDongBackend, thongTinBoNho, type TenBackend } from '../../src/ml/backend.js';
+import { backendDangDung, datLaiLopMl, khoiDongBackend, thongTinBoNho, type TenBackend } from '../../src/ml/backend.js';
 import {
   duDoanBoPhanLoai,
   giaiPhongBoPhanLoai,
@@ -131,6 +131,32 @@ describe('UC-V3: huấn luyện và dự đoán', () => {
     const kq = await huanLuyenBoPhanLoai(duLieuMau(), tuyChon({ thamSo: { soEpoch: 4 }, nhuongLuot }));
     giaiPhongBoPhanLoai(kq.boPhanLoai);
     expect(nhuongLuot.mock.calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('NFR-02: hàm báo tiến độ của giao diện ném lỗi không bị coi là backend hỏng', async () => {
+    const kq = await huanLuyenBoPhanLoai(
+      duLieuMau(),
+      tuyChon({
+        thamSo: { soEpoch: 3 },
+        khiTienTrien: () => {
+          throw new TypeError('giao diện thiếu phần tử');
+        },
+      }),
+    );
+    giaiPhongBoPhanLoai(kq.boPhanLoai);
+    expect(kq.backend).toBe('wasm');
+    expect(backendDangDung()).toBe('wasm');
+  });
+
+  it('NFR-02: hàm nhả luồng ném lỗi thì báo NOI-BO, không làm hỏng backend', async () => {
+    const loi = await loiCua(
+      huanLuyenBoPhanLoai(
+        duLieuMau(),
+        tuyChon({ thamSo: { soEpoch: 3 }, nhuongLuot: () => Promise.reject(new TypeError('lỗi lạ')) }),
+      ),
+    );
+    expect(loi.ma).toBe('NOI-BO');
+    expect(backendDangDung()).toBe('wasm');
   });
 
   it('dự đoán nhiều hơn một lô (loDuDoan) vẫn trả đủ, đúng thứ tự', async () => {
