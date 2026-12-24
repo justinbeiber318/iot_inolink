@@ -37,6 +37,7 @@ import {
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
 import { khoiTaoDoc, xoaHetDoc } from './doc.js';
+import { khoiTaoNhin, xoaHetNhin } from './nhin.js';
 import { khoiTaoTuChoi } from './tu-choi.js';
 
 // ---------- Menu: mỗi lần hiện một trang ----------
@@ -530,6 +531,7 @@ async function ketThucBai(): Promise<string> {
   // dong() giải phóng mô hình ngay; xóa bài trên máy luôn, không chờ module trả luồng.
   const choModuleTraLuong = phienGia.dong();
   const choDocTraLuong = xoaHetDoc();
+  xoaHetNhin();
   await kho?.ketThuc();
   await choModuleTraLuong;
   await choDocTraLuong;
@@ -542,3 +544,6 @@ khoiTaoTuChoi();
 
 // ---------- 7. Đọc: dữ liệu câu ----------
 khoiTaoDoc();
+
+// ---------- 8. Nhìn: nhận ảnh ----------
+khoiTaoNhin();

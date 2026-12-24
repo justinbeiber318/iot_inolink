@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -40,7 +40,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K), nhom.ts (tên nhóm, mẫu mới), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
-│   │   │   ├── nhin/                anh.ts (nhận ảnh, khung webcam, cắt 224), index.ts
+│   │   │   ├── nhin/                module.ts, index.ts (nhận ảnh dùng chung/anh.ts, nhan-anh.ts)
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), module.ts (khuôn, xuất nhập), index.ts
 │   │   └── chung/
 │   │       ├── khuon-module.ts      interface ModuleChucNang
@@ -51,6 +51,8 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │       ├── ngau-nhien.ts        bộ sinh số có hạt giống (mulberry32)
 │   │       ├── doc-so.ts            đọc ô thành số, số mơ hồ (P29), dùng chung Dự đoán và Chia nhóm
 │   │       ├── doc-bang.ts          đọc .xlsx, .xls, .csv cho Dự đoán và Đọc (P20, P28, P29)
+│   │       ├── anh.ts               ảnh: đọc định dạng, kích thước trong đầu file, cắt vuông, thu về 224×224 (thuần TS, P52)
+│   │       ├── nhan-anh.ts          nhận ảnh tải lên và khung webcam bằng trình duyệt, dùng chung Nhìn và Chia nhóm (P52)
 │   │       ├── hlm/                 ghi.ts (xuất), doc.ts (nhập, chống zip bomb), manifest.ts (Zod),
 │   │       │                        ten-tep.ts, phien-ban.ts (chuyển bản cũ), muc-luc.ts (mục lục, CRC-32),
 │   │       │                        bao-loi.ts, index.ts

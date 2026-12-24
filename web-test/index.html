@@ -22,6 +22,7 @@
         <button data-trang="trang-gia">Module giả (trọn vòng)</button>
         <button data-trang="trang-tu-choi">Tự chơi</button>
         <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
+        <button data-trang="trang-nhin">Nhìn: nhận ảnh</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
 
@@ -314,6 +315,35 @@
           </div>
           <div id="kq-doc" class="ket-qua"></div>
           <div id="doc-ds-lop"></div>
+        </section>
+        <section id="trang-nhin" class="trang an">
+          <h1>Dạy máy nhìn: nhận ảnh</h1>
+          <p class="ghi-chu">Ảnh cắt vuông ở giữa, thu về 224×224 (BR-H03). Nhận JPEG, PNG, WebP tối đa 10 MB (BR-H04); ảnh lỗi bị bỏ kèm tên file.</p>
+          <div class="hai-cot">
+            <div class="the">
+              <h2>Tải ảnh</h2>
+              <div class="hang">
+                <input type="file" id="nhin-tep" multiple />
+                <button id="nhin-doc-tep" class="chinh">Đọc ảnh</button>
+                <button id="nhin-dung">Dừng</button>
+                <span id="nhin-tien-do" class="ghi-chu"></span>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Webcam</h2>
+              <div class="hang">
+                <button id="nhin-bat-camera">Bật camera</button>
+                <button id="nhin-chup" class="chinh">Chụp</button>
+                <button id="nhin-tat-camera">Tắt camera</button>
+              </div>
+              <video id="nhin-video" class="video-nho" muted playsinline></video>
+            </div>
+          </div>
+          <div class="hang">
+            <button id="nhin-xoa-het">Xóa hết</button>
+          </div>
+          <div id="kq-nhin" class="ket-qua"></div>
+          <div id="nhin-ds-anh" class="luoi-anh"></div>
         </section>
       </main>
     </div>
