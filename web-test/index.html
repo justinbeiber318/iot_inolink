@@ -454,7 +454,7 @@
             <div id="nghe-ds-loi"></div>
             <p class="ghi-chu">
               Huấn luyện (2F.3, P64): mỗi mẫu qua YAMNet một lần (lần học sau không chạy lại mẫu cũ), rồi học bộ phân loại
-              chung. Bấm Dừng thì giữ mô hình cũ. Nghe thử làm ở 2F.4.
+              chung. Bấm Dừng thì giữ mô hình cũ.
             </p>
             <div class="hang">
               <button id="nghe-huan-luyen">Huấn luyện</button>
@@ -462,6 +462,21 @@
               <span id="nghe-tien-do-hoc" class="ghi-chu"></span>
             </div>
             <div id="kq-nghe-hoc" class="ket-qua"></div>
+          </div>
+          <div class="the">
+            <h2>Bước 3. Nghe thử</h2>
+            <p class="ghi-chu">
+              Nghe thử liên tục (2F.4, P65): cần bật micro ở Bước 0 và đã huấn luyện. Mỗi nửa giây máy nghe 1 giây tiếng gần nhất. Lớp
+              đứng đầu đạt ngưỡng thì báo "Máy nghe thấy …", chưa đạt thì "Máy chưa chắc chắn". Phòng im lặng thì phải ra Tiếng ồn nền.
+              Có thể chọn file âm thanh để nghe thử từng giây.
+            </p>
+            <div class="hang">
+              <label>Ngưỡng tin cậy (%) <input type="number" id="nghe-nguong" min="0" max="100" step="5" value="80" /></label>
+              <button id="nghe-bat-nghe-thu">Bật nghe thử</button>
+              <label>Nghe thử file <input type="file" id="nghe-tep-thu" accept="audio/*" /></label>
+            </div>
+            <div id="nghe-ket-qua-thu" class="ket-qua"></div>
+            <div id="kq-nghe-thu" class="ket-qua"></div>
           </div>
         </section>
 

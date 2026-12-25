@@ -78,6 +78,7 @@ export const CAU_HINH = dongBang({
     soKenhToiDa: 8, // P61
     choMicroToiDaMs: 3_000, // P61: quá 1 giây cộng chừng này mà micro chưa gửi đủ tiếng thì báo lỗi
     tongMauToiDa: 500, // P62: mỗi mẫu 16.000 số thực khoảng 64 KB, 500 mẫu khoảng 32 MB
+    buocNgheThuMs: 500, // P65: nghe thử liên tục 2 lần mỗi giây, mỗi lần 1 giây tiếng gần nhất
     loRutDacTrung: 1, // P64: YAMNet nhận từng mẫu (WASM khoảng 25 ms một mẫu), nhả luồng sau mỗi mẫu
   },
   nhin: {
