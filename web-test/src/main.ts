@@ -651,4 +651,13 @@ khoiTaoTuChoi();
 khoiTaoDoc();
 
 // ---------- 8. Nhìn: nhận ảnh ----------
-khoiTaoNhin();
+khoiTaoNhin({
+  khoHienTai: () => kho,
+  moKhoNeuChua: async () => {
+    kho ??= await moKho(lay<HTMLInputElement>('vung').value);
+    capNhatNhanKho();
+    return kho;
+  },
+  capNhatNhan: capNhatNhanKho,
+  sauKhiXuat: (url, banSuaLucXuat) => sauKhiXuat(url, false, banSuaLucXuat, 'nhin'),
+});

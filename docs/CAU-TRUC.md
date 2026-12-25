@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3), `module.ts`, `luu-tam.ts` (việc 2D.4) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -21,7 +21,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   └── ba/                          BA gốc tách theo mục, không sửa
 │
 ├── package.json                     npm workspaces: dev (web-test), build (chỉ thu-vien), typecheck/lint/test/check (cả hai), e2e (Playwright)
-├── .github/workflows/ci.yml         CI (P59): check + build, Playwright 4 trình duyệt, pytest backend với PostgreSQL 17
+├── .github/workflows/ci.yml         CI (P60): check + build, Playwright 4 trình duyệt, pytest backend với PostgreSQL 17
 ├── thu-vien/                        PHẦN CHÍNH: học máy, chạy trong trình duyệt
 │   ├── package.json
 │   ├── eslint.config.js             luật kiến trúc, có danh sách CAC_MODULE
@@ -41,7 +41,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K, cả ảnh qua MobileNet), nhom.ts (tên nhóm, mẫu mới, ảnh mới), module.ts (khuôn, xuất nhập bảng và ảnh), index.ts
 │   │   │   ├── nghe/                thu-am.ts, cat-mau.ts, index.ts
-│   │   │   ├── nhin/                du-lieu.ts (lớp, ảnh, kiểm tra), nhin-thu.ts (huấn luyện, nhìn thử, vòng webcam), module.ts (khuôn, xuất nhập, 2D.4), index.ts
+│   │   │   ├── nhin/                du-lieu.ts (lớp, ảnh, kiểm tra), nhin-thu.ts (huấn luyện, nhìn thử, vòng webcam), module.ts (khuôn, xuất nhập kèm tiền xử lý), luu-tam.ts (tự lưu ảnh vào kho trên máy), index.ts
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), module.ts (khuôn, xuất nhập), index.ts
 │   │   └── chung/
 │   │       ├── khuon-module.ts      interface ModuleChucNang
@@ -85,10 +85,10 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
 │   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
-│   │                                file .wasm của TF.js ở /tfjs-wasm/ (P59), proxy /api/luu-bai tới backend gắn khóa API
+│   │                                file .wasm của TF.js ở /tfjs-wasm/ (P60), proxy /api/luu-bai tới backend gắn khóa API
 │   │                                phía Node (P56), cấu hình Vitest
 │   ├── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
-│   ├── playwright.config.ts         4 trình duyệt (chrome, edge, firefox, webkit), Vite riêng ở cổng 5199 (P59)
+│   ├── playwright.config.ts         4 trình duyệt (chrome, edge, firefox, webkit), Vite riêng ở cổng 5199 (P60)
 │   └── e2e/                         test bấm trang trên trình duyệt thật; chung.ts tự chặn console.error, request ra ngoài
 ├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
 ├── may-chu/                         cụm máy chủ (P57): docker-compose.yml, nginx/templates/default.conf.template,

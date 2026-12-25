@@ -21,3 +21,5 @@ export {
   type TuyChonHuanLuyenNhin,
   type TuyChonNhinThuLienTuc,
 } from './nhin-thu.js';
+export { moduleNhin, TIEN_XU_LY_ANH, type DuLieuModuleNhin } from './module.js';
+export { KHOA_LOP_NHIN, taoBoTuLuuNhin, TIEN_TO_ANH_NHIN, type BoTuLuuNhin, type KetQuaKhoiPhucNhin } from './luu-tam.js';

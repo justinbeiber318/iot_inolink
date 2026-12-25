@@ -1,4 +1,4 @@
-# CI (4.2, P59): kiểm kiểu, lint, test, build thư viện; Playwright trên Chrome, Edge, Firefox, WebKit (NFR-01);
+# CI (4.2, P60): kiểm kiểu, lint, test, build thư viện; Playwright trên Chrome, Edge, Firefox, WebKit (NFR-01);
 # test backend với PostgreSQL 17. Action ghim theo SHA commit, ghi bản bên cạnh; nâng bản thì đổi cả hai.
 name: CI
 

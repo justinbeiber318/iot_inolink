@@ -382,7 +382,14 @@
           <div id="kq-nhin" class="ket-qua"></div>
           <div id="nhin-ds-anh" class="luoi-anh"></div>
           <div class="the">
-            <h2>Dạy máy nhìn (2D.3)</h2>
+            <h2>Dạy máy nhìn (2D.3, 2D.4)</h2>
+            <h3>Bước 0. Tự lưu ảnh trên máy (không bắt buộc)</h3>
+            <p class="ghi-chu">Bấm một trong hai nút thì mỗi lần thêm, xóa ảnh hay lớp đều tự lưu vào kho trên máy. Tải lại trang rồi bấm "Lấy lại ảnh bài cũ" để lấy lại ảnh.</p>
+            <div class="hang">
+              <button id="nhin-bat-dau-luu">Bắt đầu bài Nhìn mới (tự lưu)</button>
+              <button id="nhin-lay-lai">Lấy lại ảnh bài cũ</button>
+              <span id="nhin-trang-thai-luu" class="ghi-chu">Chưa tự lưu</span>
+            </div>
             <h3>Bước 1. Tạo lớp và thêm ảnh</h3>
             <p class="ghi-chu">Cần ít nhất 2 lớp, mỗi lớp ít nhất 8 ảnh. Thêm ảnh ngay trong khung của từng lớp: chọn nhiều ảnh một lúc, hoặc chụp webcam.</p>
             <div class="hang">
@@ -406,6 +413,12 @@
             <div class="hang">
               <video id="nhin-video-thu" class="video-nho" muted playsinline></video>
               <div id="nhin-ket-qua-truc-tiep" class="ket-qua-lon"></div>
+            </div>
+            <h3>Bước 4. Xuất, nhập mô hình</h3>
+            <p class="ghi-chu">File chỉ có mô hình và cách xử lý ảnh, không có ảnh của học sinh. Nhập xong thì nhìn thử ở bước 3 được luôn.</p>
+            <div class="hang">
+              <button id="nhin-xuat" class="chinh">Xuất file .hlm</button>
+              <label>Nhập file .hlm <input type="file" id="nhin-nhap" accept=".hlm" /></label>
             </div>
           </div>
           <div id="kq-nhin-lop" class="ket-qua"></div>
