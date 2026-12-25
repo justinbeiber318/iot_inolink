@@ -53,6 +53,13 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
       tanSoLayMau: 16_000,
       doanThuaToiThieuGiay: 0.5,
       nguongTinCay: 0.8,
+      tepAmToiDa: 12 * 1024 * 1024,
+      tepAmNenToiDa: 1024 * 1024,
+      thoiLuongTepToiDaGiay: 60,
+      tanSoGocToiThieu: 8_000,
+      tanSoGocToiDa: 96_000,
+      soKenhToiDa: 8,
+      choMicroToiDaMs: 3_000,
     });
   });
 

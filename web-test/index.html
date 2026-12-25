@@ -23,6 +23,7 @@
         <button data-trang="trang-tu-choi">Tự chơi</button>
         <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
         <button data-trang="trang-nhin">Nhìn</button>
+        <button data-trang="trang-nghe">Nghe</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
 
@@ -420,6 +421,33 @@
             </div>
           </div>
           <div id="kq-nhin-lop" class="ket-qua"></div>
+        </section>
+        <section id="trang-nghe" class="trang an">
+          <h1>Dạy máy nghe</h1>
+          <p class="ghi-chu">Mỗi mẫu 1 giây, đổi về 16 kHz một kênh (BR-N04, BR-N05). File dài cắt thành nhiều mẫu, phần thừa từ 0,5 giây chèn im lặng, ngắn hơn thì bỏ (P11). Nhận WAV tối đa 12 MB; MP3, M4A, OGG, FLAC, WebM tối đa 1 MB; tối đa 60 giây (P60). File lỗi bị bỏ kèm tên file.</p>
+          <div class="hai-cot">
+            <div class="the">
+              <h2>Ghi âm (2F.1)</h2>
+              <div class="hang">
+                <button id="nghe-bat-micro">Bật micro</button>
+                <button id="nghe-ghi">Ghi 1 giây</button>
+                <button id="nghe-dung-ghi">Dừng</button>
+                <progress id="nghe-tien-do" max="1" value="0"></progress>
+              </div>
+            </div>
+            <div class="the">
+              <h2>Tải file âm thanh</h2>
+              <div class="hang">
+                <input type="file" id="nghe-tep" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm" multiple />
+              </div>
+            </div>
+          </div>
+          <div class="the">
+            <h2>Mẫu đã có</h2>
+            <div class="hang"><button id="nghe-xoa-het">Xóa hết</button></div>
+            <div id="kq-nghe" class="ket-qua"></div>
+            <div id="nghe-ds-mau"></div>
+          </div>
         </section>
       </main>
     </div>

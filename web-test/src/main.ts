@@ -44,6 +44,7 @@ import {
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
 import { khoiTaoDoc, xoaHetDoc } from './doc.js';
+import { khoiTaoNghe, xoaHetNghe } from './nghe.js';
 import { khoiTaoNhin, xoaHetNhin } from './nhin.js';
 import { khoiTaoTuChoi } from './tu-choi.js';
 
@@ -617,6 +618,7 @@ async function ketThucBai(): Promise<string> {
   const choModuleTraLuong = phienGia.dong();
   const choDocTraLuong = xoaHetDoc();
   const choNhinTraLuong = xoaHetNhin();
+  xoaHetNghe();
   // Kết quả chia nhóm (tên ảnh, nhóm từng mẫu) là dữ liệu học sinh trong bộ nhớ.
   dungChiaNhom?.abort();
   ketQuaChiaNhom = undefined;
@@ -645,3 +647,6 @@ khoiTaoNhin({
   capNhatNhan: capNhatNhanKho,
   sauKhiXuat: (url, banSuaLucXuat) => sauKhiXuat(url, false, banSuaLucXuat, 'nhin'),
 });
+
+// ---------- 9. Nghe: thu âm ----------
+khoiTaoNghe();
