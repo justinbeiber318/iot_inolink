@@ -71,6 +71,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
       loRutDacTrung: 4,
       tongAnhToiDa: 500,
       soLuotLoiLienToiDa: 50,
+      goiToiDa: 1024 * 1024,
     });
   });
 
