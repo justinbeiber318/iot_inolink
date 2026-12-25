@@ -20,7 +20,8 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
 │
-├── package.json                     npm workspaces: dev (web-test), build (chỉ thu-vien), typecheck/lint/test/check (cả hai)
+├── package.json                     npm workspaces: dev (web-test), build (chỉ thu-vien), typecheck/lint/test/check (cả hai), e2e (Playwright)
+├── .github/workflows/ci.yml         CI (P59): check + build, Playwright 4 trình duyệt, pytest backend với PostgreSQL 17
 ├── thu-vien/                        PHẦN CHÍNH: học máy, chạy trong trình duyệt
 │   ├── package.json
 │   ├── eslint.config.js             luật kiến trúc, có danh sách CAC_MODULE
@@ -84,8 +85,11 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
 │   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
-│   │                                proxy /api/luu-bai tới backend gắn khóa API phía Node (P56), cấu hình Vitest
-│   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
+│   │                                file .wasm của TF.js ở /tfjs-wasm/ (P59), proxy /api/luu-bai tới backend gắn khóa API
+│   │                                phía Node (P56), cấu hình Vitest
+│   ├── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
+│   ├── playwright.config.ts         4 trình duyệt (chrome, edge, firefox, webkit), Vite riêng ở cổng 5199 (P59)
+│   └── e2e/                         test bấm trang trên trình duyệt thật; chung.ts tự chặn console.error, request ra ngoài
 ├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
 ├── may-chu/                         cụm máy chủ (P57): docker-compose.yml, nginx/templates/default.conf.template,
 │                                    .env.example, tao-chung-chi-thu.sh, kiem-tra-cum.sh, web-mau/; .env và chung-chi/ không commit

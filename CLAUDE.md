@@ -60,6 +60,7 @@ Chạy ở gốc repo, sau `npm install`. Cần Node 22.13 trở lên. `npm inst
 | --- | --- | --- |
 | Kiểm tra hết trước khi ghi Xong (kiểu, lint, test, cả `thu-vien` và `web-test`) | `npm run check` | 1.1 |
 | Test (cả hai workspace; riêng một cái: `npm test --workspace thu-vien`) | `npm test` | 1.1 |
+| Test trang test trên Chrome, Edge, Firefox, WebKit (lần đầu: `npx -w web-test playwright install firefox webkit`; một trình duyệt: `cd web-test && npx playwright test --project=firefox`). Không nằm trong `check`; CI chạy cả hai | `npm run e2e` | 4.2 |
 | Kiểm tra kiểu (cả hai workspace) | `npm run typecheck` | 1.1 |
 | Lint cả hai workspace (luật kiến trúc ở `thu-vien/eslint.config.js`, luật I4 và P1 ở `web-test/eslint.config.js`) | `npm run lint` | 1.1 |
 | Build thư viện ra `thu-vien/dist/` | `npm run build` | 1.1 |

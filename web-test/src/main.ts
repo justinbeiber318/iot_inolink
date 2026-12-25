@@ -16,6 +16,7 @@ import {
   docFileHlm,
   goiYK,
   goiYKAnh,
+  kiemTraCauHinhMay,
   LoiHuanLuyenMay,
   moduleChiaNhom,
   moduleDuDoan,
@@ -56,6 +57,21 @@ for (const nut of document.querySelectorAll<HTMLButtonElement>('#menu button[dat
 }
 
 const enc = new TextEncoder();
+
+// ---------- Kiểm tra máy khi mở trang (NFR-05) ----------
+// WASM lấy từ /tfjs-wasm/ của chính trang (quy tắc 7). Mở `/?backend=wasm` để thử như máy không GPU (NFR-01).
+{
+  const chiWasm = new URLSearchParams(location.search).get('backend') === 'wasm';
+  const oCauHinh = lay('cau-hinh-may');
+  kiemTraCauHinhMay({ duongDanWasm: '/tfjs-wasm/', ...(chiWasm ? { thuTu: ['wasm'] as const } : {}) })
+    .then((kq) => {
+      const loi = kq.loi.map((l) => l.thongBao).join(' ');
+      oCauHinh.textContent = kq.duDieuKien ? `Máy chạy được, dùng ${kq.backend ?? '?'}` : `Máy chưa đủ điều kiện: ${loi}`;
+    })
+    .catch((loi: unknown) => {
+      oCauHinh.textContent = `Không kiểm tra được máy: ${loi instanceof Error ? loi.message : String(loi)}`;
+    });
+}
 
 // ---------- 1. Chọn chức năng ----------
 const chonChucNang = lay<HTMLSelectElement>('chuc-nang');
