@@ -173,7 +173,8 @@ describe('moduleChiaNhom với ảnh, xuất nhập (BR-G04, BR-X01, BR-X02)', (
   }, 120_000);
 
   it('BR-X01, BR-X06: gói ảnh mà không khai MobileNet, hoặc sai số chiều, bị từ chối', async () => {
-    const moHinh = await moduleChiaNhom.huanLuyen({ loai: 'anh', anh: boAnh(2), k: 2, hatGiong: 1 }, () => undefined, dungMoi());
+    // Mỗi nhóm đủ 3 ảnh để được xuất (NFR-09).
+    const moHinh = await moduleChiaNhom.huanLuyen({ loai: 'anh', anh: boAnh(3), k: 3, hatGiong: 1 }, () => undefined, dungMoi());
     const goi = await moduleChiaNhom.dongGoiMoHinh(moHinh);
     const g = JSON.parse(new TextDecoder().decode(goi.tep['chia-nhom.json'])) as Record<string, unknown> & { tam: number[][] };
     const tu = (noiDung: unknown, moHinhNen: string | null): GoiMoHinh => ({

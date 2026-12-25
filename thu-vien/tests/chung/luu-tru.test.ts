@@ -97,6 +97,33 @@ describe('P7, BR-S05: vùng khách, học sinh sau không thấy bài học sinh
     expect(await b.cacKhoa()).toEqual([]);
   });
 
+  it('4.5, BR-S05: tab để ở màn hình "có bài cũ" quá 4 giờ rồi bấm Tiếp tục thì không mở bài cũ, xóa luôn', async () => {
+    const m = moi();
+    const a = await m.mo();
+    await a.batDauMoi('nghe');
+    await a.ghi('mau/1', new Uint8Array([1]));
+    a.dong();
+    const b = await m.mo();
+    expect(b.tinhTrang()).toMatchObject({ loai: 'co-bai-cu' });
+    m.troiQua(CAU_HINH.luuTru.vungKhachHetHanGio * GIO + 1);
+    await expect(b.tiepTuc()).rejects.toMatchObject({ ma: 'BR-S05' });
+    expect(b.tinhTrang()).toEqual({ loai: 'trong' });
+    await b.batDauMoi('nghe');
+    expect(await b.cacKhoa()).toEqual([]);
+  });
+
+  it('BR-S05: vùng tài khoản để lâu rồi Tiếp tục vẫn mở được', async () => {
+    const m = moi();
+    const a = await m.mo('tk-1');
+    await a.batDauMoi('nghe');
+    await a.ghi('mau/1', new Uint8Array([1]));
+    a.dong();
+    const b = await m.mo('tk-1');
+    m.troiQua(CAU_HINH.luuTru.vungKhachHetHanGio * GIO + 1);
+    await b.tiepTuc();
+    expect(await b.cacKhoa()).toEqual(['mau/1']);
+  });
+
   it('chưa quá 4 giờ thì vẫn giữ, và mỗi lần ghi tính lại từ đầu', async () => {
     const m = moi();
     const a = await m.mo();

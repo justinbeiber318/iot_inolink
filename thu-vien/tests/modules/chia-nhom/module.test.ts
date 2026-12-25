@@ -112,6 +112,17 @@ describe('BR-G04, BR-X02: xuất nhập mô hình Chia nhóm', () => {
       ),
     ) as Record<string, unknown> & { chuanHoa: Record<string, number[]>; pca: { trungBinh: number[]; thanhPhan: number[][] }; tam: number[][] };
 
+  it('4.5, NFR-09: nhóm chỉ có 1–2 mẫu thì không xuất, vì tâm nhóm lộ đúng số liệu của mẫu đó', async () => {
+    const dong: GiaTriO[][] = [...bangMau().dong.slice(0, 33).map((d) => [...d]), ['Lẻ', 400, 900]];
+    const bang = taoBang(['Tên', 'Chiều cao', 'Cân nặng'], dong);
+    const moHinh = await moduleChiaNhom.huanLuyen({ bang, chon: CHON, k: 4, hatGiong: 4 }, khongBao, dungMoi());
+    const dem = moHinh.tenNhom.map((_, c) => moHinh.nhan.filter((v) => v === c).length);
+    expect(Math.min(...dem)).toBe(1);
+    await expect(moduleChiaNhom.dongGoiMoHinh(moHinh)).rejects.toMatchObject({ ma: 'NFR-09' });
+    // Mô hình đã mở từ file (không còn nhãn từng mẫu) thì xuất lại được.
+    await expect(moduleChiaNhom.dongGoiMoHinh({ ...moHinh, nhan: [] })).resolves.toBeTruthy();
+  });
+
   it('mở được gói hợp lệ', async () => {
     await expect(moduleChiaNhom.moGoiMoHinh(goiTu(await hopLe()))).resolves.toBeTruthy();
   });

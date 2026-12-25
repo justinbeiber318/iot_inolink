@@ -178,13 +178,24 @@ export class KhoBai {
   async tiepTuc(): Promise<void> {
     const csdl = this.#csdl;
     if (csdl === null || this.#thongTin === undefined) throw loiKho('BR-S05', 'Không có bài cũ để làm tiếp.');
+    const hetHan = CAU_HINH.luuTru.vungKhachHetHanGio * GIO;
+    let quaHan = false;
     const moi = await this.#chay(csdl, (c) =>
       docRoiGhi(c, KHOA_THONG_TIN, (tho) => {
         const cu = schemaThongTin.safeParse(tho).data;
         if (cu === undefined) throw loiKho('BR-S05', 'Không có bài cũ để làm tiếp.');
+        // BR-S05: hạn 4 giờ của vùng khách kiểm lại ở đây, không chỉ lúc mở kho (tab có thể để đó nhiều giờ).
+        if (this.vung === VUNG_KHACH && this.bayGio() - cu.suDungLuc > hetHan) {
+          quaHan = true;
+          return { moi: cu, thaoTac: [] };
+        }
         return { moi: { ...cu, suDungLuc: this.bayGio() }, thaoTac: [] };
       }),
     );
+    if (quaHan) {
+      await this.ketThuc();
+      throw loiKho('BR-S05', 'Bài cũ đã quá hạn không dùng nên đã được xóa khỏi máy. Hãy bắt đầu bài mới.');
+    }
     this.#thongTin = moi ?? undefined;
     this.#dangMo = moi !== null;
   }
