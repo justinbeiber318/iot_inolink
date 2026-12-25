@@ -293,7 +293,9 @@ export function khoiTaoNghe(): void {
 
   lay('nghe-them-lop').addEventListener('click', () => {
     const o = lay<HTMLInputElement>('nghe-ten-lop');
-    doi(() => themLopAm(duLieu, o.value));
+    // Đọc tên trước khi xóa ô: `doi` chạy việc ở nhịp sau, lúc đó ô đã trống.
+    const ten = o.value;
+    doi(() => themLopAm(duLieu, ten));
     o.value = '';
   });
 
