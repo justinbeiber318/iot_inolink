@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** chưa có
+- **Việc đang làm:** 2F.3 (Hoàng): YAMNet rút đặc trưng âm, huấn luyện Nghe
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4, 2F.1, 2F.2 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng làm 2F.3: YAMNet `yamnet-v1` rút đặc trưng mỗi mẫu một lần (như `ml/dac-trung.ts` P53), bộ phân loại chung, chạy trên 3 backend. Còn chờ chủ dự án chốt rủi ro file nén dài cố ý (P61). Huy có thể đỡ 2F hoặc 4.x. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
+- **Bước tiếp theo:** Hoàng làm 2F.3: YAMNet `yamnet-v1` rút đặc trưng mỗi mẫu một lần (như `ml/dac-trung.ts` P53), bộ phân loại chung, chạy trên 3 backend. Huy có thể đỡ 2F hoặc 4.x. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -102,7 +102,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 2F.1 | Thu âm, đổi về 16 kHz mono, cắt mẫu 1 giây | Xong | 2026-12-25 | P61. Bấm tay đạt (micro, nhiều file, file hỏng, ngắn, dài, lọc tiếng cao). `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts`; trang test mục Nghe. Chưa kiểm: micro thật, giải mã MP3/M4A/OGG, AudioWorklet và đường lùi ScriptProcessor, Safari. Còn rủi ro file nén dài cố ý (P61, chờ chốt) |
 | 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Xong | 2026-12-25 | P62. Bấm tay đạt (lớp nền, kiểm tra, ghi 8 mẫu, Dừng, tải file, từ chối micro). `modules/nghe/du-lieu.ts`, `loiMicro` trong `thu-am.ts`; trang test mục Nghe theo lớp. Chưa kiểm: từ chối quyền micro trên trình duyệt thật, trang không có https, Safari |
-| 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Chưa | |  |
+| 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Đang làm | |  |
 | 2F.4 | Nghe thử liên tục, ngưỡng tin cậy, 10 phút không rò bộ nhớ | Chưa | |  |
 | 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chưa | |  |
 

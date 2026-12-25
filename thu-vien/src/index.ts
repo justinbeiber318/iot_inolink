@@ -64,6 +64,7 @@ export {
   type AnhDauVao,
   type TuyChonRutDacTrung,
 } from './ml/dac-trung.js';
+export { MO_HINH_NEN_AM, rutDacTrungAm, SO_DAC_TRUNG_AM, tienXuLyAm, type MauAmDauVao } from './ml/dac-trung-am.js';
 export {
   baoCaoLoi,
   LoiHuanLuyenMay,
@@ -245,6 +246,8 @@ export {
   doiTanSo,
   doiTenLopAm,
   ghiMauAm,
+  giaiPhongMoHinhNghe,
+  huanLuyenNghe,
   kiemTraDuLieuNghe,
   laLopNen,
   loiMicro,
@@ -270,9 +273,11 @@ export {
   type DinhDangAm,
   type DoanAm,
   type KetQuaNhanNhieuTepAm,
+  type MoHinhNghe,
   type MoiTruongAm,
   type PhienThuAm,
   type TuyChonGhiMauAm,
+  type TuyChonHuanLuyenNghe,
   type TuyChonNhanNhieuTepAm,
 } from './modules/nghe/index.js';
 export {

@@ -24,7 +24,7 @@ import {
   theHeLopMl,
   type TuyChonChay,
 } from './backend.js';
-import { CAC_MO_HINH_NEN, layMoHinhNen } from './mo-hinh-nen.js';
+import { CAC_MO_HINH_NEN, layMoHinhNen, type MaMoHinhNen } from './mo-hinh-nen.js';
 
 /** Mã mô hình nền của ảnh, ghi vào `baseModel` của file .hlm (P18). */
 export const MO_HINH_NEN_ANH = 'mobilenet-v2-1.0-224';
@@ -73,27 +73,63 @@ export async function rutDacTrungAnh(
       });
     }
   }
+  return rutCoNho(
+    anh.map((a) => a.diem),
+    {
+      boNho: () => daRut,
+      maMoHinh: MO_HINH_NEN_ANH,
+      soDacTrung: SO_DAC_TRUNG_ANH,
+      lo: CAU_HINH.nhin.loRutDacTrung,
+      moTa: 'Đang rút đặc trưng ảnh',
+      chayLo: chayMotLo,
+    },
+    tuyChon,
+  );
+}
+
+/** Cách rút đặc trưng của một loại dữ liệu, cho `rutCoNho`. */
+export interface CachRut<K extends object> {
+  /** Bộ nhớ hiện tại (đổi sang bộ mới khi đặt lại lớp ML). */
+  readonly boNho: () => WeakMap<K, Float32Array>;
+  readonly maMoHinh: MaMoHinhNen;
+  readonly soDacTrung: number;
+  /** Số mẫu mỗi lô; báo tiến độ và nhả luồng sau mỗi lô. */
+  readonly lo: number;
+  readonly moTa: string;
+  /** Chạy một lô, trả số nối liền (`soDacTrung` số mỗi mẫu). Ra sai thì ném lỗi thường (coi backend hỏng). */
+  readonly chayLo: (moHinh: tf.GraphModel, phan: readonly K[]) => Promise<Float32Array>;
+}
+
+/**
+ * Chỉ cho các file khác trong `ml/`: vòng rút đặc trưng chung của ảnh và âm (P53, P64). Đầu vào đã kiểm
+ * trước. Mẫu đã rút thì lấy lại, mẫu trùng chỉ chạy một lần; chạy theo lô trong `chayCoDuPhong`, kiểm Dừng
+ * và Kết thúc trước mỗi lô; chỉ nhớ khi cả lượt xong và lớp ML chưa bị đặt lại. Trả bản sao.
+ */
+export async function rutCoNho<K extends object>(
+  khoa: readonly K[],
+  cach: CachRut<K>,
+  tuyChon: TuyChonRutDacTrung,
+): Promise<Float32Array[]> {
   const { tinHieuDung, khiTienTrien, nhuongLuot = () => Promise.resolve() } = tuyChon;
   if (tinHieuDung !== undefined) nemLoiNeuDaDung(tinHieuDung);
-  const boNho = daRut;
-  // Mảng điểm ảnh trùng nhau (cùng một ảnh đưa hai lần) chỉ chạy một lần.
-  const canRut = [...new Set(anh.map((a) => a.diem).filter((d) => !boNho.has(d)))];
+  const boNho = cach.boNho();
+  // Mẫu trùng nhau (cùng một mảng đưa hai lần) chỉ chạy một lần.
+  const canRut = [...new Set(khoa.filter((k) => !boNho.has(k)))];
   if (canRut.length > 0) {
     const theHeLuc = theHeLopMl();
     const moi = await chayCoDuPhong(async () => {
-      const moHinh = await layMoHinhNen(MO_HINH_NEN_ANH, tinHieuDung === undefined ? {} : { tinHieuDung });
-      const ketQua = new Map<Uint8Array, Float32Array>();
-      const lo = CAU_HINH.nhin.loRutDacTrung;
-      for (let dau = 0; dau < canRut.length; dau += lo) {
+      const moHinh = await layMoHinhNen(cach.maMoHinh, tinHieuDung === undefined ? {} : { tinHieuDung });
+      const ketQua = new Map<K, Float32Array>();
+      for (let dau = 0; dau < canRut.length; dau += cach.lo) {
         if (tinHieuDung !== undefined) nemLoiNeuDaDung(tinHieuDung);
         if (theHeLopMl() !== theHeLuc) throw loiDaDatLai();
-        const phan = canRut.slice(dau, dau + lo);
-        const so = await chayMotLo(moHinh, phan);
-        phan.forEach((d, k) => ketQua.set(d, so.slice(k * SO_DAC_TRUNG_ANH, (k + 1) * SO_DAC_TRUNG_ANH)));
+        const phan = canRut.slice(dau, dau + cach.lo);
+        const so = await cach.chayLo(moHinh, phan);
+        phan.forEach((k, i) => ketQua.set(k, so.slice(i * cach.soDacTrung, (i + 1) * cach.soDacTrung)));
         baoAnToan(khiTienTrien, {
-          buoc: anh.length - canRut.length + dau + phan.length,
-          tongBuoc: anh.length,
-          moTa: 'Đang rút đặc trưng ảnh',
+          buoc: khoa.length - canRut.length + dau + phan.length,
+          tongBuoc: khoa.length,
+          moTa: cach.moTa,
         });
         await nhuongAnToan(nhuongLuot);
       }
@@ -101,10 +137,10 @@ export async function rutDacTrungAnh(
     }, tuyChon);
     if (tinHieuDung !== undefined) nemLoiNeuDaDung(tinHieuDung);
     // Kết thúc giữa chừng: không ghi vào bộ nhớ mới (dữ liệu học sinh phải được quên).
-    if (theHeLopMl() !== theHeLuc || daRut !== boNho) throw loiDaDatLai();
-    for (const [d, so] of moi) boNho.set(d, so);
+    if (theHeLopMl() !== theHeLuc || cach.boNho() !== boNho) throw loiDaDatLai();
+    for (const [k, so] of moi) boNho.set(k, so);
   }
-  return anh.map((a) => (boNho.get(a.diem) as Float32Array).slice());
+  return khoa.map((k) => (boNho.get(k) as Float32Array).slice());
 }
 
 /** Một lô ảnh qua MobileNet. Số không hữu hạn thì ném lỗi thường để `chayCoDuPhong` coi backend là hỏng. */
