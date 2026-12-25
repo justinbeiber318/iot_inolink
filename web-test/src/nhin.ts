@@ -1,11 +1,17 @@
 /**
- * Trang Nhìn của trang test (việc 2D.1, 2D.2, 2D.3): tải nhiều ảnh hoặc chụp webcam, xem ảnh 224×224 thư viện đã cắt,
+ * Trang Nhìn của trang test (việc 2D.1 đến 2D.4): tải nhiều ảnh hoặc chụp webcam, xem ảnh 224×224 thư viện đã cắt,
  * xem ảnh nào bị bỏ và vì sao; nạp MobileNet, rút đặc trưng, xem ảnh nào giống ảnh đầu. Thẻ 2D.3 đi theo 3 bước:
- * tạo lớp và thêm ảnh ngay trong khung từng lớp, huấn luyện (có Dừng, giữ mô hình cũ), nhìn thử ảnh hay webcam. Trang test tự mở camera (thư viện không mở). Tên file hiện bằng textContent.
+ * tạo lớp và thêm ảnh ngay trong khung từng lớp, huấn luyện (có Dừng, giữ mô hình cũ), nhìn thử ảnh hay webcam; tự lưu ảnh vào kho trên máy, xuất và nhập .hlm (2D.4). Trang test tự mở camera (thư viện không mở). Tên file hiện bằng textContent.
  */
 import {
   backendDangDung,
   batDauNhinThu,
+  docFileHlm,
+  moduleNhin,
+  taoBoTuLuuNhin,
+  taoFileHlm,
+  type BoTuLuuNhin,
+  type KhoBai,
   giaiPhongMoHinhNhin,
   huanLuyenNhin,
   kiemTraDuLieuNhin,
@@ -29,7 +35,16 @@ import {
   type AnhVuong,
   type LoiDuLieu,
 } from '@huan-luyen-may/thu-vien';
-import { chay, khiBam, lay, tao } from './giao-dien.js';
+import { chay, docTep, khiBam, lay, taiVe, tao } from './giao-dien.js';
+
+/** Trang Nhìn dùng chung kho bài của trang Kho bài (main.ts). */
+export interface KetNoiKho {
+  khoHienTai(): KhoBai | undefined;
+  /** Mở kho vùng đang gõ ở trang Kho bài nếu chưa mở. */
+  moKhoNeuChua(): Promise<KhoBai>;
+  capNhatNhan(): void;
+  sauKhiXuat(url: string, banSuaLucXuat: number | undefined): Promise<unknown>;
+}
 
 let anhDaNhan: { ten: string; anh: AnhVuong }[] = [];
 let luongCamera: MediaStream | undefined;
@@ -46,6 +61,32 @@ let moHinh: MoHinhNhin | undefined;
 let dungHoc: AbortController | undefined;
 let nhinLienTuc: NhinThuLienTuc | undefined;
 const hatGiong = taoHatGiong();
+/** Có khi học sinh bấm Bắt đầu bài mới hay Lấy lại ảnh (2D.4): mỗi thay đổi lớp, ảnh đều tự lưu. */
+let boLuu: BoTuLuuNhin | undefined;
+let ketNoi: KetNoiKho | undefined;
+
+function ghiTrangThaiLuu(chu: string): void {
+  lay('nhin-trang-thai-luu').textContent = chu;
+}
+
+/** Đổi lớp và ảnh: vẽ lại và tự lưu trên máy (H.4). */
+function datDuLieu(moi: DuLieuNhin): void {
+  duLieu = moi;
+  veLop();
+  const bo = boLuu;
+  if (bo === undefined) return;
+  const soAnh = moi.reduce((n, l) => n + l.anh.length, 0);
+  ghiTrangThaiLuu('Đang lưu…');
+  bo.luu(moi).then(
+    () => {
+      if (boLuu === bo) ghiTrangThaiLuu(`Đã lưu trên máy: ${moi.length} lớp, ${soAnh} ảnh`);
+      ketNoi?.capNhatNhan();
+    },
+    (loi: unknown) => {
+      if (boLuu === bo) ghiTrangThaiLuu(`Chưa lưu được: ${loi instanceof LoiHuanLuyenMay ? `${loi.ma} ${loi.thongBao}` : 'lỗi lạ'}`);
+    },
+  );
+}
 
 function canMoHinh(): MoHinhNhin {
   if (moHinh === undefined) throw new LoiHuanLuyenMay({ ma: 'UC-H4', thongBao: 'Chưa có mô hình: hãy huấn luyện trước.' });
@@ -73,8 +114,7 @@ function veLop(): void {
     const xoa = tao('button', 'Xóa lớp');
     xoa.addEventListener('click', () => {
       const i = duLieu.findIndex((l) => l.ten === lop.ten);
-      if (i >= 0) duLieu = xoaLopAnh(duLieu, i);
-      veLop();
+      if (i >= 0) datDuLieu(xoaLopAnh(duLieu, i));
     });
     const nhanTep = tao('label', 'Thêm ảnh từ máy (chọn được nhiều) ');
     nhanTep.append(chonTep);
@@ -100,8 +140,7 @@ async function themAnhTuTep(tenLop: string, tep: FileList | null): Promise<unkno
   if (lan !== lanXoa) return 'Đã xóa trong lúc đọc ảnh: bỏ kết quả';
   const chiSo = duLieu.findIndex((l) => l.ten === tenLop);
   if (chiSo < 0) return 'Lớp đã bị xóa trong lúc đọc ảnh: bỏ kết quả';
-  duLieu = themAnh(duLieu, chiSo, ket.anh.map((a) => a.anh));
-  veLop();
+  datDuLieu(themAnh(duLieu, chiSo, ket.anh.map((a) => a.anh)));
   return ket.loi.length === 0
     ? `Đã thêm ${ket.anh.length} ảnh vào lớp ${tenLop}`
     : { lop: tenLop, soAnhThem: ket.anh.length, soAnhBo: ket.loi.length, anhBiBo: tomTatLoi(ket.loi) };
@@ -122,8 +161,7 @@ async function chupVaoLop(tenLop: string): Promise<string> {
   lay('nhin-tien-do-lop').textContent = '';
   const chiSo = duLieu.findIndex((l) => l.ten === tenLop);
   if (chiSo < 0) return 'Lớp đã bị xóa trong lúc chụp: bỏ ảnh';
-  duLieu = themAnh(duLieu, chiSo, loat);
-  veLop();
+  datDuLieu(themAnh(duLieu, chiSo, loat));
   return `Đã chụp 8 ảnh vào lớp ${tenLop}`;
 }
 
@@ -233,6 +271,9 @@ function tatCamera(): void {
 /** Xóa ảnh đã nhận, dừng việc đọc ảnh và tắt camera. Gọi khi Kết thúc bài. */
 export async function xoaHetNhin(): Promise<void> {
   lanXoa++;
+  // Bỏ tự lưu trước: kho sắp bị xóa, không ghi gì thêm (BR-S03).
+  boLuu = undefined;
+  ghiTrangThaiLuu('Chưa tự lưu');
   dungDoc?.abort();
   dungRut?.abort();
   dungHoc?.abort();
@@ -246,7 +287,8 @@ export async function xoaHetNhin(): Promise<void> {
   moHinh = undefined;
 }
 
-export function khoiTaoNhin(): void {
+export function khoiTaoNhin(ketNoiKho: KetNoiKho): void {
+  ketNoi = ketNoiKho;
   const kq = lay('kq-nhin');
   veDanhSach();
 
@@ -367,9 +409,8 @@ export function khoiTaoNhin(): void {
 
   khiBam('nhin-them-lop', kqLop, () => {
     const o = lay<HTMLInputElement>('nhin-ten-lop');
-    duLieu = themLopAnh(duLieu, o.value);
+    datDuLieu(themLopAnh(duLieu, o.value));
     o.value = '';
-    veLop();
     return Promise.resolve(`Đã thêm lớp ${duLieu.at(-1)!.ten}. Giờ thêm ảnh trong khung của lớp đó.`);
   });
 
@@ -473,5 +514,66 @@ export function khoiTaoNhin(): void {
     });
     ganNhanNutWebcam();
     return 'Đang nhìn thử bằng webcam. Bấm nút lần nữa để dừng.';
+  });
+
+  // ---------- 2D.4: tự lưu ảnh trên máy, xuất, nhập ----------
+  khiBam('nhin-bat-dau-luu', kqLop, async () => {
+    const lan = lanXoa;
+    const kho = await ketNoiKho.moKhoNeuChua();
+    await kho.batDauMoi('nhin');
+    if (lan !== lanXoa) return 'Đã Kết thúc trong lúc mở kho: không tự lưu';
+    boLuu = taoBoTuLuuNhin(kho);
+    datDuLieu(duLieu); // ảnh đang có trên trang được lưu luôn
+    ketNoiKho.capNhatNhan();
+    return 'Đã bắt đầu bài Nhìn mới trên máy. Từ giờ thêm, xóa ảnh hay lớp đều tự lưu.';
+  });
+
+  khiBam('nhin-lay-lai', kqLop, async () => {
+    const lan = lanXoa;
+    const kho = await ketNoiKho.moKhoNeuChua();
+    if (kho.tinhTrang().loai === 'co-bai-cu') await kho.tiepTuc();
+    const bo = taoBoTuLuuNhin(kho);
+    const ket = await bo.khoiPhuc();
+    if (lan !== lanXoa) return 'Đã Kết thúc trong lúc lấy lại ảnh: bỏ kết quả';
+    boLuu = bo;
+    duLieu = ket.duLieu;
+    veLop();
+    const soAnh = ket.duLieu.reduce((n, l) => n + l.anh.length, 0);
+    ghiTrangThaiLuu(`Đã lấy lại từ máy: ${ket.duLieu.length} lớp, ${soAnh} ảnh`);
+    ketNoiKho.capNhatNhan();
+    return { soLop: ket.duLieu.length, soAnh, soAnhHong: ket.soAnhHong };
+  });
+
+  khiBam('nhin-xuat', kqLop, async () => {
+    const m = canMoHinh();
+    const kho = ketNoiKho.khoHienTai();
+    const banSuaLucXuat = kho?.tinhTrang().loai === 'dang-mo' ? kho.banSua() : undefined;
+    const file = await taoFileHlm({ chucNang: 'nhin', goi: await moduleNhin.dongGoiMoHinh(m) });
+    const url = taiVe(file, 'bai-nhin.hlm');
+    return { kichThuocByte: file.length, tenLop: m.tenLop, khoBai: await ketNoiKho.sauKhiXuat(url, banSuaLucXuat) };
+  });
+
+  const tepNhap = lay<HTMLInputElement>('nhin-nhap');
+  tepNhap.addEventListener('change', () => {
+    chay(kqLop, async () => {
+      if (tepNhap.files?.length !== 1) return undefined;
+      const lan = lanXoa;
+      const { duLieu: noiDung } = await docTep(tepNhap);
+      const ket = await docFileHlm(noiDung, { chucNang: 'nhin' });
+      const moi = await moduleNhin.moGoiMoHinh(ket.goi);
+      await dungNhinLienTuc();
+      // Kết thúc trong lúc nhập: bỏ mô hình mới (quy tắc 6).
+      if (lan !== lanXoa) {
+        moduleNhin.giaiPhong(moi);
+        return 'Đã Kết thúc trong lúc nhập: bỏ mô hình';
+      }
+      // Lượt học đang chạy (kể cả đã học xong, đang chờ dừng nhìn thử) không được thay mô hình vừa nhập.
+      dungHoc?.abort();
+      dungHoc = undefined;
+      if (moHinh !== undefined) giaiPhongMoHinhNhin(moHinh);
+      moHinh = moi;
+      lay('nhin-tien-do-hoc').textContent = `Đã nhập mô hình ${moi.tenLop.join(', ')}. Sang bước 3 để nhìn thử.`;
+      return { tenLop: moi.tenLop, doChinhXac: moi.doChinhXac, coMau: ket.manifest.hasSamples };
+    });
   });
 }
