@@ -60,6 +60,7 @@ describe('P16: mọi con số mặc định nằm trong một file, đúng BA v�
       tanSoGocToiDa: 96_000,
       soKenhToiDa: 8,
       choMicroToiDaMs: 3_000,
+      tongMauToiDa: 500,
     });
   });
 

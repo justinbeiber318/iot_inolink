@@ -77,6 +77,7 @@ export const CAU_HINH = dongBang({
     tanSoGocToiDa: 96_000, // P61
     soKenhToiDa: 8, // P61
     choMicroToiDaMs: 3_000, // P61: quá 1 giây cộng chừng này mà micro chưa gửi đủ tiếng thì báo lỗi
+    tongMauToiDa: 500, // P62: mỗi mẫu 16.000 số thực khoảng 64 KB, 500 mẫu khoảng 32 MB
   },
   nhin: {
     soLopToiThieu: 2, // BR-H01

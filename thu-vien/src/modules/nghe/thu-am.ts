@@ -248,8 +248,44 @@ function loiDung(): LoiHuanLuyenMay {
   return new LoiHuanLuyenMay({ ma: 'DA-DUNG', thongBao: 'Đã dừng ghi âm.' });
 }
 
-function loiMicro(thongBao: string): LoiHuanLuyenMay {
+function loiGhiAm(thongBao: string): LoiHuanLuyenMay {
   return new LoiHuanLuyenMay({ ma: 'UC-N2', thongBao });
+}
+
+const LOI_MICRO_BI_CHAN = new Set(['NotAllowedError', 'PermissionDeniedError']);
+const LOI_KHONG_CO_MICRO = new Set(['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError', 'ConstraintNotSatisfiedError']);
+const LOI_MICRO_BAN = new Set(['NotReadableError', 'TrackStartError', 'AbortError']);
+const VAN_TAI_FILE = 'Bạn vẫn tải file âm thanh lên được.';
+
+/**
+ * Luồng 3a: đổi lỗi của `navigator.mediaDevices.getUserMedia` (web thật tự gọi) thành câu học sinh hiểu,
+ * chỉ cách cấp lại quyền, và luôn nhắc vẫn tải file âm thanh lên được. Mã `UC-N2`; trang không có HTTPS
+ * (không có `mediaDevices`) thì `NFR-08`. Câu báo không chép lời lỗi gốc của trình duyệt. Như `loiCamera` (P52).
+ */
+export function loiMicro(loi: unknown): LoiHuanLuyenMay {
+  const ten = typeof loi === 'object' && loi !== null && 'name' in loi && typeof loi.name === 'string' ? loi.name : '';
+  const coMediaDevices =
+    typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function';
+  if (!coMediaDevices) {
+    return new LoiHuanLuyenMay({
+      ma: 'NFR-08',
+      thongBao: `Trang chưa mở bằng địa chỉ https:// nên trình duyệt không cho dùng micro. ${VAN_TAI_FILE}`,
+    });
+  }
+  if (LOI_MICRO_BI_CHAN.has(ten)) {
+    return loiGhiAm(
+      'Máy chưa được phép dùng micro. Bấm biểu tượng ổ khóa cạnh địa chỉ trang, chọn Cho phép ở mục Micro, rồi tải lại trang. Trong lúc đó bạn vẫn tải file âm thanh lên được.',
+    );
+  }
+  if (ten === 'SecurityError') {
+    // Trang bị nhúng trong trang khác không cho micro, hay trình duyệt chặn theo chính sách: bấm ổ khóa không giúp được.
+    return loiGhiAm(`Trang này đang không được phép dùng micro. Hãy báo thầy cô. ${VAN_TAI_FILE}`);
+  }
+  if (LOI_KHONG_CO_MICRO.has(ten)) return loiGhiAm(`Không tìm thấy micro trên máy này. ${VAN_TAI_FILE}`);
+  if (LOI_MICRO_BAN.has(ten)) {
+    return loiGhiAm('Micro đang bị ứng dụng khác dùng (Zoom, Teams…). Tắt ứng dụng đó rồi thử lại, hoặc tải file âm thanh lên.');
+  }
+  return loiGhiAm(`Không bật được micro. ${VAN_TAI_FILE}`);
 }
 
 interface HanChot {
@@ -264,7 +300,7 @@ function taoHanChot(ms: number, dung: AbortSignal | undefined): HanChot {
   const thua = new Promise<never>((_giai, tc) => (tuChoi = tc));
   thua.catch(() => {}); // chưa ai chờ thì không thành lỗi không bắt
   const hen = setTimeout(() => {
-    tuChoi(loiMicro('Micro không gửi tiếng về. Kiểm tra micro đã cắm và không bị tắt tiếng, rồi ghi lại.'));
+    tuChoi(loiGhiAm('Micro không gửi tiếng về. Kiểm tra micro đã cắm và không bị tắt tiếng, rồi ghi lại.'));
   }, ms);
   const khiDung = (): void => tuChoi(loiDung());
   dung?.addEventListener('abort', khiDung, { once: true });
@@ -326,12 +362,12 @@ export async function ghiMauAm(luong: MediaStream, tuyChon: TuyChonGhiMauAm = {}
         return p;
       },
       () => {
-        throw loiMicro('Không ghi âm được từ micro. Hãy thử lại, hoặc tải file âm thanh lên.');
+        throw loiGhiAm('Không ghi âm được từ micro. Hãy thử lại, hoặc tải file âm thanh lên.');
       },
     );
     const p = await han.cho(mo);
     if (dung?.aborted) throw loiDung();
-    if (!tanSoHopLe(p.tanSo)) throw loiMicro('Micro này không dùng được. Hãy chọn micro khác, hoặc tải file âm thanh lên.');
+    if (!tanSoHopLe(p.tanSo)) throw loiGhiAm('Micro này không dùng được. Hãy chọn micro khác, hoặc tải file âm thanh lên.');
     tanSo = p.tanSo;
     canDiem = tanSo * doDaiMauGiay;
     // Khối đến trước khi biết tần số: cắt bớt phần dư.

@@ -1,16 +1,33 @@
 /**
- * Trang Nghe của trang test (việc 2F.1): bật micro, ghi mẫu 1 giây, tải nhiều file âm thanh, xem mỗi mẫu đã đổi
- * về 16 kHz một kênh (hình sóng âm, nghe lại), xem file nào bị bỏ và vì sao. Trang test tự mở micro (thư viện
- * không mở). Tên file hiện bằng textContent.
+ * Trang Nghe của trang test (việc 2F.1, 2F.2): bật micro (từ chối quyền thì hiện câu của `loiMicro`), lớp
+ * "Tiếng ồn nền" có sẵn không xóa được, thêm lớp, ghi mẫu 1 giây hay 8 mẫu liền, tải nhiều file vào từng lớp,
+ * xem hình sóng và nghe lại mẫu 16 kHz, kiểm tra dữ liệu trước khi huấn luyện. Trang test tự mở micro (thư viện
+ * không mở). Tên lớp và tên file hiện bằng textContent.
  */
-import { ghiMauAm, nhanNhieuTepAm, songAm, type DoanAm } from '@huan-luyen-may/thu-vien';
+import {
+  doiTenLopAm,
+  ghiMauAm,
+  kiemTraDuLieuNghe,
+  laLopNen,
+  loiMicro,
+  nhanNhieuTepAm,
+  songAm,
+  taoDuLieuNghe,
+  themLopAm,
+  themMauAm,
+  xoaHetMauLop,
+  xoaLopAm,
+  xoaMauAm,
+  type DuLieuNghe,
+} from '@huan-luyen-may/thu-vien';
 import { chay, lay, tao } from './giao-dien.js';
 
 const TAN_SO_MAU = 16_000;
-const SO_COT_SONG = 200;
-const CAO_SONG = 40;
+const SO_COT_SONG = 160;
+const CAO_SONG = 36;
+const SO_MAU_GHI_LIEN = 8;
 
-let mau: { nguon: string; mau: DoanAm }[] = [];
+let duLieu: DuLieuNghe = taoDuLieuNghe();
 let luongMicro: MediaStream | undefined;
 let dungGhi: AbortController | undefined;
 let dungDoc: AbortController | undefined;
@@ -20,9 +37,12 @@ let lanXoa = 0;
 /** Tăng mỗi lần tắt micro: lời xin quyền micro về sau đó thì tắt luồng ngay. */
 let lanMicro = 0;
 
+function ketQua(): HTMLElement {
+  return lay('kq-nghe');
+}
+
 function capNhatNutMicro(): void {
   lay<HTMLButtonElement>('nghe-bat-micro').textContent = luongMicro ? 'Tắt micro' : 'Bật micro';
-  lay<HTMLButtonElement>('nghe-ghi').disabled = luongMicro === undefined;
 }
 
 function tatMicro(): void {
@@ -56,98 +76,185 @@ function ngheLai(diem: Float32Array): void {
   nguon.start();
 }
 
-function veDanhSach(): void {
-  const o = lay('nghe-ds-mau');
-  o.replaceChildren();
-  o.append(tao('p', `${mau.length} mẫu, mỗi mẫu ${TAN_SO_MAU} điểm (1 giây, 16 kHz, một kênh).`));
-  mau.forEach((m, i) => {
-    const hang = tao('div', undefined, { class: 'hang' });
-    const nutNghe = tao('button', 'Nghe lại');
-    nutNghe.addEventListener('click', () => ngheLai(m.mau.diem));
-    const nutXoa = tao('button', 'Xóa');
-    nutXoa.addEventListener('click', () => {
-      mau = mau.filter((x) => x !== m);
-      veDanhSach();
-    });
-    hang.append(tao('span', `#${i + 1} ${m.nguon} (${m.mau.diem.length} điểm)`), veSong(m.mau.diem), nutNghe, nutXoa);
-    o.append(hang);
+/**
+ * Đổi dữ liệu rồi vẽ lại. Lỗi của thư viện (tên trùng, xóa lớp nền…) hiện ở ô kết quả. Dừng lượt ghi, lượt đọc
+ * file đang chạy trước, để mẫu không vào nhầm lớp sau khi đổi tên hay xóa.
+ */
+function doi(viec: () => DuLieuNghe): void {
+  dungGhi?.abort();
+  dungDoc?.abort();
+  chay(ketQua(), () => {
+    duLieu = viec();
+    veLop();
+    return Promise.resolve(undefined);
   });
 }
 
-/** Kết thúc hay Xóa hết: dừng ghi, tắt micro, bỏ mọi mẫu (tiếng của học sinh) khỏi bộ nhớ. */
+/** Ghi `soMau` mẫu 1 giây liền nhau vào lớp có tên `ten` (tìm lại theo tên vì danh sách có thể đổi). */
+function ghiVaoLop(ten: string, soMau: number): void {
+  chay(ketQua(), async () => {
+    if (!luongMicro) throw new Error('Bấm Bật micro trước (Bước 0).');
+    dungGhi?.abort();
+    const dung = new AbortController();
+    dungGhi = dung;
+    const lan = lanXoa;
+    const tienDo = lay<HTMLProgressElement>('nghe-tien-do');
+    const luong = luongMicro;
+    try {
+      for (let k = 0; k < soMau; k++) {
+        lay('nghe-trang-thai-ghi').textContent = `Đang ghi mẫu ${k + 1}/${soMau} cho lớp ${ten}…`;
+        tienDo.value = 0;
+        const m = await ghiMauAm(luong, { tinHieuDung: dung.signal, khiTienTrien: (t) => (tienDo.value = t) });
+        if (lan !== lanXoa || dung.signal.aborted) return undefined;
+        const chiSo = duLieu.findIndex((l) => l.ten === ten);
+        if (chiSo < 0) return 'Lớp đã bị xóa trong lúc ghi';
+        duLieu = themMauAm(duLieu, chiSo, [m]);
+        veLop();
+      }
+      return `Đã ghi ${soMau} mẫu vào lớp ${ten}.`;
+    } finally {
+      // Dừng, lỗi hay xong đều xóa dòng trạng thái; lượt ghi mới đã thay chỗ thì để lượt đó tự lo.
+      if (dungGhi === dung) {
+        lay('nghe-trang-thai-ghi').textContent = '';
+        tienDo.value = 0;
+      }
+    }
+  });
+}
+
+function taiVaoLop(ten: string, tep: File[]): void {
+  chay(ketQua(), async () => {
+    dungDoc?.abort();
+    const dung = new AbortController();
+    dungDoc = dung;
+    const lan = lanXoa;
+    const kq = await nhanNhieuTepAm(tep, { tinHieuDung: dung.signal });
+    if (lan !== lanXoa) return undefined;
+    const chiSo = duLieu.findIndex((l) => l.ten === ten);
+    if (chiSo < 0) return 'Lớp đã bị xóa trong lúc đọc file';
+    duLieu = themMauAm(
+      duLieu,
+      chiSo,
+      kq.mau.map((m) => m.mau),
+    );
+    veLop();
+    return { lop: ten, soFile: tep.length, soMauMoi: kq.mau.length, fileBiBo: kq.loi, daDung: kq.daDung };
+  });
+}
+
+function veLop(): void {
+  const o = lay('nghe-ds-lop');
+  o.replaceChildren();
+  const tong = duLieu.reduce((n, l) => n + l.mau.length, 0);
+  o.append(tao('p', `${duLieu.length} lớp, ${tong} mẫu. Mỗi mẫu ${TAN_SO_MAU} điểm (1 giây, 16 kHz, một kênh).`));
+  duLieu.forEach((lop, i) => {
+    const khung = tao('div', undefined, { class: 'the' });
+    const nen = laLopNen(lop.ten);
+    khung.append(tao('h3', `${lop.ten} (${lop.mau.length} mẫu)${nen ? ', lớp nền: không xóa, không đổi tên được' : ''}`));
+
+    const hang = tao('div', undefined, { class: 'hang' });
+    const nutGhi = tao('button', 'Ghi 1 giây');
+    nutGhi.addEventListener('click', () => ghiVaoLop(lop.ten, 1));
+    const nutGhi8 = tao('button', `Ghi ${SO_MAU_GHI_LIEN} mẫu liền`);
+    nutGhi8.addEventListener('click', () => ghiVaoLop(lop.ten, SO_MAU_GHI_LIEN));
+    const oTep = tao('input', undefined, { type: 'file', accept: 'audio/*,.wav,.mp3,.m4a,.ogg,.flac,.webm', multiple: '' });
+    oTep.addEventListener('change', () => {
+      const tep = [...(oTep.files ?? [])];
+      oTep.value = '';
+      if (tep.length > 0) taiVaoLop(lop.ten, tep);
+    });
+    const oTen = tao('input', undefined, { type: 'text', placeholder: 'Tên mới', size: '10' });
+    const nutDoiTen = tao('button', 'Đổi tên');
+    nutDoiTen.addEventListener('click', () => doi(() => doiTenLopAm(duLieu, i, oTen.value)));
+    const nutXoaMau = tao('button', 'Xóa hết mẫu');
+    nutXoaMau.addEventListener('click', () => doi(() => xoaHetMauLop(duLieu, i)));
+    const nutXoaLop = tao('button', 'Xóa lớp');
+    nutXoaLop.addEventListener('click', () => doi(() => xoaLopAm(duLieu, i)));
+    hang.append(nutGhi, nutGhi8, oTep, oTen, nutDoiTen, nutXoaMau, nutXoaLop);
+    khung.append(hang);
+
+    const dsMau = tao('div', undefined, { class: 'hang' });
+    lop.mau.forEach((m, j) => {
+      const o1 = tao('span', undefined, { class: 'hang' });
+      const nutNghe = tao('button', '▶');
+      nutNghe.title = 'Nghe lại';
+      nutNghe.addEventListener('click', () => ngheLai(m.diem));
+      const nutXoa = tao('button', '✕');
+      nutXoa.title = 'Xóa mẫu';
+      nutXoa.addEventListener('click', () => doi(() => xoaMauAm(duLieu, i, j)));
+      o1.append(tao('span', `#${j + 1}`), veSong(m.diem), nutNghe, nutXoa);
+      dsMau.append(o1);
+    });
+    khung.append(dsMau);
+    o.append(khung);
+  });
+}
+
+/** Kết thúc hay Xóa hết: dừng ghi, tắt micro, về dữ liệu mới (chỉ lớp nền), bỏ mọi tiếng khỏi bộ nhớ. */
 export function xoaHetNghe(): void {
   lanXoa++;
   dungGhi?.abort();
   dungDoc?.abort();
   tatMicro();
-  mau = [];
+  duLieu = taoDuLieuNghe();
   void nguCanhPhat?.close().catch(() => {});
   nguCanhPhat = undefined;
   lay<HTMLProgressElement>('nghe-tien-do').value = 0;
-  veDanhSach();
+  lay('nghe-trang-thai-ghi').textContent = '';
+  lay('nghe-ds-loi').replaceChildren();
+  veLop();
 }
 
 export function khoiTaoNghe(): void {
-  const ketQua = lay('kq-nghe');
-  const tienDo = lay<HTMLProgressElement>('nghe-tien-do');
-
   lay('nghe-bat-micro').addEventListener('click', () => {
     if (luongMicro) {
       dungGhi?.abort();
       tatMicro();
       return;
     }
-    chay(ketQua, async () => {
+    chay(ketQua(), async () => {
       const lan = ++lanMicro;
-      const luong = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let luong: MediaStream;
+      try {
+        // Trang không có HTTPS thì không có mediaDevices: lỗi TypeError, loiMicro báo NFR-08.
+        luong = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (loi) {
+        throw loiMicro(loi);
+      }
       if (lan !== lanMicro) {
         for (const r of luong.getTracks()) r.stop();
         return 'Đã tắt micro trước khi bật xong';
       }
       luongMicro = luong;
       capNhatNutMicro();
-      return 'Micro đã bật. Bấm "Ghi 1 giây".';
+      return 'Micro đã bật. Bấm "Ghi 1 giây" hay "Ghi 8 mẫu liền" ở lớp muốn ghi.';
     });
   });
 
-  lay('nghe-ghi').addEventListener('click', () => {
-    chay(ketQua, async () => {
-      if (!luongMicro) throw new Error('Bấm Bật micro trước.');
-      dungGhi?.abort();
-      const dung = new AbortController();
-      dungGhi = dung;
-      const lan = lanXoa;
-      tienDo.value = 0;
-      const m = await ghiMauAm(luongMicro, { tinHieuDung: dung.signal, khiTienTrien: (t) => (tienDo.value = t) });
-      if (lan !== lanXoa) return undefined;
-      mau.push({ nguon: 'micro', mau: m });
-      veDanhSach();
-      return `Đã ghi 1 mẫu. Tổng ${mau.length} mẫu.`;
-    });
+  lay('nghe-dung-ghi').addEventListener('click', () => {
+    dungGhi?.abort();
+    dungDoc?.abort();
   });
 
-  lay('nghe-dung-ghi').addEventListener('click', () => dungGhi?.abort());
+  lay('nghe-them-lop').addEventListener('click', () => {
+    const o = lay<HTMLInputElement>('nghe-ten-lop');
+    doi(() => themLopAm(duLieu, o.value));
+    o.value = '';
+  });
 
-  const oTep = lay<HTMLInputElement>('nghe-tep');
-  oTep.addEventListener('change', () => {
-    const tep = [...(oTep.files ?? [])];
-    oTep.value = '';
-    if (tep.length === 0) return;
-    chay(ketQua, async () => {
-      dungDoc?.abort();
-      const dung = new AbortController();
-      dungDoc = dung;
-      const lan = lanXoa;
-      const kq = await nhanNhieuTepAm(tep, { tinHieuDung: dung.signal });
-      if (lan !== lanXoa) return undefined;
-      for (const m of kq.mau) mau.push({ nguon: m.tenTep, mau: m.mau });
-      veDanhSach();
-      return { soFile: tep.length, soMauMoi: kq.mau.length, fileBiBo: kq.loi, daDung: kq.daDung };
-    });
+  lay('nghe-kiem-tra').addEventListener('click', () => {
+    const loi = kiemTraDuLieuNghe(duLieu);
+    const o = lay('nghe-ds-loi');
+    o.replaceChildren(
+      loi.length === 0 ? tao('p', 'Dữ liệu đủ để huấn luyện (huấn luyện làm ở 2F.3).') : tao('p', `${loi.length} lỗi:`),
+    );
+    const ds = tao('ul');
+    for (const l of loi) ds.append(tao('li', `${l.ma}: ${l.thongBao}`));
+    o.append(ds);
   });
 
   lay('nghe-xoa-het').addEventListener('click', () => xoaHetNghe());
 
   capNhatNutMicro();
-  veDanhSach();
+  veLop();
 }
