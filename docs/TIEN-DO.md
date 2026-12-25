@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** không (Huy). Hoàng: 2D.4
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy đã xong mọi việc phần B, còn 1.7 chờ kiểm tay; có thể đỡ Hoàng phần 2F hoặc 4.x. Khi xong 2F, 2D.4, 4.2, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`. Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
+- **Bước tiếp theo:** Huy đã xong mọi việc phần B; có thể đỡ Hoàng phần 2F hoặc 4.x. Khi xong 2F, 2D.4, 4.2, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`. Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -16,7 +16,7 @@
 | Phần | Xong |
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
-| Giai đoạn 1. Nền móng của thư viện | 6/7 |
+| Giai đoạn 1. Nền móng của thư viện | 7/7 |
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
 | 2C. Đọc | 5/5 |
@@ -25,7 +25,7 @@
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 3/3 |
 | Giai đoạn 4. Bàn giao | 2/5 |
-| **Tổng** | **33/43** |
+| **Tổng** | **34/43** |
 
 ## Từng việc
 
@@ -47,7 +47,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Xong | 2026-12-23 | Hoàng. P39. Chưa kiểm: bấm tay trên trình duyệt thật (ô "Thử không đơ trang" ở trang Module giả), tab chạy nền, máy yếu |
-| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chờ kiểm tay | | Code, test, review xong. Cần chạy `npm run dev`, mở http://localhost:5173, bấm qua 5 mục (nhất là mục 5: module giả chạy trọn vòng) trên Chrome |
+| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Xong | 2026-12-25 | Bấm bằng Chrome headless qua CDP: kho, .hlm, bảng và cây, module giả trọn vòng (dừng, xuất, nhập, Kết thúc rồi mở lại trống), việc nặng; 0 lỗi console, 0 request ra ngoài. Chưa kiểm: Edge, Firefox, chuột tay |
 
 ### 2A. Tự chơi
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 1.7 | Bấm thử trang test bằng Chrome headless (CDP): 5 mục chạy được, module giả trọn vòng, Kết thúc rồi mở lại trống; 0 lỗi console, 0 request ngoài | 935 + 16 qua (không đổi) | đỡ 2F/4.x |
 | 2026-12-25 | 4.5 | security-audit phần lõi: 4 phát hiện đã sửa (csv nhị phân, vùng nén chồng, tiepTuc quá hạn, nhóm dưới 3 mẫu không xuất); P58 | 935 + 16 qua | 1.7 kiểm tay |
 | 2026-12-25 | 4.4 | docs/RA-SOAT-NFR.md: 15 NFR, 11 Đạt, 1 Ngoài phạm vi (Sentry, P15), 3 Chưa kiểm được (trình duyệt, máy thật); không Chưa đạt | 925 + 16 qua; backend 94 | 4.5 |
 | 2026-12-25 | 3.3 | may-chu/: compose PostgreSQL + backend + Nginx 1.30 HTTPS, proxy gắn khóa, log không mã bài, giới hạn ghi, chặn đĩa đầy; kiem-tra-cum 13/13; P57 | backend 94 qua; thu-vien 925 + 16 (không đổi) | 4.4 |
