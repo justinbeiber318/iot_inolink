@@ -25,6 +25,7 @@
         <button data-trang="trang-tu-choi">Tự chơi</button>
         <button data-trang="trang-doc">Đọc: dữ liệu câu</button>
         <button data-trang="trang-nhin">Nhìn</button>
+        <button data-trang="trang-do-may">Đo máy (4.3)</button>
         <button data-trang="trang-nghe">Nghe</button>
         <p class="ghi-chu">Chỉ để bấm thử thư viện. Không phải giao diện thật, không đưa lên bản thật.</p>
       </nav>
@@ -462,6 +463,17 @@
             </div>
             <div id="kq-nghe-hoc" class="ket-qua"></div>
           </div>
+        </section>
+
+        <section id="trang-do-may" class="trang an">
+          <h1>Đo máy (4.3)</h1>
+          <p class="ghi-chu">Chạy mỗi chức năng một lần với dữ liệu tự sinh cỡ một lớp học, đo thời gian và lúc trang đứng lâu nhất.
+            Mở <code>/?backend=wasm</code> để đo như máy không GPU. Chép kết quả vào docs/THU-MAY-THAT.md.</p>
+          <div class="the">
+            <div class="hang"><button id="do-may" class="chinh">Đo hết</button></div>
+            <pre id="chu-do-may" class="ghi-chu">Chưa đo.</pre>
+          </div>
+          <div id="kq-do-may" class="ket-qua"></div>
         </section>
       </main>
     </div>

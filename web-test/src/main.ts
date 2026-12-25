@@ -45,6 +45,7 @@ import {
 import { docTep, ghiKetQua, khiBam, lay, nhan, tao, taiVe } from './giao-dien.js';
 import { moduleGia, type MoHinhGia } from './module-gia.js';
 import { khoiTaoDoc, xoaHetDoc } from './doc.js';
+import { khoiTaoDoMay } from './do-may.js';
 import { khoiTaoNghe, xoaHetNghe } from './nghe.js';
 import { khoiTaoNhin, xoaHetNhin } from './nhin.js';
 import { khoiTaoTuChoi } from './tu-choi.js';
@@ -651,6 +652,9 @@ khoiTaoTuChoi();
 
 // ---------- 7. Đọc: dữ liệu câu ----------
 khoiTaoDoc();
+
+// ---------- 9. Đo máy (4.3) ----------
+khoiTaoDoMay();
 
 // ---------- 8. Nhìn: nhận ảnh ----------
 khoiTaoNhin({

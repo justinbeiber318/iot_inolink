@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3), `module.ts`, `luu-tam.ts` (việc 2D.4), `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts` (việc 2F.1), `du-lieu.ts` (việc 2F.2) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3), `module.ts`, `luu-tam.ts` (việc 2D.4), `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts` (việc 2F.1), `du-lieu.ts` (việc 2F.2), `ml/dac-trung-am.ts`, `modules/nghe/nghe-thu.ts` (việc 2F.3) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -16,6 +16,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── KE-HOACH.md                  việc cần làm, chi tiết
 │   ├── PHAN-CONG.xlsx               chia 43 việc cho 2 người, ước tính ngày công
 │   ├── threat-model.md              mô hình mối đe dọa, review-code đọc khi soi bảo mật
+│   ├── THU-MAY-THAT.md              cách đo máy thật và kết quả (4.3, P63)
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
@@ -33,14 +34,15 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   │   ├── ml/                      NƠI DUY NHẤT import TensorFlow.js
 │   │   │   ├── backend.ts           chọn WebGPU, WebGL, WASM, tự chuyển khi lỗi, đếm và dọn tensor
 │   │   │   ├── mo-hinh-nen.ts       nạp, kiểm SHA-256 và lưu đệm YAMNet, MobileNet (P36)
-│   │   │   ├── dac-trung.ts         ảnh thành 1.280 số bằng MobileNet, mỗi ảnh một lần, dùng chung Nhìn và Chia nhóm (P53); âm thanh thêm ở Nghe
+│   │   │   ├── dac-trung-am.ts      mẫu 1 giây 16 kHz thành 1.024 số bằng YAMNet (trung bình các khung), mỗi mẫu một lần, tiền xử lý `tienXuLyAm` (P64)
+│   │   │   ├── dac-trung.ts         ảnh thành 1.280 số bằng MobileNet, mỗi ảnh một lần, dùng chung Nhìn và Chia nhóm (P53); `rutCoNho` là vòng nhớ, Dừng, chuyển backend dùng chung với âm
 │   │   │   └── bo-phan-loai.ts      bộ phân loại nhỏ dùng chung Đọc, Nhìn, Nghe: học, dự đoán, lưu, nạp, giải phóng (P49, P51)
 │   │   ├── modules/                 mỗi chức năng một thư mục, cùng một khuôn
 │   │   │   ├── tu-choi/             ban-co.ts, q-learning.ts, tri-nho.ts (bản đồ trí nhớ, bàn đã đổi), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, danh-gia.ts (độ chính xác, bảng nhầm lẫn, độ quan trọng), ve-cay.ts (cây để vẽ), du-doan-moi.ts (kiểm dòng mới, dự đoán), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K, cả ảnh qua MobileNet), nhom.ts (tên nhóm, mẫu mới, ảnh mới), module.ts (khuôn, xuất nhập bảng và ảnh), index.ts
-│   │   │   ├── nghe/                du-lieu.ts (lớp và mẫu, lớp nền, P62), tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, P61), index.ts
+│   │   │   ├── nghe/                du-lieu.ts (lớp và mẫu, lớp nền, P62), tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, P61), nghe-thu.ts (huấn luyện bằng YAMNet và bộ phân loại chung, P64), index.ts
 │   │   │   ├── nhin/                du-lieu.ts (lớp, ảnh, kiểm tra), nhin-thu.ts (huấn luyện, nhìn thử, vòng webcam), module.ts (khuôn, xuất nhập kèm tiền xử lý), luu-tam.ts (tự lưu ảnh vào kho trên máy), index.ts
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), module.ts (khuôn, xuất nhập), index.ts
 │   │   └── chung/
@@ -80,10 +82,11 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
 │   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu, huấn luyện, đọc thử, xuất nhập .hlm
-│   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu (2F.1, 2F.2)
+│   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu, huấn luyện có Dừng (2F.1 đến 2F.3)
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
+│   ├── src/do-may.ts                mục Đo máy (4.3, P63): mỗi chức năng một lần, thời gian và khung đứng lâu nhất
 │   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
 │   │                                file .wasm của TF.js ở /tfjs-wasm/ (P60), proxy /api/luu-bai tới backend gắn khóa API

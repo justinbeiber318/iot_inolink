@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** 2F.3 (Hoàng): YAMNet rút đặc trưng âm, huấn luyện Nghe
+- **Việc đang làm:** 2F.3 (Hoàng) Chờ kiểm tay: YAMNet rút đặc trưng âm, huấn luyện Nghe (P64). 4.3 (Huy) Chờ kiểm tay: cần đo máy thật
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4, 2F.1, 2F.2 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng làm 2F.3: YAMNet `yamnet-v1` rút đặc trưng mỗi mẫu một lần (như `ml/dac-trung.ts` P53), bộ phân loại chung, chạy trên 3 backend. Huy có thể đỡ 2F hoặc 4.x. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
+- **Bước tiếp theo:** Hoàng bấm tay 2F.3 rồi làm 2F.4 (nghe thử liên tục, ngưỡng, 10 phút không rò; gọi `rutDacTrungAm` cho mẫu mới, cùng tiền xử lý `tienXuLyAm`). Rủi ro file nén dài cố ý của P61 đã chốt chấp nhận (25/12/2026). 4.3 (Huy): mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; thêm bước Nghe vào mục Đo máy và test Playwright cho Nhìn, Nghe khi xong 2F. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -119,8 +119,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chưa | | Chờ H3 |
-| 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Xong | 2026-12-25 | Huy làm thay A. `.github/workflows/ci.yml`, `web-test/e2e/` 7 test × 4 trình duyệt qua trên máy; ép WASM chạy cả 4 (P60). Chưa kiểm: CI chạy thật trên GitHub (lần đầu khi push), Safari thật, Nhìn và Nghe trên trình duyệt |
-| 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
+| 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Xong | 2026-12-25 | Huy làm thay A. `.github/workflows/ci.yml`, `web-test/e2e/` 7 test × 4 trình duyệt qua trên máy; ép WASM chạy cả 4 (P60). CI trên GitHub chạy lần đầu: cả 3 job qua. Chưa kiểm: Safari thật, Nhìn và Nghe trên trình duyệt |
+| 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chờ kiểm tay | | Huy làm thay A. H4: máy phòng tin cũ 4 GB (P63). Mục Đo máy trên trang test, `docs/THU-MAY-THAT.md`; đã đo máy dev 4 trình duyệt và giả lập máy yếu: Đọc, Nhìn quá ngưỡng đơ trên WebGL và WASM. Còn đo máy thật (phòng tin, Chromebook, iPad, Android) |
 | 4.4 | Rà lại mọi NFR ở BA mục 11 | Xong | 2026-12-25 | `docs/RA-SOAT-NFR.md`: không mục Chưa đạt ở phần đã làm; rà lại khi xong 2F, 2D.4, 4.2, 4.3 (NFR-01, 03, 04, 06, 15) |
 | 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Xong | 2026-12-25 | Phần lõi, 4 phát hiện (2 vừa, 2 thấp) đã sửa (P58); chưa chạy dependency check, rà chéo vòng 2, lifecycle, variant |
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 4.3 | Mục Đo máy trên trang test, docs/THU-MAY-THAT.md, e2e do-may; đo máy dev 4 trình duyệt + giả lập máy yếu: Đọc, Nhìn quá 200 ms; P63, H4 | 969 + 16; e2e 32 qua | đo máy thật; sau khi merge main (2F dùng P61, P62; 4.3 thành P63) |
 | 2026-12-25 | 2F.2 | (Hoàng) lớp và mẫu Nghe, lớp Tiếng ồn nền không xóa, không đổi tên (BR-N01), kiểm BR-N02, N03, loiMicro (luồng 3a); review subagent: 3 gợi ý đã sửa; P62 | 1053 + 16 qua; bấm tay đạt | 2F.3 |
 | 2026-12-25 | 2F.1 | (Hoàng) nhận file âm thanh (WAV đọc bằng TS), về 16 kHz một kênh bằng bộ lọc tự viết, cắt mẫu P11, ghi 1 giây từ micro; review subagent: WAV data 0, mở micro treo; P61 | 1029 + 16 qua; bấm tay đạt; sau khi merge main (4.2 dùng P60, 2F.1 thành P61) | 2F.2 |
 | 2026-12-25 | 4.2 | CI GitHub Actions (check, build, Playwright, pytest + PostgreSQL); Playwright 1.66.1, 7 test × 4 trình duyệt; trang test kiểm máy khi mở, phát .wasm ở /tfjs-wasm/; P60 | 935 + 16 qua; e2e 28 qua | CI lần đầu |
