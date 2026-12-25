@@ -2,34 +2,51 @@
  * Trang Nghe của trang test (việc 2F.1, 2F.2, 2F.3): bật micro (từ chối quyền thì hiện câu của `loiMicro`), lớp
  * "Tiếng ồn nền" có sẵn không xóa được, thêm lớp, ghi mẫu 1 giây hay 8 mẫu liền, tải nhiều file vào từng lớp,
  * xem hình sóng và nghe lại mẫu 16 kHz, kiểm tra dữ liệu, huấn luyện bằng YAMNet (Dừng thì giữ mô hình cũ), nghe
- * thử liên tục bằng micro hay nghe thử từng giây của file, có ngưỡng tin cậy (2F.4). Trang test tự mở micro (thư viện
+ * thử liên tục bằng micro hay nghe thử từng giây của file, có ngưỡng tin cậy (2F.4); tự lưu lớp và mẫu trên máy, xuất và nhập
+ * file .hlm (2F.5). Trang test tự mở micro (thư viện
  * không mở). Tên lớp và tên file hiện bằng textContent.
  */
 import {
   batDauNgheThu,
+  docFileHlm,
   doiTenLopAm,
   ghiMauAm,
   giaiPhongMoHinhNghe,
   huanLuyenNghe,
   kiemTraDuLieuNghe,
   laLopNen,
+  LoiHuanLuyenMay,
   loiMicro,
+  moduleNghe,
   ngheThu,
   nhanNhieuTepAm,
   songAm,
+  taoBoTuLuuNghe,
   taoDuLieuNghe,
+  taoFileHlm,
   taoHatGiong,
   themLopAm,
   themMauAm,
   xoaHetMauLop,
   xoaLopAm,
   xoaMauAm,
+  type BoTuLuuNghe,
   type DuLieuNghe,
   type KetQuaNgheThu,
+  type KhoBai,
   type MoHinhNghe,
   type NgheThuLienTuc,
 } from '@huan-luyen-may/thu-vien';
-import { chay, lay, tao } from './giao-dien.js';
+import { chay, docTep, khiBam, lay, taiVe, tao } from './giao-dien.js';
+
+/** Trang Nghe dùng chung kho bài của trang Kho bài (main.ts), như trang Nhìn. */
+export interface KetNoiKhoNghe {
+  khoHienTai(): KhoBai | undefined;
+  /** Mở kho vùng đang gõ ở trang Kho bài nếu chưa mở. */
+  moKhoNeuChua(): Promise<KhoBai>;
+  capNhatNhan(): void;
+  sauKhiXuat(url: string, banSuaLucXuat: number | undefined): Promise<unknown>;
+}
 
 const TAN_SO_MAU = 16_000;
 const SO_COT_SONG = 160;
@@ -51,6 +68,36 @@ let dungMoNghe: AbortController | undefined;
 let lanXoa = 0;
 /** Tăng mỗi lần tắt micro: lời xin quyền micro về sau đó thì tắt luồng ngay. */
 let lanMicro = 0;
+/** Có khi học sinh bấm Bắt đầu bài mới hay Lấy lại mẫu (2F.5): mỗi thay đổi lớp, mẫu đều tự lưu. */
+let boLuu: BoTuLuuNghe | undefined;
+/** Lần tự lưu gần nhất (không bao giờ bị từ chối). Đổi bộ tự lưu thì chờ lần này xong, để hai bộ không ghi chồng. */
+let dangLuu: Promise<void> = Promise.resolve();
+let ketNoi: KetNoiKhoNghe | undefined;
+/** Tăng mỗi lần bấm Bắt đầu mới hay Lấy lại: bấm chồng thì chỉ lượt sau bật tự lưu, không có hai bộ cùng ghi. */
+let lanDoiBo = 0;
+
+function ghiTrangThaiLuu(chu: string): void {
+  lay('nghe-trang-thai-luu').textContent = chu;
+}
+
+/** Đổi lớp và mẫu: vẽ lại và tự lưu trên máy (P66). */
+function datDuLieu(moi: DuLieuNghe): void {
+  duLieu = moi;
+  veLop();
+  const bo = boLuu;
+  if (bo === undefined) return;
+  const soMau = moi.reduce((n, l) => n + l.mau.length, 0);
+  ghiTrangThaiLuu('Đang lưu…');
+  dangLuu = bo.luu(moi).then(
+    () => {
+      if (boLuu === bo) ghiTrangThaiLuu(`Đã lưu trên máy: ${moi.length} lớp, ${soMau} mẫu`);
+      ketNoi?.capNhatNhan();
+    },
+    (loi: unknown) => {
+      if (boLuu === bo) ghiTrangThaiLuu(`Chưa lưu được: ${loi instanceof LoiHuanLuyenMay ? `${loi.ma} ${loi.thongBao}` : 'lỗi lạ'}`);
+    },
+  );
+}
 
 function ketQua(): HTMLElement {
   return lay('kq-nghe');
@@ -131,8 +178,7 @@ function doi(viec: () => DuLieuNghe): void {
   dungGhi?.abort();
   dungDoc?.abort();
   chay(ketQua(), () => {
-    duLieu = viec();
-    veLop();
+    datDuLieu(viec());
     return Promise.resolve(undefined);
   });
 }
@@ -155,8 +201,7 @@ function ghiVaoLop(ten: string, soMau: number): void {
         if (lan !== lanXoa || dung.signal.aborted) return undefined;
         const chiSo = duLieu.findIndex((l) => l.ten === ten);
         if (chiSo < 0) return 'Lớp đã bị xóa trong lúc ghi';
-        duLieu = themMauAm(duLieu, chiSo, [m]);
-        veLop();
+        datDuLieu(themMauAm(duLieu, chiSo, [m]));
       }
       return `Đã ghi ${soMau} mẫu vào lớp ${ten}.`;
     } finally {
@@ -179,12 +224,13 @@ function taiVaoLop(ten: string, tep: File[]): void {
     if (lan !== lanXoa) return undefined;
     const chiSo = duLieu.findIndex((l) => l.ten === ten);
     if (chiSo < 0) return 'Lớp đã bị xóa trong lúc đọc file';
-    duLieu = themMauAm(
-      duLieu,
-      chiSo,
-      kq.mau.map((m) => m.mau),
+    datDuLieu(
+      themMauAm(
+        duLieu,
+        chiSo,
+        kq.mau.map((m) => m.mau),
+      ),
     );
-    veLop();
     return { lop: ten, soFile: tep.length, soMauMoi: kq.mau.length, fileBiBo: kq.loi, daDung: kq.daDung };
   });
 }
@@ -240,6 +286,9 @@ function veLop(): void {
 /** Kết thúc hay Xóa hết: dừng ghi, tắt micro, về dữ liệu mới (chỉ lớp nền), bỏ mọi tiếng khỏi bộ nhớ. */
 export function xoaHetNghe(): void {
   lanXoa++;
+  // Bỏ tự lưu trước: kho sắp bị xóa, không ghi gì thêm (BR-S03).
+  boLuu = undefined;
+  ghiTrangThaiLuu('Chưa tự lưu');
   dungGhi?.abort();
   dungDoc?.abort();
   dungHoc?.abort();
@@ -260,7 +309,8 @@ export function xoaHetNghe(): void {
   veLop();
 }
 
-export function khoiTaoNghe(): void {
+export function khoiTaoNghe(ketNoiKho: KetNoiKhoNghe): void {
+  ketNoi = ketNoiKho;
   lay('nghe-bat-micro').addEventListener('click', () => {
     if (luongMicro) {
       dungGhi?.abort();
@@ -436,6 +486,83 @@ export function khoiTaoNghe(): void {
   });
 
   lay('nghe-xoa-het').addEventListener('click', () => xoaHetNghe());
+
+  // ---------- 2F.5: tự lưu mẫu trên máy, xuất, nhập ----------
+  khiBam('nghe-bat-dau-luu', ketQua(), async () => {
+    const lan = lanXoa;
+    const luot = ++lanDoiBo;
+    boLuu = undefined;
+    ghiTrangThaiLuu('Chưa tự lưu');
+    await dangLuu;
+    const kho = await ketNoiKho.moKhoNeuChua();
+    await kho.batDauMoi('nghe');
+    if (lan !== lanXoa) return 'Đã Kết thúc trong lúc mở kho: không tự lưu';
+    if (luot !== lanDoiBo) return 'Đã bấm nút khác trong lúc mở kho: bỏ lượt này';
+    boLuu = taoBoTuLuuNghe(kho);
+    datDuLieu(duLieu); // mẫu đang có trên trang được lưu luôn
+    ketNoiKho.capNhatNhan();
+    return 'Đã bắt đầu bài Nghe mới trên máy. Từ giờ thêm, xóa mẫu hay lớp đều tự lưu.';
+  });
+
+  khiBam('nghe-lay-lai', ketQua(), async () => {
+    const lan = lanXoa;
+    const luot = ++lanDoiBo;
+    boLuu = undefined;
+    ghiTrangThaiLuu('Chưa tự lưu');
+    await dangLuu;
+    // Lượt ghi, lượt đọc file đang dở thuộc dữ liệu cũ: dừng, để mẫu không vào bài vừa lấy lại.
+    dungGhi?.abort();
+    dungDoc?.abort();
+    const kho = await ketNoiKho.moKhoNeuChua();
+    if (kho.tinhTrang().loai === 'co-bai-cu') await kho.tiepTuc();
+    const bo = taoBoTuLuuNghe(kho);
+    const ket = await bo.khoiPhuc();
+    if (lan !== lanXoa) return 'Đã Kết thúc trong lúc lấy lại mẫu: bỏ kết quả';
+    if (luot !== lanDoiBo) return 'Đã bấm nút khác trong lúc lấy lại mẫu: bỏ lượt này';
+    boLuu = bo;
+    duLieu = ket.duLieu;
+    veLop();
+    const soMau = ket.duLieu.reduce((n, l) => n + l.mau.length, 0);
+    ghiTrangThaiLuu(`Đã lấy lại từ máy: ${ket.duLieu.length} lớp, ${soMau} mẫu`);
+    ketNoiKho.capNhatNhan();
+    return { soLop: ket.duLieu.length, soMau, soMauHong: ket.soMauHong };
+  });
+
+  khiBam('nghe-xuat', lay('kq-nghe-xuat'), async () => {
+    const m = moHinh;
+    if (m === undefined) return 'Chưa có mô hình: huấn luyện ở Bước 2 hay nhập file trước';
+    const kho = ketNoiKho.khoHienTai();
+    const banSuaLucXuat = kho?.tinhTrang().loai === 'dang-mo' ? kho.banSua() : undefined;
+    const file = await taoFileHlm({ chucNang: 'nghe', goi: await moduleNghe.dongGoiMoHinh(m) });
+    const url = taiVe(file, 'bai-nghe.hlm');
+    return { kichThuocByte: file.length, tenLop: m.tenLop, khoBai: await ketNoiKho.sauKhiXuat(url, banSuaLucXuat) };
+  });
+
+  const tepNhap = lay<HTMLInputElement>('nghe-nhap');
+  tepNhap.addEventListener('change', () => {
+    chay(lay('kq-nghe-xuat'), async () => {
+      if (tepNhap.files?.length !== 1) return undefined;
+      const lan = lanXoa;
+      const { duLieu: noiDung } = await docTep(tepNhap);
+      tepNhap.value = '';
+      const ket = await docFileHlm(noiDung, { chucNang: 'nghe' });
+      const moi = await moduleNghe.moGoiMoHinh(ket.goi);
+      // Mô hình cũ sắp bị giải phóng: dừng nghe thử trước (lặp: có thể bấm Bật nghe thử trong lúc chờ).
+      while (ngheLienTuc || dungMoNghe) await dungNgheThu();
+      // Kết thúc trong lúc nhập: bỏ mô hình mới (quy tắc 6).
+      if (lan !== lanXoa) {
+        moduleNghe.giaiPhong(moi);
+        return 'Đã Kết thúc trong lúc nhập: bỏ mô hình';
+      }
+      // Lượt học đang chạy không được thay mô hình vừa nhập.
+      dungHoc?.abort();
+      dungHoc = undefined;
+      if (moHinh !== undefined) giaiPhongMoHinhNghe(moHinh);
+      moHinh = moi;
+      lay('nghe-tien-do-hoc').textContent = `Đã nhập mô hình ${moi.tenLop.join(', ')}. Sang bước 3 để nghe thử.`;
+      return { tenLop: moi.tenLop, doChinhXac: moi.doChinhXac, coMau: ket.manifest.hasSamples };
+    });
+  });
 
   capNhatNutMicro();
   veLop();

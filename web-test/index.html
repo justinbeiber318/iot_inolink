@@ -429,6 +429,15 @@
           <h1>Dạy máy nghe</h1>
           <p class="ghi-chu">Mỗi mẫu 1 giây, đổi về 16 kHz một kênh (BR-N04, BR-N05). File dài cắt thành nhiều mẫu, phần thừa từ 0,5 giây chèn im lặng, ngắn hơn thì bỏ (P11). Nhận WAV tối đa 12 MB; MP3, M4A, OGG, FLAC, WebM tối đa 1 MB; tối đa 60 giây (P61). Lớp "Tiếng ồn nền" luôn có, không xóa được (BR-N01); cần ít nhất 2 lớp (BR-N02), mỗi lớp 8 mẫu (BR-N03); tối đa 500 mẫu (P62).</p>
           <div class="the">
+            <h2>Tự lưu mẫu trên máy (không bắt buộc)</h2>
+            <p class="ghi-chu">Bấm một trong hai nút thì mỗi lần thêm, xóa mẫu hay lớp đều tự lưu vào kho trên máy (2F.5, P66). Tải lại trang rồi bấm "Lấy lại mẫu bài cũ" để lấy lại mẫu.</p>
+            <div class="hang">
+              <button id="nghe-bat-dau-luu">Bắt đầu bài Nghe mới (tự lưu)</button>
+              <button id="nghe-lay-lai">Lấy lại mẫu bài cũ</button>
+              <span id="nghe-trang-thai-luu" class="ghi-chu">Chưa tự lưu</span>
+            </div>
+          </div>
+          <div class="the">
             <h2>Bước 0. Micro</h2>
             <div class="hang">
               <button id="nghe-bat-micro">Bật micro</button>
@@ -477,6 +486,15 @@
             </div>
             <div id="nghe-ket-qua-thu" class="ket-qua"></div>
             <div id="kq-nghe-thu" class="ket-qua"></div>
+          </div>
+          <div class="the">
+            <h2>Bước 4. Xuất, nhập mô hình</h2>
+            <p class="ghi-chu">File chỉ có mô hình và cách xử lý tiếng (16 kHz, 1 giây, YAMNet), không có tiếng của học sinh (BR-N07, BR-X02). Nhập xong thì nghe thử ở bước 3 được luôn.</p>
+            <div class="hang">
+              <button id="nghe-xuat" class="chinh">Xuất file .hlm</button>
+              <label>Nhập file .hlm <input type="file" id="nghe-nhap" accept=".hlm" /></label>
+            </div>
+            <div id="kq-nghe-xuat" class="ket-qua"></div>
           </div>
         </section>
 

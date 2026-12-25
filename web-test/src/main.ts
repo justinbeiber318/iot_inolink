@@ -669,4 +669,13 @@ khoiTaoNhin({
 });
 
 // ---------- 9. Nghe: thu âm ----------
-khoiTaoNghe();
+khoiTaoNghe({
+  khoHienTai: () => kho,
+  moKhoNeuChua: async () => {
+    kho ??= await moKho(lay<HTMLInputElement>('vung').value);
+    capNhatNhanKho();
+    return kho;
+  },
+  capNhatNhan: capNhatNhanKho,
+  sauKhiXuat: (url, banSuaLucXuat) => sauKhiXuat(url, false, banSuaLucXuat, 'nghe'),
+});
