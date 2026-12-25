@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** 4.3 (Huy) Chờ kiểm tay: cần đo máy thật
+- **Việc đang làm:** 2F.5 (Hoàng) Chờ kiểm tay: tự lưu, xuất, nhập trên trang Nghe. 4.3 (Huy) Chờ kiểm tay: cần đo máy thật
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4, 2F.1 đến 2F.4 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng làm 2F.5 (khuôn module Nghe như `modules/nhin/module.ts`, xuất/nhập kèm thông số tiền xử lý BR-N07, tự lưu mẫu như `luu-tam.ts` P59, nghiệm thu mục 6.4). Rủi ro file nén dài cố ý của P61 đã chốt chấp nhận (25/12/2026). 4.3 (Huy): mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; thêm bước Nghe vào mục Đo máy và test Playwright cho Nhìn, Nghe khi xong 2F. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
+- **Bước tiếp theo:** Hoàng bấm tay 2F.5 (Tự lưu mẫu, Lấy lại sau khi tải lại trang, Xuất rồi Nhập .hlm, nhập file Nhìn bị từ chối); đạt thì ghi Xong, 2F đủ 5/5. Rủi ro file nén dài cố ý của P61 đã chốt chấp nhận (25/12/2026). 4.3 (Huy): mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; thêm bước Nghe vào mục Đo máy và test Playwright cho Nhìn, Nghe khi xong 2F. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -104,7 +104,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Xong | 2026-12-25 | P62. Bấm tay đạt (lớp nền, kiểm tra, ghi 8 mẫu, Dừng, tải file, từ chối micro). `modules/nghe/du-lieu.ts`, `loiMicro` trong `thu-am.ts`; trang test mục Nghe theo lớp. Chưa kiểm: từ chối quyền micro trên trình duyệt thật, trang không có https, Safari |
 | 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Xong | 2026-12-25 | P64. Bấm tay đạt (huấn luyện, học lại không chạy lại mẫu cũ, Dừng, thiếu mẫu). `ml/dac-trung-am.ts` (trung bình nhúng YAMNet 1.024 số, mỗi mẫu một lần, `rutCoNho` dùng chung với ảnh), `modules/nghe/nghe-thu.ts` (`huanLuyenNghe`), nút Huấn luyện ở trang Nghe. Đột biến: 33, bắt 30, 3 tương đương. Chưa kiểm: WebGPU, WebGL thật trên GPU (Node giả bằng kernel CPU), tốc độ máy phòng tin |
 | 2F.4 | Nghe thử liên tục, ngưỡng tin cậy, 10 phút không rò bộ nhớ | Xong | 2026-12-25 | P65. Bấm tay đạt (micro thật: phòng im ra Tiếng ồn nền, vỗ tay, ngưỡng, tắt, học lại, Xóa hết, file); sửa nút Thêm lớp trang test (đọc tên sau khi xóa ô). `ngheThu`, `batDauNgheThu` (`nghe-thu.ts`), `moNgheLienTuc` vòng đệm 1 giây (`thu-am.ts`); test 1.200 lượt (10 phút) không tăng tensor; Bước 3 trang Nghe. Đột biến: 26, bắt 25, 1 tương đương. Chưa kiểm: micro thật nghe lâu, phòng im lặng thật, đường lùi ScriptProcessor khi micro tắt, tab chạy nền, máy phòng tin |
-| 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chưa | |  |
+| 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chờ kiểm tay | 2026-12-25 | P66. `moduleNghe` (`modules/nghe/module.ts`: `nghe.json` kèm `TIEN_XU_LY_AM`, thiếu hay khác thì BR-X02, không có lớp nền thì BR-X06), `taoBoTuLuuNghe` (`luu-tam.ts`, luôn có lớp nền BR-N01); trang Nghe: Tự lưu mẫu, Bước 4 Xuất/Nhập. Nghiệm thu 6.4: đủ 5 mục có test (3 backend 2F.3, 10 phút 2F.4, phòng im 2F.3, từ chối micro 2F.2, tải lại trang 2F.5). Đột biến: 30, bắt 29, 1 tương đương. Chưa kiểm: IndexedDB trình duyệt thật và lúc đầy, GPU thật, micro thật, Safari |
 
 ### Giai đoạn 3. Backend Python
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 2F.5 | (Hoàng) moduleNghe xuất/nhập kèm tiền xử lý âm, tự lưu mẫu (lớp nền luôn có), trang test tự lưu và Bước 4; review subagent Đạt cần lưu ý, 4 gợi ý đã sửa; P66 | 1150 + 16 qua | bấm tay 2F.5 |
 | 2026-12-25 | 2F.4 | (Hoàng) nghe thử một mẫu và liên tục bằng micro, ngưỡng BR-N06, micro im báo UC-N2, 10 phút không rò; review Đạt cần lưu ý, 4 gợi ý đã sửa; P65 | 1114 + 16 qua; bấm tay đạt | 2F.5 |
 | 2026-12-25 | 2F.3 | (Hoàng) YAMNet rút đặc trưng âm, huấn luyện Nghe, 3 backend (WebGPU, WebGL giả); P61 chốt chấp nhận rủi ro; review Đạt, 1 gợi ý đã sửa; P64 | 1086 + 16 qua; bấm tay đạt | 2F.4 |
 | 2026-12-25 | 4.3 | Mục Đo máy trên trang test, docs/THU-MAY-THAT.md, e2e do-may; đo máy dev 4 trình duyệt + giả lập máy yếu: Đọc, Nhìn quá 200 ms; P63, H4 | 969 + 16; e2e 32 qua | đo máy thật; sau khi merge main (2F dùng P61, P62; 4.3 thành P63) |

@@ -1,4 +1,4 @@
-/** Dạy máy nghe (BA mục 6). Thu âm, đổi về 16 kHz một kênh, cắt mẫu 1 giây (P61); lớp và mẫu (P62); huấn luyện bằng YAMNet (P64); nghe thử (P65). */
+/** Dạy máy nghe (BA mục 6). Thu âm, đổi về 16 kHz một kênh, cắt mẫu 1 giây (P61); lớp và mẫu (P62); huấn luyện bằng YAMNet (P64); nghe thử (P65); xuất/nhập và tự lưu (P66). */
 export {
   catMau,
   doiTanSo,
@@ -47,3 +47,5 @@ export {
   type TuyChonGhiMauAm,
   type TuyChonNhanNhieuTepAm,
 } from './thu-am.js';
+export { moduleNghe, TIEN_XU_LY_AM, type DuLieuModuleNghe } from './module.js';
+export { KHOA_LOP_NGHE, taoBoTuLuuNghe, TIEN_TO_MAU_NGHE, type BoTuLuuNghe, type KetQuaKhoiPhucNghe } from './luu-tam.js';
