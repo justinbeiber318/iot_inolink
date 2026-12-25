@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3 (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 4.4 rà lại mọi NFR ở BA mục 11, rồi 4.5 (theo PHAN-CONG). Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.4 rà NFR xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 4.5 rà bảo mật toàn bộ (cài lại security-audit, chạy full audit: tốn nhiều token, báo ước tính và hỏi trước). Khi xong 2F, 2D.4, 4.2, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`. Hoàng làm 2D.4: `modules/nhin/module.ts` theo khuôn module (như `moduleDoc` P51), xuất/nhập `.hlm` kèm thông số tiền xử lý (BR-H06, BR-X02), tự lưu ảnh bằng `KhoBai.ghi` để tải lại trang không mất (H.4), nghiệm thu H.4. Dùng `huanLuyenNhin`, `nhinThu`, `batDauNhinThu` của `modules/nhin/nhin-thu.ts` (P54).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -24,8 +24,8 @@
 | 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 3/3 |
-| Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **31/43** |
+| Giai đoạn 4. Bàn giao | 1/5 |
+| **Tổng** | **32/43** |
 
 ## Từng việc
 
@@ -121,7 +121,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chưa | | Chờ H3 |
 | 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Chưa | |  |
 | 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
-| 4.4 | Rà lại mọi NFR ở BA mục 11 | Chưa | |  |
+| 4.4 | Rà lại mọi NFR ở BA mục 11 | Xong | 2026-12-25 | `docs/RA-SOAT-NFR.md`: không mục Chưa đạt ở phần đã làm; rà lại khi xong 2F, 2D.4, 4.2, 4.3 (NFR-01, 03, 04, 06, 15) |
 | 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Chưa | | Tốn token, hỏi trước khi chạy (P31) |
 
 ## Nhật ký
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 4.4 | docs/RA-SOAT-NFR.md: 15 NFR, 11 Đạt, 1 Ngoài phạm vi (Sentry, P15), 3 Chưa kiểm được (trình duyệt, máy thật); không Chưa đạt | 925 + 16 qua; backend 94 | 4.5 |
 | 2026-12-25 | 3.3 | may-chu/: compose PostgreSQL + backend + Nginx 1.30 HTTPS, proxy gắn khóa, log không mã bài, giới hạn ghi, chặn đĩa đầy; kiem-tra-cum 13/13; P57 | backend 94 qua; thu-vien 925 + 16 (không đổi) | 4.4 |
 | 2026-12-24 | 3.2 | chung/luu-bai.ts (khách lưu bài không giữ khóa), proxy Vite gắn khóa phía Node, nút trên trang .hlm; chạy thật tới PostgreSQL; review sửa 2 lỗi; P56 | 925 + 16 qua | 3.3 |
 | 2026-12-24 | 2E.2 (ảnh) | chiaNhomAnh, goiYKAnh, xepAnhMoi qua MobileNet (P53), module loại anh, gói khai MobileNet; review subagent sửa 3 điểm; P55 | 903 + 16 qua | 3.2 |
