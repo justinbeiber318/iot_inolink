@@ -90,7 +90,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(gia.giaiMaNen).not.toHaveBeenCalled();
   });
 
-  it('P60: MP3 nhờ trình duyệt giải mã thẳng ra 16 kHz rồi đi tiếp cùng đường với WAV', async () => {
+  it('P61: MP3 nhờ trình duyệt giải mã thẳng ra 16 kHz rồi đi tiếp cùng đường với WAV', async () => {
     const gia = taoMoiTruongGia({ giaiMa: { tanSo: TAN_SO, kenh: [songSin(440, TAN_SO, 2 * TAN_SO)] } });
     const bytes = mp3();
     const mau = await nhanTepAm(tepCo(bytes, 'huyt-sao.mp3'), gia.moiTruong);
@@ -98,7 +98,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(gia.giaiMaNen).toHaveBeenCalledWith(bytes, 'mp3', TAN_SO);
   });
 
-  it('P60: định dạng đọc từ byte đầu file, không theo đuôi tên', async () => {
+  it('P61: định dạng đọc từ byte đầu file, không theo đuôi tên', async () => {
     const gia = taoMoiTruongGia();
     // Tên .mp3 mà nội dung là WAV: đọc như WAV.
     const mau = await nhanTepAm(tepCo(taoWav([new Float32Array(TAN_SO)]), 'nhan.mp3'), gia.moiTruong);
@@ -119,7 +119,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(loi.thongBao).toContain('ngan.wav');
   });
 
-  it('P60: file rỗng hay quá 12 MB bị từ chối trước khi đọc nội dung', async () => {
+  it('P61: file rỗng hay quá 12 MB bị từ chối trước khi đọc nội dung', async () => {
     const gia = taoMoiTruongGia();
     const rong = tepGia(0, 'rong.wav');
     expect((await batLoi(nhanTepAm(rong.tep, gia.moiTruong))).ma).toBe('UC-N2');
@@ -131,7 +131,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(to.arrayBuffer).not.toHaveBeenCalled();
   });
 
-  it('P60: file nén quá 1 MB bị từ chối trước khi giải mã; WAV cùng cỡ thì vẫn đọc', async () => {
+  it('P61: file nén quá 1 MB bị từ chối trước khi giải mã; WAV cùng cỡ thì vẫn đọc', async () => {
     const gia = taoMoiTruongGia();
     const to = new Uint8Array(CAU_HINH.nghe.tepAmNenToiDa + 1);
     to.set([0x4f, 0x67, 0x67, 0x53]); // OggS
@@ -147,7 +147,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(await nhanTepAm(tepCo(wav, 'dai.wav'), gia.moiTruong)).not.toHaveLength(0);
   });
 
-  it('P60: trình duyệt giải mã lỗi, hay giải ra dài quá 60 giây, đều báo UC-N2 kèm tên file', async () => {
+  it('P61: trình duyệt giải mã lỗi, hay giải ra dài quá 60 giây, đều báo UC-N2 kèm tên file', async () => {
     const hong = taoMoiTruongGia({ giaiMa: new Error('EncodingError') });
     const loi = await batLoi(nhanTepAm(tepCo(mp3(), 'hong.mp3'), hong.moiTruong));
     expect(loi.ma).toBe('UC-N2');
@@ -165,7 +165,7 @@ describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, B
     expect(loi.ma).toBe('DA-DUNG');
   });
 
-  it('P60: file không đọc được (bị xóa, đổi sau khi chọn) báo UC-N2', async () => {
+  it('P61: file không đọc được (bị xóa, đổi sau khi chọn) báo UC-N2', async () => {
     const gia = taoMoiTruongGia();
     const { tep, arrayBuffer } = tepGia(100, 'mat.wav');
     arrayBuffer.mockRejectedValueOnce(new DOMException('NotReadableError'));
@@ -226,7 +226,7 @@ describe('nhanNhieuTepAm: nhiều file một lượt (UC-N2)', () => {
     expect(gia.giaiMaNen).toHaveBeenCalledTimes(1);
   });
 
-  it('P60: lỗi lạ không phải do file thì ném ra', async () => {
+  it('P61: lỗi lạ không phải do file thì ném ra', async () => {
     const gia = taoMoiTruongGia();
     const loiLa = new RangeError('lỗi của giao diện');
     await expect(
@@ -275,7 +275,7 @@ describe('ghiMauAm: ghi 1 giây từ micro (UC-N2, BR-N04, BR-N05)', () => {
     expect([...tuMicro.diem]).toEqual([...tuTep[0]!.diem]);
   });
 
-  it('P60: khối đến sau khi đã đủ 1 giây bị bỏ, không làm hỏng mẫu, không báo tiến độ nữa', async () => {
+  it('P61: khối đến sau khi đã đủ 1 giây bị bỏ, không làm hỏng mẫu, không báo tiến độ nữa', async () => {
     const gia = taoMoiTruongGia({ tanSoMicro: 16_000 });
     const tiLe: number[] = [];
     const p = ghiMauAm(LUONG, { moiTruong: gia.moiTruong, khiTienTrien: (t) => tiLe.push(t) });
@@ -323,7 +323,7 @@ describe('ghiMauAm: ghi 1 giây từ micro (UC-N2, BR-N04, BR-N05)', () => {
     await vi.waitFor(() => expect(gia.dong).toHaveBeenCalledTimes(1));
   });
 
-  it('P60: micro không gửi đủ tiếng sau 1 giây cộng 3 giây thì báo UC-N2 và đóng micro', async () => {
+  it('P61: micro không gửi đủ tiếng sau 1 giây cộng 3 giây thì báo UC-N2 và đóng micro', async () => {
     vi.useFakeTimers();
     const gia = taoMoiTruongGia();
     const p = ghiMauAm(LUONG, { moiTruong: gia.moiTruong });
@@ -337,7 +337,7 @@ describe('ghiMauAm: ghi 1 giây từ micro (UC-N2, BR-N04, BR-N05)', () => {
     expect(gia.dong).toHaveBeenCalledTimes(1);
   });
 
-  it('P60: mở micro treo (worklet không nạp xong) thì vẫn hết giờ báo UC-N2; mở xong muộn thì đóng ngay', async () => {
+  it('P61: mở micro treo (worklet không nạp xong) thì vẫn hết giờ báo UC-N2; mở xong muộn thì đóng ngay', async () => {
     vi.useFakeTimers();
     const gia = taoMoiTruongGia();
     let moXong!: () => void;
@@ -368,14 +368,14 @@ describe('ghiMauAm: ghi 1 giây từ micro (UC-N2, BR-N04, BR-N05)', () => {
     await vi.waitFor(() => expect(gia.dong).toHaveBeenCalledTimes(1));
   });
 
-  it('P60: không mở được micro thì báo UC-N2, không chép lời lỗi gốc', async () => {
+  it('P61: không mở được micro thì báo UC-N2, không chép lời lỗi gốc', async () => {
     const gia = taoMoiTruongGia({ moThuAmLoi: new Error('AudioWorklet chi tiết nội bộ') });
     const loi = await batLoi(ghiMauAm(LUONG, { moiTruong: gia.moiTruong }));
     expect(loi.ma).toBe('UC-N2');
     expect(loi.thongBao).not.toContain('AudioWorklet');
   });
 
-  it('P60: micro có tần số lạ (ngoài 8–96 kHz) thì báo UC-N2 ngay, không chờ hết giờ, và đóng micro', async () => {
+  it('P61: micro có tần số lạ (ngoài 8–96 kHz) thì báo UC-N2 ngay, không chờ hết giờ, và đóng micro', async () => {
     vi.useFakeTimers();
     for (const tanSoMicro of [192_000, 4_000]) {
       const gia = taoMoiTruongGia({ tanSoMicro });

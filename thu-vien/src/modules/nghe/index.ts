@@ -1,4 +1,4 @@
-/** Dạy máy nghe (BA mục 6). Thu âm, đổi về 16 kHz một kênh, cắt mẫu 1 giây (P60). */
+/** Dạy máy nghe (BA mục 6). Thu âm, đổi về 16 kHz một kênh, cắt mẫu 1 giây (P61). */
 export {
   catMau,
   doiTanSo,

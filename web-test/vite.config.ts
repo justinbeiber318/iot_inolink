@@ -42,6 +42,44 @@ function phatMoHinhNen(): Plugin {
 }
 
 /**
+ * Phát 3 file `.wasm` của TF.js ở `/tfjs-wasm/`, cùng gốc với trang (quy tắc 7): máy không GPU lùi xuống WASM
+ * thì lấy file ở đây, không ra trang ngoài. Web thật đặt các file này trong bản build (P57).
+ */
+function phatWasm(): Plugin {
+  const goc = new URL('../node_modules/@tensorflow/tfjs-backend-wasm/dist/', import.meta.url);
+  const DUNG_TEN = /^\/(tfjs-backend-wasm|tfjs-backend-wasm-simd|tfjs-backend-wasm-threaded-simd)\.wasm$/;
+  return {
+    name: 'phat-wasm',
+    configureServer(server) {
+      server.middlewares.use('/tfjs-wasm', (req, res) => {
+        const ten = (req.url ?? '').split('?')[0] ?? '';
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || !DUNG_TEN.test(ten)) {
+          res.statusCode = 404;
+          res.end();
+          return;
+        }
+        const duongDan = fileURLToPath(new URL(`.${ten}`, goc));
+        let soByte: number;
+        try {
+          soByte = statSync(duongDan).size;
+        } catch {
+          res.statusCode = 404;
+          res.end();
+          return;
+        }
+        res.setHeader('Content-Type', 'application/wasm');
+        res.setHeader('Content-Length', String(soByte));
+        if (req.method === 'HEAD') {
+          res.end();
+          return;
+        }
+        createReadStream(duongDan).pipe(res);
+      });
+    },
+  };
+}
+
+/**
  * Đóng vai server thật cho việc lưu bài (3.2, P56): trình duyệt gọi `/api/luu-bai/v1/...` cùng gốc, Vite gắn
  * khóa API (đọc từ biến môi trường ở phía Node, không bao giờ gửi tới trình duyệt) rồi chuyển tới backend.
  * Chưa có HLM_API_KEY thì trả 503 kèm câu dễ hiểu, không chuyển gì.
@@ -82,7 +120,7 @@ function baoChuaCauHinhLuuBai(): Plugin {
 
 // Trang test dùng thẳng mã nguồn thư viện để sửa thư viện là thấy ngay, không cần build trước.
 export default defineConfig({
-  plugins: [phatMoHinhNen(), baoChuaCauHinhLuuBai()],
+  plugins: [phatMoHinhNen(), phatWasm(), baoChuaCauHinhLuuBai()],
   resolve: {
     alias: {
       '@huan-luyen-may/thu-vien': fileURLToPath(new URL('../thu-vien/src/index.ts', import.meta.url)),

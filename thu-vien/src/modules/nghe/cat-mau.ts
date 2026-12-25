@@ -1,5 +1,5 @@
 /**
- * Đưa âm thanh về 16 kHz một kênh và cắt thành mẫu 1 giây (BR-N04, BR-N05, P11, P60). Hàm TypeScript thuần.
+ * Đưa âm thanh về 16 kHz một kênh và cắt thành mẫu 1 giây (BR-N04, BR-N05, P11, P61). Hàm TypeScript thuần.
  *
  * `ve16kMono` là hàm duy nhất đưa âm thanh về dạng YAMNet cần, dùng cho cả file tải lên và tiếng micro, cả
  * lúc huấn luyện và lúc nghe thử. Đổi tần số tự viết (không nhờ trình duyệt) để cùng số vào thì mọi trình
@@ -140,7 +140,7 @@ function taoTrucTiep(am: Float32Array, ra: Float32Array, buoc: number, catTan: n
 }
 
 /**
- * Bộ đổi tần số lấy mẫu bằng bộ lọc sinc cửa sổ Blackman (P60). Hạ tần số thì lọc bỏ phần cao hơn Nyquist
+ * Bộ đổi tần số lấy mẫu bằng bộ lọc sinc cửa sổ Blackman (P61). Hạ tần số thì lọc bỏ phần cao hơn Nyquist
  * mới để tiếng cao không dội thành tiếng giả. Mỗi điểm ra chia cho tổng trọng số nên tiếng một chiều giữ
  * đúng giá trị; hai đầu đoạn coi như im lặng.
  */

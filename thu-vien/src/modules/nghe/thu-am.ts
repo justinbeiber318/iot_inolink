@@ -1,6 +1,6 @@
 /**
  * Nhận âm thanh từ file tải lên và từ micro thành các mẫu 1 giây 16 kHz một kênh (UC-N2, BR-N04, BR-N05,
- * P60). File và micro cùng đi qua bộ đổi của `taoBoVe16kMono` rồi `catMau`, nên huấn luyện và nghe thử xử lý tiếng y hệt
+ * P61). File và micro cùng đi qua bộ đổi của `taoBoVe16kMono` rồi `catMau`, nên huấn luyện và nghe thử xử lý tiếng y hệt
  * nhau.
  *
  * Phần cần trình duyệt (giải mã file nén, lấy tiếng từ micro) nằm sau `MoiTruongAm`, để test chạy trong Node.

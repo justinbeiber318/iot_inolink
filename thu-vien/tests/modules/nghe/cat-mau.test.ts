@@ -28,18 +28,18 @@ describe('veMono (BR-N05)', () => {
     expect([...mot]).toEqual([...trai]);
   });
 
-  it('P60: số không hữu hạn thành 0, số vượt [-1, 1] bị chặn lại', () => {
+  it('P61: số không hữu hạn thành 0, số vượt [-1, 1] bị chặn lại', () => {
     const mono = veMono([new Float32Array([Number.NaN, Infinity, -Infinity, 3, -2, 0.5])]);
     expect([...mono]).toEqual([0, 0, 0, 1, -1, 0.5]);
   });
 
-  it('P60: kênh dài khác nhau thì lấy theo kênh ngắn nhất; không có kênh thì rỗng', () => {
+  it('P61: kênh dài khác nhau thì lấy theo kênh ngắn nhất; không có kênh thì rỗng', () => {
     expect(veMono([new Float32Array(5), new Float32Array(3)])).toHaveLength(3);
     expect(veMono([])).toHaveLength(0);
   });
 });
 
-describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
+describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P61)', () => {
   it('BR-N05: cùng tần số thì chép nguyên, không dùng chung mảng', () => {
     const am = songSin(440, TAN_SO, 1000);
     const ra = doiTanSo(am, TAN_SO, TAN_SO);
@@ -65,7 +65,7 @@ describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
     }
   });
 
-  it('P60: tiếng cao hơn 8 kHz bị lọc khi hạ về 16 kHz, không dội thành tiếng giả', () => {
+  it('P61: tiếng cao hơn 8 kHz bị lọc khi hạ về 16 kHz, không dội thành tiếng giả', () => {
     // 12 kHz ở 48 kHz: lấy mẫu thẳng mỗi 3 điểm sẽ thành tiếng 4 kHz to như cũ.
     const ra = doiTanSo(songSin(12_000, 48_000, 48_000, 0.5), 48_000, TAN_SO);
     expect(rms(ra, 200, ra.length - 200)).toBeLessThan(0.005);
@@ -73,14 +73,14 @@ describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
     expect(rms(ra2, 200, ra2.length - 200)).toBeLessThan(0.005);
   });
 
-  it('P60: tiếng một chiều (số không đổi) giữ đúng tuyệt đối giá trị ở giữa đoạn', () => {
+  it('P61: tiếng một chiều (số không đổi) giữ đúng tuyệt đối giá trị ở giữa đoạn', () => {
     for (const tanSo of [44_100, 48_000, 8_000]) {
       const ra = doiTanSo(new Float32Array(tanSo).fill(0.25), tanSo, TAN_SO);
       for (let i = 200; i < ra.length - 200; i += 97) expect(ra[i]).toBe(0.25);
     }
   });
 
-  it('P60: tần số lẻ có chu kỳ pha dài (8.001 Hz, 44.099 Hz) tính trực tiếp, vẫn đúng tần số và lọc tiếng cao', () => {
+  it('P61: tần số lẻ có chu kỳ pha dài (8.001 Hz, 44.099 Hz) tính trực tiếp, vẫn đúng tần số và lọc tiếng cao', () => {
     for (const tanSo of [8_001, 44_099]) {
       const ra = doiTanSo(songSin(1000, tanSo, tanSo, 0.5), tanSo, TAN_SO);
       expect(ra).toHaveLength(TAN_SO);
@@ -92,7 +92,7 @@ describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
     for (let i = 200; i < motChieu.length - 200; i += 97) expect(motChieu[i]).toBe(0.25);
   });
 
-  it('P60: bảng theo pha và cách tính trực tiếp ra gần như cùng số', () => {
+  it('P61: bảng theo pha và cách tính trực tiếp ra gần như cùng số', () => {
     const am = songSin(700, 48_000, 48_000);
     am.set(songSin(5_000, 48_000, 24_000, 0.2), 12_000);
     // 48.000 Hz dùng bảng theo pha; 48.000,5 Hz buộc tính trực tiếp, lệch vị trí rất ít.
@@ -103,7 +103,7 @@ describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
     expect(lech).toBeLessThan(1e-4);
   });
 
-  it('P60, P39: đổi từng đoạn 1.600 điểm ra, làm theo thứ tự nào cũng ra cùng số với một lượt', () => {
+  it('P61, P39: đổi từng đoạn 1.600 điểm ra, làm theo thứ tự nào cũng ra cùng số với một lượt', () => {
     for (const tanSo of [44_100, 44_099]) {
       const am = songSin(700, tanSo, tanSo * 2);
       const bo = taoBoDoiTanSo(am, tanSo, TAN_SO);
@@ -114,12 +114,12 @@ describe('doiTanSo: đổi tần số lấy mẫu (BR-N05, P60)', () => {
     expect(taoBoDoiTanSo(new Float32Array(10), TAN_SO, TAN_SO).soDoan).toBe(0);
   });
 
-  it('P60: cùng số vào thì cùng số ra (P8)', () => {
+  it('P61: cùng số vào thì cùng số ra (P8)', () => {
     const am = songSin(700, 44_100, 44_100);
     expect([...doiTanSo(am, 44_100, TAN_SO)]).toEqual([...doiTanSo(am, 44_100, TAN_SO)]);
   });
 
-  it('P60: tần số không hợp lệ thì báo NOI-BO; mảng rỗng ra rỗng', () => {
+  it('P61: tần số không hợp lệ thì báo NOI-BO; mảng rỗng ra rỗng', () => {
     expect(() => doiTanSo(new Float32Array(10), 0, TAN_SO)).toThrow(expect.objectContaining({ ma: 'NOI-BO' }));
     expect(() => doiTanSo(new Float32Array(10), Number.NaN, TAN_SO)).toThrow(expect.objectContaining({ ma: 'NOI-BO' }));
     expect(doiTanSo(new Float32Array(0), 48_000, TAN_SO)).toHaveLength(0);

@@ -1,5 +1,5 @@
 /**
- * Nhận dạng file âm thanh và đọc WAV (UC-N2, P60). Hàm TypeScript thuần, không đụng DOM: phần giải mã
+ * Nhận dạng file âm thanh và đọc WAV (UC-N2, P61). Hàm TypeScript thuần, không đụng DOM: phần giải mã
  * bằng trình duyệt ở `thu-am.ts`.
  *
  * Định dạng đọc từ byte đầu file, không tin đuôi tên hay MIME. WAV đọc hẳn bằng TypeScript: thời lượng
@@ -63,7 +63,7 @@ function loiQuaDai(tenTep: string): LoiHuanLuyenMay {
   });
 }
 
-/** Tần số lấy mẫu gốc nằm trong 8–96 kHz (P60). */
+/** Tần số lấy mẫu gốc nằm trong 8–96 kHz (P61). */
 export function tanSoHopLe(tanSo: number): boolean {
   const { tanSoGocToiThieu, tanSoGocToiDa } = CAU_HINH.nghe;
   return Number.isInteger(tanSo) && tanSo >= tanSoGocToiThieu && tanSo <= tanSoGocToiDa;
@@ -97,7 +97,7 @@ function docKhoiFmt(dv: DataView, o: number, doDai: number): DinhDangWav | null 
 
 /**
  * Đọc WAV PCM (8 bit không dấu, 16, 24, 32 bit nguyên) hoặc số thực 32 bit, 1 đến 8 kênh, 8–96 kHz,
- * tối đa 60 giây (P60). Thời lượng kiểm theo phần đầu file trước khi đọc số. Hỏng chỗ nào cũng báo
+ * tối đa 60 giây (P61). Thời lượng kiểm theo phần đầu file trước khi đọc số. Hỏng chỗ nào cũng báo
  * `UC-N2` kèm tên file; khối data khai dài hơn phần có thật thì từ chối, không cắt cụt âm thầm (trừ file
  * máy ghi chưa chốt: RIFF và data cùng khai 0 hay 0xFFFFFFFF thì lấy phần còn lại).
  */
@@ -158,7 +158,7 @@ function docSoWav(tenTep: string, dv: DataView, batDau: number, doDai: number, f
 }
 
 /**
- * Kiểm âm thanh trình duyệt vừa giải mã từ file nén (P60): đúng tần số đã xin, 1 đến 8 kênh cùng độ dài,
+ * Kiểm âm thanh trình duyệt vừa giải mã từ file nén (P61): đúng tần số đã xin, 1 đến 8 kênh cùng độ dài,
  * tối đa 60 giây.
  */
 export function kiemTraAmGiaiMa(tenTep: string, am: AmNhieuKenh, tanSoDaXin = CAU_HINH.nghe.tanSoLayMau): void {
