@@ -102,7 +102,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 2F.1 | Thu âm, đổi về 16 kHz mono, cắt mẫu 1 giây | Xong | 2026-12-25 | P61. Bấm tay đạt (micro, nhiều file, file hỏng, ngắn, dài, lọc tiếng cao). `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts`; trang test mục Nghe. Chưa kiểm: micro thật, giải mã MP3/M4A/OGG, AudioWorklet và đường lùi ScriptProcessor, Safari. Còn rủi ro file nén dài cố ý (P61, chờ chốt) |
 | 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Xong | 2026-12-25 | P62. Bấm tay đạt (lớp nền, kiểm tra, ghi 8 mẫu, Dừng, tải file, từ chối micro). `modules/nghe/du-lieu.ts`, `loiMicro` trong `thu-am.ts`; trang test mục Nghe theo lớp. Chưa kiểm: từ chối quyền micro trên trình duyệt thật, trang không có https, Safari |
-| 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Đang làm | |  |
+| 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Chờ kiểm tay | 2026-12-25 | P64. `ml/dac-trung-am.ts` (trung bình nhúng YAMNet 1.024 số, mỗi mẫu một lần, `rutCoNho` dùng chung với ảnh), `modules/nghe/nghe-thu.ts` (`huanLuyenNghe`), nút Huấn luyện ở trang Nghe. Đột biến: 33, bắt 30, 3 tương đương. Chưa kiểm: WebGPU, WebGL thật trên GPU (Node giả bằng kernel CPU), tốc độ máy phòng tin |
 | 2F.4 | Nghe thử liên tục, ngưỡng tin cậy, 10 phút không rò bộ nhớ | Chưa | |  |
 | 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chưa | |  |
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 2F.3 | (Hoàng) YAMNet rút đặc trưng âm, huấn luyện Nghe, 3 backend (WebGPU, WebGL giả); P61 chốt chấp nhận rủi ro; review Đạt, 1 gợi ý đã sửa; P64 | 1086 + 16 qua; chờ bấm tay | bấm tay 2F.3 |
 | 2026-12-25 | 4.3 | Mục Đo máy trên trang test, docs/THU-MAY-THAT.md, e2e do-may; đo máy dev 4 trình duyệt + giả lập máy yếu: Đọc, Nhìn quá 200 ms; P63, H4 | 969 + 16; e2e 32 qua | đo máy thật; sau khi merge main (2F dùng P61, P62; 4.3 thành P63) |
 | 2026-12-25 | 2F.2 | (Hoàng) lớp và mẫu Nghe, lớp Tiếng ồn nền không xóa, không đổi tên (BR-N01), kiểm BR-N02, N03, loiMicro (luồng 3a); review subagent: 3 gợi ý đã sửa; P62 | 1053 + 16 qua; bấm tay đạt | 2F.3 |
 | 2026-12-25 | 2F.1 | (Hoàng) nhận file âm thanh (WAV đọc bằng TS), về 16 kHz một kênh bằng bộ lọc tự viết, cắt mẫu P11, ghi 1 giây từ micro; review subagent: WAV data 0, mở micro treo; P61 | 1029 + 16 qua; bấm tay đạt; sau khi merge main (4.2 dùng P60, 2F.1 thành P61) | 2F.2 |

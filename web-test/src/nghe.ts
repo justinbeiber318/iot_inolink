@@ -287,9 +287,12 @@ export function khoiTaoNghe(): void {
           tienDo.textContent = `Backend ${tu} hỏng, chuyển sang ${sang} và học lại từ đầu`;
         },
       }).catch((e: unknown) => {
+        // Đã Xóa hết hay Kết thúc: không ghi lỗi vào ô vừa xóa.
+        if (lan !== lanXoa) return undefined;
         if (dungHoc === dieuKhien) tienDo.textContent = 'Đã dừng hoặc lỗi: giữ mô hình cũ';
         throw e;
       });
+      if (moi === undefined) return undefined;
       // Bị lượt mới thay hay đã Kết thúc, Xóa hết: bỏ mô hình này, giữ mô hình đang có (quy tắc 6).
       if (lan !== lanXoa || dungHoc !== dieuKhien) {
         giaiPhongMoHinhNghe(moi);
