@@ -42,7 +42,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, danh-gia.ts (độ chính xác, bảng nhầm lẫn, độ quan trọng), ve-cay.ts (cây để vẽ), du-doan-moi.ts (kiểm dòng mới, dự đoán), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K, cả ảnh qua MobileNet), nhom.ts (tên nhóm, mẫu mới, ảnh mới), module.ts (khuôn, xuất nhập bảng và ảnh), index.ts
-│   │   │   ├── nghe/                du-lieu.ts (lớp và mẫu, lớp nền, P62), tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, P61), nghe-thu.ts (huấn luyện bằng YAMNet và bộ phân loại chung, P64), index.ts
+│   │   │   ├── nghe/                du-lieu.ts (lớp và mẫu, lớp nền, P62), tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, nghe liên tục `moNgheLienTuc`, P61, P65), nghe-thu.ts (huấn luyện bằng YAMNet và bộ phân loại chung, nghe thử một mẫu và liên tục, P64, P65), index.ts
 │   │   │   ├── nhin/                du-lieu.ts (lớp, ảnh, kiểm tra), nhin-thu.ts (huấn luyện, nhìn thử, vòng webcam), module.ts (khuôn, xuất nhập kèm tiền xử lý), luu-tam.ts (tự lưu ảnh vào kho trên máy), index.ts
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), module.ts (khuôn, xuất nhập), index.ts
 │   │   └── chung/
@@ -82,7 +82,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
 │   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu, huấn luyện, đọc thử, xuất nhập .hlm
-│   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu, huấn luyện có Dừng (2F.1 đến 2F.3)
+│   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu, huấn luyện có Dừng, nghe thử liên tục và theo file có ngưỡng (2F.1 đến 2F.4)
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật

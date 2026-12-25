@@ -392,3 +392,95 @@ export async function ghiMauAm(luong: MediaStream, tuyChon: TuyChonGhiMauAm = {}
   const mau = catMau(ve16kMono({ kenh: [gop], tanSo }));
   return { diem: mau[0]! };
 }
+
+export interface TuyChonMoNgheLienTuc {
+  readonly tinHieuDung?: AbortSignal;
+  readonly moiTruong?: MoiTruongAm;
+}
+
+/** Micro đang mở để nghe liên tục: luôn giữ 1 giây tiếng gần nhất. */
+export interface NgheLienTuc {
+  /**
+   * 1 giây gần nhất, đã qua đúng đường của mẫu ghi và file (`ve16kMono`, `catMau`, P61): 16.000 số mới mỗi
+   * lần gọi. Chưa đủ 1 giây tiếng thì `null`.
+   */
+  layCuaSo(): DoanAm | null;
+  /** Tổng số điểm micro đã gửi, để biết micro còn gửi tiếng không. */
+  soDiemDaNhan(): number;
+  /** Đóng phần đã mở (không tắt luồng micro của web). Gọi nhiều lần không sao. */
+  dong(): Promise<void>;
+}
+
+/**
+ * Mở micro để nghe thử liên tục (UC-N4, P65). Nhận tiếng ở tần số của máy, gộp kênh từng khối vào vòng
+ * đệm 1 giây (bộ nhớ cố định, chạy lâu không tăng). Mở không xong sau `choMicroToiDaMs` hay micro không lấy
+ * được thì báo `UC-N2`; tần số micro ngoài 8–96 kHz báo `UC-N2`; bấm Dừng lúc đang mở ném `DA-DUNG`.
+ */
+export async function moNgheLienTuc(luong: MediaStream, tuyChon: TuyChonMoNgheLienTuc = {}): Promise<NgheLienTuc> {
+  const moiTruong = tuyChon.moiTruong ?? MOI_TRUONG_AM_TRINH_DUYET;
+  const dung = tuyChon.tinHieuDung;
+  if (dung?.aborted) throw loiDung();
+
+  let vong = new Float32Array(0);
+  let viTri = 0;
+  let tong = 0;
+  let daDong = false;
+  const nhan = (kenh: Float32Array[]): void => {
+    if (daDong || vong.length === 0) return;
+    const mono = veMono(kenh);
+    // Khối dài hơn 1 giây (không có thật, nhưng file giả có thể gửi) chỉ giữ phần cuối.
+    const dau = Math.max(0, mono.length - vong.length);
+    for (let i = dau; i < mono.length; i++) {
+      vong[viTri] = mono[i]!;
+      viTri = (viTri + 1) % vong.length;
+    }
+    tong += mono.length;
+  };
+
+  const han = taoHanChot(CAU_HINH.nghe.choMicroToiDaMs, dung);
+  let phien: PhienThuAm | undefined;
+  let moXong = false;
+  let dangMo: PhienThuAm;
+  try {
+    const mo = moiTruong.moThuAm(luong, nhan).then(
+      (p) => {
+        // Mở xong khi đã thua (hết giờ, Dừng): đóng ngay.
+        if (moXong) void p.dong().catch(() => {});
+        else phien = p;
+        return p;
+      },
+      () => {
+        throw loiGhiAm('Không nghe được từ micro. Hãy thử lại, hoặc tải file âm thanh lên.');
+      },
+    );
+    const p = await han.cho(mo);
+    if (dung?.aborted) throw loiDung();
+    if (!tanSoHopLe(p.tanSo)) throw loiGhiAm('Micro này không dùng được. Hãy chọn micro khác, hoặc tải file âm thanh lên.');
+    vong = new Float32Array(p.tanSo * CAU_HINH.nghe.doDaiMauGiay);
+    dangMo = p;
+  } catch (loi) {
+    daDong = true;
+    if (phien) await phien.dong().catch(() => {});
+    throw loi;
+  } finally {
+    moXong = true;
+    han.don();
+  }
+
+  const tanSo = dangMo.tanSo;
+  return {
+    layCuaSo: () => {
+      if (daDong || tong < vong.length) return null;
+      const gop = new Float32Array(vong.length);
+      gop.set(vong.subarray(viTri), 0);
+      gop.set(vong.subarray(0, viTri), vong.length - viTri);
+      return { diem: catMau(ve16kMono({ kenh: [gop], tanSo }))[0]! };
+    },
+    soDiemDaNhan: () => tong,
+    dong: async () => {
+      if (daDong) return;
+      daDong = true;
+      await dangMo.dong().catch(() => {});
+    },
+  };
+}
