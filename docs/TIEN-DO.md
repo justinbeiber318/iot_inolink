@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** 4.1 (Hoàng) Chờ kiểm tay: anh đọc lại `docs/HUONG-DAN-THU-VIEN.md`. 4.3 (Huy) Chờ kiểm tay: cần đo máy thật
+- **Việc đang làm:** 4.3 (Huy) Chờ kiểm tay: cần đo máy thật
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4, 2F Nghe xong 5/5 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng đọc lại tài liệu 4.1, đạt thì ghi Xong; H3 vẫn chờ nhóm web trả lời (tạm theo P67). Rủi ro file nén dài cố ý của P61 đã chốt chấp nhận (25/12/2026). 4.3 (Huy): mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; thêm bước Nghe vào mục Đo máy và test Playwright cho Nhìn, Nghe khi xong 2F. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
+- **Bước tiếp theo:** chỉ còn 4.3 (Huy đo máy thật); H3 vẫn chờ nhóm web trả lời (tạm theo P67). Rủi ro file nén dài cố ý của P61 đã chốt chấp nhận (25/12/2026). 4.3 (Huy): mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; thêm bước Nghe vào mục Đo máy và test Playwright cho Nhìn, Nghe khi xong 2F. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -24,8 +24,8 @@
 | 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 5/5 |
 | Giai đoạn 3. Backend Python | 3/3 |
-| Giai đoạn 4. Bàn giao | 3/5 |
-| **Tổng** | **41/43** |
+| Giai đoạn 4. Bàn giao | 4/5 |
+| **Tổng** | **42/43** |
 
 ## Từng việc
 
@@ -118,7 +118,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chờ kiểm tay | 2026-12-25 | P67. `docs/HUONG-DAN-THU-VIEN.md` (cài bằng file `.tgz`, server phát gì, khởi động, quy ước, 6 chức năng, `.hlm`, kho trên máy, API backend, giới hạn); code mẫu `web-test/vi-du/` kiểm kiểu, lint, `tests/huong-dan.test.ts` so với tài liệu; đã thử cài gói vào dự án Vite trống và build được. H3 chưa trả lời. Chưa kiểm: framework thật của web thật |
+| 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Xong | 2026-12-25 | P67. Anh Hoàng đọc lại đạt. `docs/HUONG-DAN-THU-VIEN.md` (cài bằng file `.tgz`, server phát gì, khởi động, quy ước, 6 chức năng, `.hlm`, kho trên máy, API backend, giới hạn); code mẫu `web-test/vi-du/` kiểm kiểu, lint, `tests/huong-dan.test.ts` so với tài liệu; đã thử cài gói vào dự án Vite trống và build được. H3 chưa trả lời. Chưa kiểm: framework thật của web thật |
 | 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Xong | 2026-12-25 | Huy làm thay A. `.github/workflows/ci.yml`, `web-test/e2e/` 7 test × 4 trình duyệt qua trên máy; ép WASM chạy cả 4 (P60). CI trên GitHub chạy lần đầu: cả 3 job qua. Chưa kiểm: Safari thật, Nhìn và Nghe trên trình duyệt |
 | 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chờ kiểm tay | | Huy làm thay A. H4: máy phòng tin cũ 4 GB (P63). Mục Đo máy trên trang test, `docs/THU-MAY-THAT.md`; đã đo máy dev 4 trình duyệt và giả lập máy yếu: Đọc, Nhìn quá ngưỡng đơ trên WebGL và WASM. Còn đo máy thật (phòng tin, Chromebook, iPad, Android) |
 | 4.4 | Rà lại mọi NFR ở BA mục 11 | Xong | 2026-12-25 | `docs/RA-SOAT-NFR.md`: không mục Chưa đạt ở phần đã làm; rà lại khi xong 2F, 2D.4, 4.2, 4.3 (NFR-01, 03, 04, 06, 15) |
@@ -130,7 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-25 | 4.1 | (Hoàng) docs/HUONG-DAN-THU-VIEN.md cho nhóm web, 12 code mẫu kiểm kiểu và so với tài liệu, thử cài gói .tgz vào Vite trống; tự review: sửa mẫu tự lưu; P67 | 1150 + 18 qua | đọc lại 4.1 |
+| 2026-12-25 | 4.1 | (Hoàng) docs/HUONG-DAN-THU-VIEN.md cho nhóm web, 12 code mẫu kiểm kiểu và so với tài liệu, thử cài gói .tgz vào Vite trống; tự review: sửa mẫu tự lưu; P67 | 1150 + 18 qua; đọc lại đạt | 4.3 |
 | 2026-12-25 | 2F.5 | (Hoàng) moduleNghe xuất/nhập kèm tiền xử lý âm, tự lưu mẫu (lớp nền luôn có), trang test tự lưu và Bước 4; review subagent Đạt cần lưu ý, 4 gợi ý đã sửa; P66 | 1150 + 16 qua; bấm tay đạt | giai đoạn 4 |
 | 2026-12-25 | 2F.4 | (Hoàng) nghe thử một mẫu và liên tục bằng micro, ngưỡng BR-N06, micro im báo UC-N2, 10 phút không rò; review Đạt cần lưu ý, 4 gợi ý đã sửa; P65 | 1114 + 16 qua; bấm tay đạt | 2F.5 |
 | 2026-12-25 | 2F.3 | (Hoàng) YAMNet rút đặc trưng âm, huấn luyện Nghe, 3 backend (WebGPU, WebGL giả); P61 chốt chấp nhận rủi ro; review Đạt, 1 gợi ý đã sửa; P64 | 1086 + 16 qua; bấm tay đạt | 2F.4 |
