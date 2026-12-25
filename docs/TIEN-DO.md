@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** 2D.4 (Hoàng), chờ anh Hoàng bấm tay trên trang test
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D.1, 2D.2, 2D.3 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1, 3.2 xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.3 Docker (cả PostgreSQL), Nginx phát mô hình nền và proxy `/api/luu-bai` gắn khóa API (như proxy Vite, P56), tắt access log có mã bài (P47), HTTPS (NFR-08). Hoàng: bấm tay 2D.4 trên trang test (xuất ở trình duyệt này, nhập ở trình duyệt khác; tải lại trang rồi Lấy lại ảnh; học trên WebGPU, WebGL nếu máy có), đạt thì ghi Xong; rồi việc kế tiếp theo PHAN-CONG (2F Nghe hay 4.x).
+- **Việc đang làm:** chưa có
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1, 3.2 xong (Huy). 1.7 vẫn Chờ kiểm tay
+- **Bước tiếp theo:** Huy làm 3.3 Docker (cả PostgreSQL), Nginx phát mô hình nền và proxy `/api/luu-bai` gắn khóa API (như proxy Vite, P56), tắt access log có mã bài (P47), HTTPS (NFR-08). Hoàng làm việc kế tiếp theo PHAN-CONG (2F Nghe: thu âm 16 kHz, YAMNet `yamnet-v1`, dùng lại `ml/bo-phan-loai.ts` và khuôn `moduleNhin` P57 cho xuất/nhập, tự lưu mẫu như `modules/nhin/luu-tam.ts`).
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -20,12 +20,12 @@
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
 | 2C. Đọc | 5/5 |
-| 2D. Nhìn | 3/4 |
+| 2D. Nhìn | 4/4 |
 | 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 0/5 |
 | Giai đoạn 3. Backend Python | 2/3 |
 | Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **30/43** |
+| **Tổng** | **31/43** |
 
 ## Từng việc
 
@@ -85,7 +85,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Xong | 2026-12-24 | P52. `chung/anh.ts`, `chung/nhan-anh.ts` (dùng chung Chia nhóm). Anh Hoàng bấm tay trên Chrome/Edge đạt hết (JPEG, PNG, WebP, file lỗi, ảnh xoay, webcam, từ chối camera vẫn tải ảnh). Chưa kiểm: Firefox, Safari, máy yếu |
 | 2D.2 | MobileNet rút đặc trưng, dùng chung với Chia nhóm | Xong | 2026-12-24 | P53. `ml/dac-trung.ts` `rutDacTrungAnh` (mỗi ảnh một lần, lô 4, quên khi Kết thúc). Test chạy MobileNet thật trên WASM; anh Hoàng bấm tay trên trang test đạt. Chưa kiểm: GPU thật (WebGPU, WebGL), máy yếu |
 | 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Xong | 2026-12-24 | P54. `modules/nhin/du-lieu.ts`, `nhin-thu.ts`, `loiCamera`. Test 300 khung liên tục không tăng tensor (MobileNet thật, WASM); anh Hoàng bấm tay trên trang test đạt (học 100%, webcam 9,8 khung/giây). Chưa kiểm: GPU thật, camera thật chạy đủ 10 phút, Firefox, Safari, máy yếu |
-| 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Chờ kiểm tay | 2026-12-25 | P57. `modules/nhin/module.ts` (`moduleNhin`), `luu-tam.ts` (tự lưu ảnh). Nghiệm thu H.4: 3 lớp × 8 ảnh học trên WASM (test), 300 khung không tăng tensor (test, thay 10 phút), từ chối camera vẫn tải ảnh (bấm tay 2D.1), xuất rồi nhập lệch ≤ 1 điểm (test, cùng máy), tải lại không mất ảnh (test IndexedDB giả). Chưa kiểm: WebGPU, WebGL, nhập ở trình duyệt khác, IndexedDB thật, camera thật 10 phút |
+| 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Xong | 2026-12-25 | P57. `modules/nhin/module.ts` (`moduleNhin`), `luu-tam.ts` (tự lưu ảnh). Nghiệm thu H.4: 3 lớp × 8 ảnh học trên WASM (test), 300 khung không tăng tensor (test, thay 10 phút), từ chối camera vẫn tải ảnh (bấm tay 2D.1), xuất rồi nhập lệch ≤ 1 điểm (test, cùng máy), tải lại không mất ảnh (test IndexedDB giả). Anh Hoàng bấm tay đạt: tải lại trang lấy lại đủ ảnh, xuất rồi nhập ở trình duyệt khác, Kết thúc xóa sạch. Chưa kiểm: WebGPU, WebGL thật, camera thật 10 phút, máy yếu |
 
 ### 2E. Chia nhóm
 
@@ -130,7 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P57 | 959 + 16 qua | bấm tay 2D.4 |
+| 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P57 | 959 + 16 qua; bấm tay đạt | 2F |
 | 2026-12-24 | 3.2 | chung/luu-bai.ts (khách lưu bài không giữ khóa), proxy Vite gắn khóa phía Node, nút trên trang .hlm; chạy thật tới PostgreSQL; review sửa 2 lỗi; P56 | 925 + 16 qua | 3.3 |
 | 2026-12-24 | 2E.2 (ảnh) | chiaNhomAnh, goiYKAnh, xepAnhMoi qua MobileNet (P53), module loại anh, gói khai MobileNet; review subagent sửa 3 điểm; P55 | 903 + 16 qua | 3.2 |
 | 2026-12-24 | 2D.3 | (Hoàng) lớp và ảnh, `huanLuyenNhin`, `nhinThu` có ngưỡng, `batDauNhinThu` tối đa 10 khung/giây không chồng lượt; trang test 3 bước; bấm tay đạt; review subagent: khiLoi sau dung, lỗi lạ bỏ lượt mãi; P54 | 890 + 16 qua; bấm tay đạt | 2D.4 |
