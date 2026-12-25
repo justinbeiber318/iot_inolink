@@ -70,6 +70,14 @@ export const CAU_HINH = dongBang({
     tanSoLayMau: 16_000, // BR-N05
     doanThuaToiThieuGiay: 0.5, // P11
     nguongTinCay: 0.8, // BR-N06
+    tepAmToiDa: 12 * 1024 * 1024, // P61: WAV 60 giây hai kênh 48 kHz 16 bit khoảng 11,5 MB
+    tepAmNenToiDa: 1024 * 1024, // P61: MP3, M4A, OGG… giải mã cả file một lần, nên giữ nhỏ
+    thoiLuongTepToiDaGiay: 60, // P61
+    tanSoGocToiThieu: 8_000, // P61
+    tanSoGocToiDa: 96_000, // P61
+    soKenhToiDa: 8, // P61
+    choMicroToiDaMs: 3_000, // P61: quá 1 giây cộng chừng này mà micro chưa gửi đủ tiếng thì báo lỗi
+    tongMauToiDa: 500, // P62: mỗi mẫu 16.000 số thực khoảng 64 KB, 500 mẫu khoảng 32 MB
   },
   nhin: {
     soLopToiThieu: 2, // BR-H01

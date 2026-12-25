@@ -1,5 +1,5 @@
 /**
- * Đo máy (4.3, NFR-04, NFR-15, P61): chạy mỗi chức năng một lần với dữ liệu cỡ một lớp học, ghi thời gian và
+ * Đo máy (4.3, NFR-04, NFR-15, P63): chạy mỗi chức năng một lần với dữ liệu cỡ một lớp học, ghi thời gian và
  * khung hình đứng lâu nhất (trang đơ bao lâu). Kết quả là chữ để chép vào docs/THU-MAY-THAT.md.
  * Dữ liệu do trang tự sinh theo hạt giống, không phải dữ liệu học sinh.
  */
@@ -27,7 +27,7 @@ import {
 } from '@huan-luyen-may/thu-vien';
 import { khiBam, lay } from './giao-dien.js';
 
-/** Ngưỡng tạm cho máy phòng tin cũ 4 GB RAM (H4), P61. */
+/** Ngưỡng tạm cho máy phòng tin cũ 4 GB RAM (H4), P63. */
 const NGUONG_THOI_GIAN_MS = 60_000;
 const NGUONG_DUNG_KHUNG_MS = 200;
 const HAT_GIONG = 1;
@@ -185,7 +185,7 @@ async function doHet(baoTienDo: (chu: string) => void): Promise<string> {
   return [
     `Đo máy (4.3) · ${new Date().toISOString().slice(0, 10)} · ${navigator.userAgent}`,
     `Backend: ${cauHinh.backend ?? 'không có'} · RAM: ${cauHinh.ramGB ?? '?'} GB · CPU: ${cauHinh.soLoiCpu ?? '?'} luồng · GPU: ${cauHinh.khaNang.gpu ? 'có' : 'không'}`,
-    `Ngưỡng tạm (P61): xong trong ${NGUONG_THOI_GIAN_MS / 1000} s, khung đứng lâu nhất ≤ ${NGUONG_DUNG_KHUNG_MS} ms`,
+    `Ngưỡng tạm (P63): xong trong ${NGUONG_THOI_GIAN_MS / 1000} s, khung đứng lâu nhất ≤ ${NGUONG_DUNG_KHUNG_MS} ms`,
     '',
     '| Bước | Thời gian | Khung đứng lâu nhất (lúc đang) | Kết quả |',
     '| --- | --- | --- | --- |',

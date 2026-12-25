@@ -1,4 +1,4 @@
-// Đo máy (4.3, NFR-04, NFR-15, P61). Bài thứ nhất chạy mọi nơi, chỉ kiểm đo được đủ 5 bước (số đo tùy máy).
+// Đo máy (4.3, NFR-04, NFR-15, P63). Bài thứ nhất chạy mọi nơi, chỉ kiểm đo được đủ 5 bước (số đo tùy máy).
 // Bài thứ hai giả lập máy phòng tin cũ (H4): Chrome giảm tốc CPU qua CDP, chỉ dùng WASM. Chỉ chạy khi đặt
 // HLM_DO_MAY_YEU=<số lần giảm tốc>, ví dụ: `cd web-test && HLM_DO_MAY_YEU=6 npx playwright test do-may --project=chrome`.
 import type { Page, TestInfo } from '@playwright/test';

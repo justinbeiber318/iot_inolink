@@ -1,6 +1,6 @@
 # Thử máy thật (4.3, NFR-15, NFR-04, H4)
 
-Máy yếu nhất phải chạy được: **máy phòng tin cũ, 4 GB RAM** (H4, Huy trả lời 25/12/2026). Ngưỡng tạm (P61): mỗi chức
+Máy yếu nhất phải chạy được: **máy phòng tin cũ, 4 GB RAM** (H4, Huy trả lời 25/12/2026). Ngưỡng tạm (P63): mỗi chức
 năng huấn luyện xong trong 60 giây, trang đứng (khoảng cách giữa hai khung hình) không quá 200 ms.
 
 ## Cách đo trên một máy
