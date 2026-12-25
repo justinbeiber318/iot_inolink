@@ -45,6 +45,7 @@ Khảo sát → nền móng → Tự chơi → Dự đoán → Đọc → Nhìn 
 | Ai có thể tấn công, bảo vệ cái gì | `docs/threat-model.md` |
 | Cây thư mục, code đặt ở đâu | `docs/CAU-TRUC.md` |
 | Đang làm tới đâu | `docs/TIEN-DO.md` |
+| Hướng dẫn cho người làm web thật (sửa API thì sửa cả `web-test/vi-du/`) | `docs/HUONG-DAN-THU-VIEN.md` |
 | Việc cần làm, chi tiết | `docs/KE-HOACH.md` |
 | Điều đã chốt, **thắng BA khi khác nhau** | `docs/QUYET-DINH.md` |
 | Đặc tả Nhìn, Đọc (BA không có) | `docs/DAC-TA-NHIN-DOC.md` |

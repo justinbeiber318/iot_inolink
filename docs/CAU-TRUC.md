@@ -17,6 +17,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── PHAN-CONG.xlsx               chia 43 việc cho 2 người, ước tính ngày công
 │   ├── threat-model.md              mô hình mối đe dọa, review-code đọc khi soi bảo mật
 │   ├── THU-MAY-THAT.md              cách đo máy thật và kết quả (4.3, P63)
+│   ├── HUONG-DAN-THU-VIEN.md        cho người làm web thật: cài, server phát gì, gọi hàm nào, API backend (4.1, P67)
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
@@ -84,6 +85,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu, huấn luyện, đọc thử, xuất nhập .hlm
 │   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu, huấn luyện có Dừng, nghe thử liên tục và theo file có ngưỡng, tự lưu mẫu, xuất và nhập .hlm (2F.1 đến 2F.5)
 │   ├── src/main.ts                  nối nút với hàm của thư viện
+│   ├── vi-du/                       code mẫu của docs/HUONG-DAN-THU-VIEN.md, kiểm kiểu và lint; tests/huong-dan.test.ts so với tài liệu (P67)
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
 │   ├── src/do-may.ts                mục Đo máy (4.3, P63): mỗi chức năng một lần, thời gian và khung đứng lâu nhất

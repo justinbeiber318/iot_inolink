@@ -16,7 +16,7 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'vi-du/**/*.ts'],
     rules: {
       // I4 (threat model): tên cột, tên lớp, tên nhóm do học sinh hay file lạ đặt chỉ hiện dạng chữ.
       'no-restricted-properties': [
