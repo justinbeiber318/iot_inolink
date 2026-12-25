@@ -1,24 +1,28 @@
 /**
- * Trang Nghe của trang test (việc 2F.1, 2F.2): bật micro (từ chối quyền thì hiện câu của `loiMicro`), lớp
+ * Trang Nghe của trang test (việc 2F.1, 2F.2, 2F.3): bật micro (từ chối quyền thì hiện câu của `loiMicro`), lớp
  * "Tiếng ồn nền" có sẵn không xóa được, thêm lớp, ghi mẫu 1 giây hay 8 mẫu liền, tải nhiều file vào từng lớp,
- * xem hình sóng và nghe lại mẫu 16 kHz, kiểm tra dữ liệu trước khi huấn luyện. Trang test tự mở micro (thư viện
+ * xem hình sóng và nghe lại mẫu 16 kHz, kiểm tra dữ liệu, huấn luyện bằng YAMNet (Dừng thì giữ mô hình cũ). Trang test tự mở micro (thư viện
  * không mở). Tên lớp và tên file hiện bằng textContent.
  */
 import {
   doiTenLopAm,
   ghiMauAm,
+  giaiPhongMoHinhNghe,
+  huanLuyenNghe,
   kiemTraDuLieuNghe,
   laLopNen,
   loiMicro,
   nhanNhieuTepAm,
   songAm,
   taoDuLieuNghe,
+  taoHatGiong,
   themLopAm,
   themMauAm,
   xoaHetMauLop,
   xoaLopAm,
   xoaMauAm,
   type DuLieuNghe,
+  type MoHinhNghe,
 } from '@huan-luyen-may/thu-vien';
 import { chay, lay, tao } from './giao-dien.js';
 
@@ -32,6 +36,9 @@ let luongMicro: MediaStream | undefined;
 let dungGhi: AbortController | undefined;
 let dungDoc: AbortController | undefined;
 let nguCanhPhat: AudioContext | undefined;
+let dungHoc: AbortController | undefined;
+let moHinh: MoHinhNghe | undefined;
+const hatGiong = taoHatGiong();
 /** Tăng mỗi lần Xóa hết hay Kết thúc: việc chờ lâu về sau đó thì bỏ kết quả. */
 let lanXoa = 0;
 /** Tăng mỗi lần tắt micro: lời xin quyền micro về sau đó thì tắt luồng ngay. */
@@ -195,8 +202,14 @@ export function xoaHetNghe(): void {
   lanXoa++;
   dungGhi?.abort();
   dungDoc?.abort();
+  dungHoc?.abort();
+  dungHoc = undefined;
   tatMicro();
   duLieu = taoDuLieuNghe();
+  if (moHinh !== undefined) giaiPhongMoHinhNghe(moHinh);
+  moHinh = undefined;
+  lay('nghe-tien-do-hoc').textContent = '';
+  lay('kq-nghe-hoc').replaceChildren();
   void nguCanhPhat?.close().catch(() => {});
   nguCanhPhat = undefined;
   lay<HTMLProgressElement>('nghe-tien-do').value = 0;
@@ -246,12 +259,60 @@ export function khoiTaoNghe(): void {
     const loi = kiemTraDuLieuNghe(duLieu);
     const o = lay('nghe-ds-loi');
     o.replaceChildren(
-      loi.length === 0 ? tao('p', 'Dữ liệu đủ để huấn luyện (huấn luyện làm ở 2F.3).') : tao('p', `${loi.length} lỗi:`),
+      loi.length === 0 ? tao('p', 'Dữ liệu đủ để huấn luyện.') : tao('p', `${loi.length} lỗi:`),
     );
     const ds = tao('ul');
     for (const l of loi) ds.append(tao('li', `${l.ma}: ${l.thongBao}`));
     o.append(ds);
   });
+
+  lay('nghe-huan-luyen').addEventListener('click', () => {
+    chay(lay('kq-nghe-hoc'), async () => {
+      // Kiểm tra trước để hiện đủ lỗi một lượt (UC-K1); huấn luyện vẫn tự kiểm tra lại.
+      const loi = kiemTraDuLieuNghe(duLieu);
+      if (loi.length > 0) return { hopLe: false, loi };
+      dungHoc?.abort();
+      const dieuKhien = new AbortController();
+      dungHoc = dieuKhien;
+      const lan = lanXoa;
+      const tienDo = lay('nghe-tien-do-hoc');
+      const batDau = performance.now();
+      const moi = await huanLuyenNghe(duLieu, {
+        hatGiong,
+        tinHieuDung: dieuKhien.signal,
+        khiTienTrien: (p) => {
+          tienDo.textContent = p.moTa;
+        },
+        khiChuyenBackend: (tu, sang) => {
+          tienDo.textContent = `Backend ${tu} hỏng, chuyển sang ${sang} và học lại từ đầu`;
+        },
+      }).catch((e: unknown) => {
+        // Đã Xóa hết hay Kết thúc: không ghi lỗi vào ô vừa xóa.
+        if (lan !== lanXoa) return undefined;
+        if (dungHoc === dieuKhien) tienDo.textContent = 'Đã dừng hoặc lỗi: giữ mô hình cũ';
+        throw e;
+      });
+      if (moi === undefined) return undefined;
+      // Bị lượt mới thay hay đã Kết thúc, Xóa hết: bỏ mô hình này, giữ mô hình đang có (quy tắc 6).
+      if (lan !== lanXoa || dungHoc !== dieuKhien) {
+        giaiPhongMoHinhNghe(moi);
+        return 'Lượt học này đã bị thay hoặc đã xóa: bỏ kết quả';
+      }
+      if (moHinh !== undefined) giaiPhongMoHinhNghe(moHinh);
+      moHinh = moi;
+      tienDo.textContent = `Học xong, độ chính xác trên mẫu đã ghi ${(moi.doChinhXac * 100).toFixed(0)}%.`;
+      return {
+        backend: moi.backend,
+        doChinhXac: moi.doChinhXac,
+        matMatDau: moi.matMat[0],
+        matMatCuoi: moi.matMat.at(-1),
+        tenLop: moi.tenLop,
+        thoiGianMs: Math.round(performance.now() - batDau),
+      };
+    });
+  });
+
+  lay('nghe-dung-hoc').addEventListener('click', () => dungHoc?.abort());
 
   lay('nghe-xoa-het').addEventListener('click', () => xoaHetNghe());
 
