@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** chưa có
+- **Việc đang làm:** không (Huy). 4.3 Chờ kiểm tay: cần đo máy thật
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng làm 2F Nghe theo PHAN-CONG: thu âm 16 kHz, YAMNet `yamnet-v1`, dùng lại `ml/bo-phan-loai.ts` và khuôn `moduleNhin` P59 cho xuất/nhập, tự lưu mẫu như `luu-tam.ts`. Huy đã xong mọi việc phần B và 4.2: xem CI chạy lần đầu trên GitHub (P60), có thể đỡ 2F hoặc 4.3; khi có 2F thì thêm test Playwright cho Nhìn, Nghe vào `web-test/e2e/`. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`.
+- **Bước tiếp theo:** Hoàng làm 2F Nghe theo PHAN-CONG: thu âm 16 kHz, YAMNet `yamnet-v1`, dùng lại `ml/bo-phan-loai.ts` và khuôn `moduleNhin` P59 cho xuất/nhập, tự lưu mẫu như `luu-tam.ts`. Huy đã xong mọi việc phần B, 4.2 (CI qua trên GitHub). 4.3: mang `docs/THU-MAY-THAT.md` đi đo máy phòng tin cũ, Chromebook, iPad, Android; cần chốt có sửa trang đứng của Đọc, Nhìn (biên dịch shader trước, lô 1 ảnh khi WASM, hay Web Worker) không; khi có 2F thì thêm test Playwright cho Nhìn, Nghe vào `web-test/e2e/`. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`.
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -119,8 +119,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chưa | | Chờ H3 |
-| 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Xong | 2026-12-25 | Huy làm thay A. `.github/workflows/ci.yml`, `web-test/e2e/` 7 test × 4 trình duyệt qua trên máy; ép WASM chạy cả 4 (P60). Chưa kiểm: CI chạy thật trên GitHub (lần đầu khi push), Safari thật, Nhìn và Nghe trên trình duyệt |
-| 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
+| 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Xong | 2026-12-25 | Huy làm thay A. `.github/workflows/ci.yml`, `web-test/e2e/` 7 test × 4 trình duyệt qua trên máy; ép WASM chạy cả 4 (P60). CI trên GitHub chạy lần đầu: cả 3 job qua. Chưa kiểm: Safari thật, Nhìn và Nghe trên trình duyệt |
+| 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chờ kiểm tay | | Huy làm thay A. H4: máy phòng tin cũ 4 GB (P61). Mục Đo máy trên trang test, `docs/THU-MAY-THAT.md`; đã đo máy dev 4 trình duyệt và giả lập máy yếu: Đọc, Nhìn quá ngưỡng đơ trên WebGL và WASM. Còn đo máy thật (phòng tin, Chromebook, iPad, Android) |
 | 4.4 | Rà lại mọi NFR ở BA mục 11 | Xong | 2026-12-25 | `docs/RA-SOAT-NFR.md`: không mục Chưa đạt ở phần đã làm; rà lại khi xong 2F, 2D.4, 4.2, 4.3 (NFR-01, 03, 04, 06, 15) |
 | 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Xong | 2026-12-25 | Phần lõi, 4 phát hiện (2 vừa, 2 thấp) đã sửa (P58); chưa chạy dependency check, rà chéo vòng 2, lifecycle, variant |
 
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 4.3 | Mục Đo máy trên trang test, docs/THU-MAY-THAT.md, e2e do-may; đo máy dev 4 trình duyệt + giả lập máy yếu: Đọc, Nhìn quá 200 ms; P61, H4 | 969 + 16; e2e 32 qua | đo máy thật |
 | 2026-12-25 | 4.2 | CI GitHub Actions (check, build, Playwright, pytest + PostgreSQL); Playwright 1.66.1, 7 test × 4 trình duyệt; trang test kiểm máy khi mở, phát .wasm ở /tfjs-wasm/; P60 | 935 + 16 qua; e2e 28 qua | CI lần đầu |
 | 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P59 | 959 + 16 qua; bấm tay đạt; sau khi merge main (P57, P58 của Huy, 2D.4 thành P59): 969 + 16 | 2F |
 | 2026-12-25 | 1.7 | Bấm thử trang test bằng Chrome headless (CDP): 5 mục chạy được, module giả trọn vòng, Kết thúc rồi mở lại trống; 0 lỗi console, 0 request ngoài | 935 + 16 qua (không đổi) | đỡ 2F/4.x |

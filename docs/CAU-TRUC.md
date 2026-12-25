@@ -16,6 +16,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── KE-HOACH.md                  việc cần làm, chi tiết
 │   ├── PHAN-CONG.xlsx               chia 43 việc cho 2 người, ước tính ngày công
 │   ├── threat-model.md              mô hình mối đe dọa, review-code đọc khi soi bảo mật
+│   ├── THU-MAY-THAT.md              cách đo máy thật và kết quả (4.3, P61)
 │   ├── QUYET-DINH.md                điều đã chốt, thắng BA khi khác nhau
 │   ├── DAC-TA-NHIN-DOC.md           đặc tả Nhìn và Đọc làm lại (Q6)
 │   └── ba/                          BA gốc tách theo mục, không sửa
@@ -83,6 +84,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
+│   ├── src/do-may.ts                mục Đo máy (4.3, P61): mỗi chức năng một lần, thời gian và khung đứng lâu nhất
 │   ├── eslint.config.js             cấm innerHTML, chỉ import thư viện qua cửa chung (P1)
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
 │   │                                file .wasm của TF.js ở /tfjs-wasm/ (P60), proxy /api/luu-bai tới backend gắn khóa API
