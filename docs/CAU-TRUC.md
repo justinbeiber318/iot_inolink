@@ -70,7 +70,7 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   │   ├── luu_tru/                 __init__.py (interface KhoFile, KhoDuAn), file_dia.py, postgres.py (P14)
 │   │   └── cau_hinh.py              đọc biến môi trường, giới hạn chung với thư viện
 │   ├── tests/                       du_lieu/ (file .hlm do thư viện tạo), test_*.py
-│   ├── requirements.txt, requirements-dev.txt, pyproject.toml
+│   ├── requirements.txt, requirements-dev.txt, constraints.txt (khóa đủ gói), pyproject.toml, Dockerfile, .dockerignore
 │   └── .env.example
 │
 ├── web-test/                        trang test tạm, không chứa logic nghiệp vụ, không đưa lên bản thật, không có lệnh build
@@ -86,8 +86,9 @@ Phần tài liệu, `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (vi
 │   ├── vite.config.ts               dùng thẳng thu-vien/src qua alias, cổng 5173, phát public-models/ ở /mo-hinh-nen/ (P53),
 │   │                                proxy /api/luu-bai tới backend gắn khóa API phía Node (P56), cấu hình Vitest
 │   └── tests/quy-tac-eslint.test.ts kiểm luật I4, P1
-├── public-models/                   YAMNet, MobileNet do server mình phát
 ├── public-models/                   YAMNet, MobileNet do server mình phát (README: nguồn, giấy phép, mã băm)
+├── may-chu/                         cụm máy chủ (P57): docker-compose.yml, nginx/templates/default.conf.template,
+│                                    .env.example, tao-chung-chi-thu.sh, kiem-tra-cum.sh, web-mau/; .env và chung-chi/ không commit
 │   ├── mobilenet-v2-1.0-224/        model.json + 3 file .bin (Git LFS)
 │   └── yamnet-v1/                   model.json + 4 file .bin (Git LFS)
 └── tools/doi-chieu/                 script Python so với scikit-learn (cay_quyet_dinh.py, chia_nhom.py), requirements.txt, .venv không commit

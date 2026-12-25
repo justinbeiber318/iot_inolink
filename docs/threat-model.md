@@ -77,6 +77,7 @@ Học sinh thường dùng chung máy ở phòng tin học. `web-test/`, `tools/
   - I15 Mọi câu lệnh PostgreSQL dùng tham số, không ghép chuỗi từ request. Enforced: `backend/app/luu_tru/postgres.py`; test `backend/tests/test_postgres.py`.
   - I8 Tên file trên đĩa do server sinh, không lấy từ request; kho file chỉ nhận tên đúng mẫu server sinh. Enforced: `backend/app/luu_tru/file_dia.py`.
   - I9 Dung lượng tải lên bị chặn trong lúc nhận, không phải sau khi đã nhận hết. Enforced: `backend/app/api/du_an.py` (`doc_than`); file .hlm kiểm lại trong bộ nhớ theo P10, P27 ở `backend/app/kiem_tra_hlm.py`.
+  - I16 Nginx gắn khóa API cho `/api/luu-bai/` (P56, P57), nên mã bài một mình mở được bài: access log không ghi đường dẫn, error log phần lưu bài chỉ ghi mức crit; giới hạn 50 MB, mỗi địa chỉ 30 lần ghi mỗi phút (dồn 40) và 40 kết nối; backend từ chối ghi khi đĩa sắp đầy (507); backend và PostgreSQL không mở cổng ra ngoài. Enforced: `may-chu/nginx/templates/default.conf.template`, `may-chu/docker-compose.yml`; kiểm bằng `may-chu/kiem-tra-cum.sh`.
 - sinks: ghi, đọc, xóa file trên đĩa, câu lệnh PostgreSQL
 
 ### S5 Mô hình nền và thư viện ngoài

@@ -22,3 +22,16 @@ def test_thieu_bien_moi_truong_thi_bao_ten_bien(monkeypatch: pytest.MonkeyPatch)
         monkeypatch.delenv(ten, raising=False)
     with pytest.raises(RuntimeError, match="HLM_API_KEY"):
         doc_cau_hinh()
+
+
+def test_cho_trong_toi_thieu_doc_tu_bien_moi_truong(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HLM_API_KEY", "k" * 40)
+    monkeypatch.setenv("HLM_DATABASE_URL", "postgresql://x")
+    monkeypatch.setenv("HLM_THU_MUC_FILE", "du-lieu")
+    monkeypatch.delenv("HLM_CHO_TRONG_TOI_THIEU_MB", raising=False)
+    assert doc_cau_hinh().cho_trong_toi_thieu == 1024 * 1024 * 1024
+    monkeypatch.setenv("HLM_CHO_TRONG_TOI_THIEU_MB", "5")
+    assert doc_cau_hinh().cho_trong_toi_thieu == 5 * 1024 * 1024
+    monkeypatch.setenv("HLM_CHO_TRONG_TOI_THIEU_MB", "-1")
+    with pytest.raises(RuntimeError):
+        doc_cau_hinh()

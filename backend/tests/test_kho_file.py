@@ -37,3 +37,20 @@ def test_ghi_hong_giua_chung_khong_de_tep_tam(tmp_path: Path, monkeypatch: pytes
     with pytest.raises(OSError):
         kho.ghi(tao_ten_tep(), b"abc")
     assert list((tmp_path / "hlm").iterdir()) == []
+
+
+def test_a4_dia_sap_day_thi_khong_ghi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import shutil
+    from collections import namedtuple
+
+    from app.luu_tru.file_dia import HetChoLuu
+
+    DungLuong = namedtuple("DungLuong", "total used free")
+    kho = KhoFileDia(tmp_path / "hlm", cho_trong_toi_thieu=1000)
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: DungLuong(10_000, 9_000, 1002))
+    with pytest.raises(HetChoLuu):
+        kho.ghi(tao_ten_tep(), b"abc")
+    assert list((tmp_path / "hlm").iterdir()) == []
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: DungLuong(10_000, 5_000, 5_000))
+    kho.ghi(tao_ten_tep(), b"abc")
+    assert len(list((tmp_path / "hlm").iterdir())) == 1

@@ -50,4 +50,5 @@ def tao_app(cau_hinh: CauHinh, kho_du_an: KhoDuAn, kho_file: KhoFile) -> FastAPI
 
 def tao_app_tu_moi_truong() -> FastAPI:
     cau_hinh = doc_cau_hinh()
-    return tao_app(cau_hinh, KhoDuAnPostgres(cau_hinh.database_url), KhoFileDia(cau_hinh.thu_muc_file))
+    kho_file = KhoFileDia(cau_hinh.thu_muc_file, cau_hinh.cho_trong_toi_thieu)
+    return tao_app(cau_hinh, KhoDuAnPostgres(cau_hinh.database_url), kho_file)

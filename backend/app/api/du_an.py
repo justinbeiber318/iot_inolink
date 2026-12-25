@@ -17,7 +17,7 @@ from app.api.loi import LoiApi, khong_co_bai
 from app.cau_hinh import DUNG_LUONG_NEN_TOI_DA, CauHinh
 from app.kiem_tra_hlm import LoiHlm, ThongTinHlm, kiem_tra_hlm
 from app.luu_tru import KhoDuAn, KhoFile
-from app.luu_tru.file_dia import tao_ten_tep
+from app.luu_tru.file_dia import HetChoLuu, tao_ten_tep
 
 _log = logging.getLogger(__name__)
 _MA_HOP_LE = re.compile(r"^[A-Za-z0-9_-]{32}$")
@@ -59,6 +59,12 @@ def tao_router(cau_hinh: CauHinh, kho_du_an: KhoDuAn, kho_file: KhoFile) -> APIR
         except LoiHlm as e:
             raise LoiApi(413 if e.ma == "BR-X05" else 422, e.ma, e.thong_bao) from e
 
+    async def ghi_tep(ten_tep: str, du_lieu: bytes) -> None:
+        try:
+            await run_in_threadpool(kho_file.ghi, ten_tep, du_lieu)
+        except HetChoLuu as e:
+            raise LoiApi(507, "UC-S1", "Máy chủ lưu bài đã đầy, hãy báo thầy cô.") from e
+
     async def xoa_tep(ten_tep: str) -> None:
         # Thông tin bài đã đổi rồi; xóa tệp hỏng (ví dụ Windows khóa tệp đang được đọc) thì không làm
         # hỏng yêu cầu, chỉ ghi tên tệp do server sinh (không có dữ liệu học sinh) để dọn sau.
@@ -75,7 +81,7 @@ def tao_router(cau_hinh: CauHinh, kho_du_an: KhoDuAn, kho_file: KhoFile) -> APIR
         du_lieu = await doc_than(request)
         tt = await kiem_file(du_lieu)
         ma, ten_tep = tao_ma_bai(), tao_ten_tep()
-        await run_in_threadpool(kho_file.ghi, ten_tep, du_lieu)
+        await ghi_tep(ten_tep, du_lieu)
         try:
             await run_in_threadpool(kho_du_an.tao, ma, tt.chuc_nang, tt.phien_ban, ten_tep, len(du_lieu))
         except BaseException:
@@ -94,7 +100,7 @@ def tao_router(cau_hinh: CauHinh, kho_du_an: KhoDuAn, kho_file: KhoFile) -> APIR
         if tt.chuc_nang != cu.chuc_nang:
             raise LoiApi(409, "UC-S1", "File này thuộc chức năng khác với bài đang lưu, không ghi đè được.")
         ten_moi = tao_ten_tep()
-        await run_in_threadpool(kho_file.ghi, ten_moi, du_lieu)
+        await ghi_tep(ten_moi, du_lieu)
         try:
             ten_cu = await run_in_threadpool(kho_du_an.cap_nhat, ma, tt.chuc_nang, tt.phien_ban, ten_moi, len(du_lieu))
         except BaseException:

@@ -1,0 +1,64 @@
+# Cụm máy chủ (3.3, P57): PostgreSQL, backend lưu bài, Nginx (HTTPS, mô hình nền, proxy lưu bài gắn khóa API).
+# Chạy ở thư mục may-chu: docker compose --env-file .env up -d --build
+name: huan-luyen-may
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: hlm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD}
+      POSTGRES_DB: hlm
+    volumes:
+      - pg-du-lieu:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hlm -d hlm"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    # Không mở cổng ra máy: chỉ backend trong cụm gọi được.
+
+  backend:
+    build: ../backend
+    environment:
+      HLM_API_KEY: ${HLM_API_KEY:?Thiếu HLM_API_KEY}
+      HLM_DATABASE_URL: postgresql://hlm:${POSTGRES_PASSWORD}@postgres:5432/hlm
+      HLM_THU_MUC_FILE: /du-lieu/hlm
+      # Còn ít hơn chừng này MB trống trên đĩa thì không nhận bài mới (507), tránh đầy đĩa (A4).
+      HLM_CHO_TRONG_TOI_THIEU_MB: ${HLM_CHO_TRONG_TOI_THIEU_MB:-1024}
+    volumes:
+      - hlm-du-lieu:/du-lieu
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    # Không mở cổng ra máy: chỉ Nginx gọi tới, và Nginx gắn khóa API.
+
+  nginx:
+    image: nginx:1.30-alpine
+    environment:
+      HLM_API_KEY: ${HLM_API_KEY:?Thiếu HLM_API_KEY}
+      HLM_CONG_HTTPS: ${HLM_CONG_HTTPS:-443}
+      # Chỉ thay biến HLM_ trong mẫu cấu hình, không đụng biến của Nginx như $host.
+      NGINX_ENVSUBST_FILTER: ^HLM_
+    ports:
+      - "${HLM_DIA_CHI:-127.0.0.1}:${HLM_CONG_HTTP:-80}:80"
+      - "${HLM_DIA_CHI:-127.0.0.1}:${HLM_CONG_HTTPS:-443}:443"
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro
+      - ${HLM_THU_MUC_CHUNG_CHI:-./chung-chi}:/etc/nginx/chung-chi:ro
+      - ../public-models:/usr/share/nginx/mo-hinh-nen:ro
+      - ${HLM_THU_MUC_WEB:-./web-mau}:/usr/share/nginx/html:ro
+    depends_on:
+      # Dựng lại backend thì Nginx khởi động lại theo, để tra lại địa chỉ mới của backend (không trả 502).
+      backend:
+        condition: service_started
+        restart: true
+    restart: unless-stopped
+
+volumes:
+  pg-du-lieu:
+  hlm-du-lieu:
