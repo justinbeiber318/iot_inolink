@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CAU_HINH } from '../../../src/chung/cau-hinh.js';
 import { LoiHuanLuyenMay } from '../../../src/chung/loi.js';
 import type { AmNhieuKenh } from '../../../src/modules/nghe/tep-am.js';
-import { ghiMauAm, nhanNhieuTepAm, nhanTepAm, type MoiTruongAm } from '../../../src/modules/nghe/thu-am.js';
+import { ghiMauAm, loiMicro, nhanNhieuTepAm, nhanTepAm, type MoiTruongAm } from '../../../src/modules/nghe/thu-am.js';
 import { songSin, taoWav, tepCo } from './am-mau.js';
 
 const TAN_SO = CAU_HINH.nghe.tanSoLayMau;
@@ -78,6 +78,7 @@ const mp3 = (): Uint8Array<ArrayBuffer> => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('nhanTepAm: file tải lên thành các mẫu 1 giây (UC-N2, BR-N04, BR-N05)', () => {
@@ -387,5 +388,51 @@ describe('ghiMauAm: ghi 1 giây từ micro (UC-N2, BR-N04, BR-N05)', () => {
       expect((loi as LoiHuanLuyenMay).thongBao).toContain('Micro này không dùng được');
       expect(gia.dong).toHaveBeenCalledTimes(1);
     }
+  });
+});
+
+describe('loiMicro: bị từ chối quyền hay không có micro vẫn dùng được bằng cách tải file (luồng 3a)', () => {
+  const coMicro = (): void => {
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: () => Promise.resolve() } });
+  };
+
+  it('UC-N2, luồng 3a: từ chối quyền thì chỉ cách cấp lại quyền micro và nhắc tải file', () => {
+    coMicro();
+    for (const ten of ['NotAllowedError', 'PermissionDeniedError']) {
+      const loi = loiMicro(new DOMException('Permission denied by user', ten));
+      expect(loi.ma).toBe('UC-N2');
+      expect(loi.thongBao).toMatch(/ổ khóa/);
+      expect(loi.thongBao).toMatch(/Micro/);
+      expect(loi.thongBao).toMatch(/tải file âm thanh lên/);
+    }
+  });
+
+  it('UC-N2: trang bị chặn theo chính sách thì không chỉ bấm ổ khóa, bảo báo thầy cô', () => {
+    coMicro();
+    const loi = loiMicro(new DOMException('x', 'SecurityError'));
+    expect(loi.ma).toBe('UC-N2');
+    expect(loi.thongBao).not.toMatch(/ổ khóa/);
+    expect(loi.thongBao).toMatch(/báo thầy cô/);
+    expect(loi.thongBao).toMatch(/tải file âm thanh lên/);
+  });
+
+  it('UC-N2: không có micro, micro bận, lỗi lạ đều có câu riêng, không chép lời lỗi gốc', () => {
+    coMicro();
+    expect(loiMicro(new DOMException('x', 'NotFoundError')).thongBao).toMatch(/Không tìm thấy micro/);
+    expect(loiMicro(new DOMException('x', 'OverconstrainedError')).thongBao).toMatch(/Không tìm thấy micro/);
+    expect(loiMicro(new DOMException('x', 'NotReadableError')).thongBao).toMatch(/ứng dụng khác/);
+    const la = loiMicro(new Error('chi tiết nội bộ của trình duyệt'));
+    expect(la.ma).toBe('UC-N2');
+    expect(la.thongBao).not.toContain('chi tiết nội bộ');
+    expect(la.thongBao).toMatch(/tải file âm thanh lên/);
+    expect(loiMicro(null).ma).toBe('UC-N2');
+  });
+
+  it('NFR-08: trang không có HTTPS (không có mediaDevices) thì báo cần https, vẫn tải file được', () => {
+    vi.stubGlobal('navigator', {});
+    const loi = loiMicro(new TypeError("Cannot read properties of undefined (reading 'getUserMedia')"));
+    expect(loi.ma).toBe('NFR-08');
+    expect(loi.thongBao).toMatch(/https/);
+    expect(loi.thongBao).toMatch(/tải file âm thanh lên/);
   });
 });

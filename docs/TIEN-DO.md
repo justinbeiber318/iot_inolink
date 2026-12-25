@@ -4,9 +4,9 @@
 
 ## Đang ở đâu
 
-- **Việc đang làm:** chưa có
+- **Việc đang làm:** 2F.2 (Hoàng): code, test, review xong, Chờ kiểm tay (micro thật, từ chối quyền micro)
 - **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4, 2F.1 xong (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.2 CI, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
-- **Bước tiếp theo:** Hoàng làm 2F.2: lớp và mẫu, lớp "Tiếng ồn nền" không xóa được (BR-N01 đến N03), từ chối micro (luồng 3a, như `loiCamera` P52), dùng `nhanNhieuTepAm`, `ghiMauAm` của 2F.1 (P61). Còn chờ chủ dự án chốt rủi ro file nén dài cố ý (P61: chấp nhận, chỉ nhận WAV, hay đếm thời lượng). Huy đã xong mọi việc phần B, có thể đỡ 2F hoặc 4.x. Xong 2F, 4.2, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
+- **Bước tiếp theo:** anh Hoàng kiểm tay 2F.2 ở trang test mục Nghe; đạt thì ghi Xong. Sau đó 2F.3: YAMNet `yamnet-v1` rút đặc trưng mỗi mẫu một lần (như `ml/dac-trung.ts` P53), bộ phân loại chung, chạy trên 3 backend. Còn chờ chủ dự án chốt rủi ro file nén dài cố ý (P61). Huy có thể đỡ 2F hoặc 4.x. Xong 2F, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md`
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -101,7 +101,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | Mã | Việc | Trạng thái | Ngày xong | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 2F.1 | Thu âm, đổi về 16 kHz mono, cắt mẫu 1 giây | Xong | 2026-12-25 | P61. Bấm tay đạt (micro, nhiều file, file hỏng, ngắn, dài, lọc tiếng cao). `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts`; trang test mục Nghe. Chưa kiểm: micro thật, giải mã MP3/M4A/OGG, AudioWorklet và đường lùi ScriptProcessor, Safari. Còn rủi ro file nén dài cố ý (P61, chờ chốt) |
-| 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Chưa | |  |
+| 2F.2 | Quản lý lớp và mẫu, xử lý từ chối micro | Chờ kiểm tay | 2026-12-25 | P62. `modules/nghe/du-lieu.ts`, `loiMicro` trong `thu-am.ts`; trang test mục Nghe theo lớp. Chưa kiểm: từ chối quyền micro trên trình duyệt thật, trang không có https, Safari |
 | 2F.3 | YAMNet và bộ phân loại, chạy được trên cả 3 backend | Chưa | |  |
 | 2F.4 | Nghe thử liên tục, ngưỡng tin cậy, 10 phút không rò bộ nhớ | Chưa | |  |
 | 2F.5 | Xuất/nhập (BR-N07) và nghiệm thu mục 6.4 | Chưa | |  |
@@ -130,6 +130,7 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | 2F.2 | (Hoàng) lớp và mẫu Nghe, lớp Tiếng ồn nền không xóa, không đổi tên (BR-N01), kiểm BR-N02, N03, loiMicro (luồng 3a); review subagent: 3 gợi ý đã sửa; P62 | 1053 + 16 qua | kiểm tay 2F.2 |
 | 2026-12-25 | 2F.1 | (Hoàng) nhận file âm thanh (WAV đọc bằng TS), về 16 kHz một kênh bằng bộ lọc tự viết, cắt mẫu P11, ghi 1 giây từ micro; review subagent: WAV data 0, mở micro treo; P61 | 1029 + 16 qua; bấm tay đạt; sau khi merge main (4.2 dùng P60, 2F.1 thành P61) | 2F.2 |
 | 2026-12-25 | 4.2 | CI GitHub Actions (check, build, Playwright, pytest + PostgreSQL); Playwright 1.66.1, 7 test × 4 trình duyệt; trang test kiểm máy khi mở, phát .wasm ở /tfjs-wasm/; P60 | 935 + 16 qua; e2e 28 qua | CI lần đầu |
 | 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P59 | 959 + 16 qua; bấm tay đạt; sau khi merge main (P57, P58 của Huy, 2D.4 thành P59): 969 + 16 | 2F |

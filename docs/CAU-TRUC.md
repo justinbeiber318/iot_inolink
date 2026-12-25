@@ -1,6 +1,6 @@
 # Cấu trúc thư mục
 
-Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3), `module.ts`, `luu-tam.ts` (việc 2D.4), `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts` (việc 2F.1) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
+Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `thu-vien/` (việc 1.1), `chung/hlm/` (việc 1.4), `chung/doc-bang.ts`, `modules/du-doan/kiem-tra-bang.ts` và `index.ts` (việc 2B.2), `modules/du-doan/cay-quyet-dinh.ts`, `modules/du-doan/danh-gia.ts` (việc 2B.3), `ve-cay.ts` và `du-doan-moi.ts` (việc 2B.4), `module.ts` (việc 2B.5), `modules/chia-nhom/` chuẩn hóa, K-means, PCA, silhouette (việc 2E.1), `chia-nhom/du-lieu.ts` và `chung/doc-so.ts` (việc 2E.2, phần bảng số), `chia-nhom/chia.ts`, `nhom.ts` (việc 2E.3), `chia-nhom/module.ts` (việc 2E.4), `tests/du-lieu/doi-chieu-cay.json` và `tools/doi-chieu/` (việc 2B.1), `chung/luu-tru/` (việc 1.5), `web-test/` (việc 1.7), `ml/bo-phan-loai.ts` (việc 2C.3), `chung/anh.ts` và `chung/nhan-anh.ts` (việc 2D.1), `ml/dac-trung.ts` (việc 2D.2), `modules/nhin/du-lieu.ts`, `nhin-thu.ts` (việc 2D.3), `module.ts`, `luu-tam.ts` (việc 2D.4), `modules/nghe/tep-am.ts`, `cat-mau.ts`, `thu-am.ts` (việc 2F.1), `du-lieu.ts` (việc 2F.2) đã có thật. Phần còn lại là dự kiến, làm tới việc nào thì tạo file của việc đó. Gốc repo là npm workspaces (P22): `package.json` gốc khai `thu-vien` và `web-test`.
 
 ```
 <gốc repo>/
@@ -40,7 +40,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   │   │   ├── du-doan/             kiem-tra-bang.ts (chọn cột, ô lỗi), cay-quyet-dinh.ts, danh-gia.ts (độ chính xác, bảng nhầm lẫn, độ quan trọng), ve-cay.ts (cây để vẽ), du-doan-moi.ts (kiểm dòng mới, dự đoán), module.ts (khuôn, xuất nhập), index.ts
 │   │   │   ├── chia-nhom/           du-lieu.ts (bảng số), chuan-hoa.ts, k-means.ts, pca.ts, silhouette.ts,
 │   │   │   │                        chia.ts (chia từng phần, gợi ý K, cả ảnh qua MobileNet), nhom.ts (tên nhóm, mẫu mới, ảnh mới), module.ts (khuôn, xuất nhập bảng và ảnh), index.ts
-│   │   │   ├── nghe/                tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, P61), index.ts
+│   │   │   ├── nghe/                du-lieu.ts (lớp và mẫu, lớp nền, P62), tep-am.ts (nhận dạng file, đọc WAV), cat-mau.ts (về 16 kHz một kênh, cắt mẫu 1 giây, sóng âm), thu-am.ts (file và micro, P61), index.ts
 │   │   │   ├── nhin/                du-lieu.ts (lớp, ảnh, kiểm tra), nhin-thu.ts (huấn luyện, nhìn thử, vòng webcam), module.ts (khuôn, xuất nhập kèm tiền xử lý), luu-tam.ts (tự lưu ảnh vào kho trên máy), index.ts
 │   │   │   └── doc/                 tach-tu.ts, tu-dien.ts, du-lieu.ts (lớp, câu, kiểm tra, nhập file), doc-thu.ts (huấn luyện, đọc thử, từ dựa vào), module.ts (khuôn, xuất nhập), index.ts
 │   │   └── chung/
@@ -80,7 +80,7 @@ Phần tài liệu (có `docs/RA-SOAT-NFR.md`, việc 4.4), `.claude/`, khung `t
 │   ├── src/kieu.css                 kiểu cho dễ nhìn (người dùng yêu cầu), không cầu kỳ
 │   ├── src/tu-choi.ts               bàn cờ dạng lưới bấm được, biểu đồ điểm, chạy thử có hoạt ảnh
 │   ├── src/doc.ts                   Đọc: thêm lớp và câu, nhập câu từ Excel/CSV, kiểm tra dữ liệu, huấn luyện, đọc thử, xuất nhập .hlm
-│   ├── src/nghe.ts                  Nghe: bật micro, ghi mẫu 1 giây, tải nhiều file, hình sóng và nghe lại mẫu 16 kHz (2F.1)
+│   ├── src/nghe.ts                  Nghe: bật micro, lớp và mẫu (lớp nền), ghi 1 giây hay 8 mẫu liền, tải file vào lớp, hình sóng, nghe lại, kiểm tra dữ liệu (2F.1, 2F.2)
 │   ├── src/main.ts                  nối nút với hàm của thư viện
 │   ├── src/giao-dien.ts             dựng phần tử, chữ qua textContent/createTextNode, thuộc tính qua setAttribute (I4)
 │   ├── src/module-gia.ts            module giả chạy trọn vòng, bỏ khi có module thật
