@@ -91,7 +91,12 @@ async function moGoi(goi: GoiMoHinh): Promise<MoHinhNhin> {
   }
   if (goi.tep[TEN_TEP] === undefined) throw loiThieuTienXuLy();
   const tho = docJson(goi.tep[TEN_TEP]);
-  if (typeof tho === 'object' && tho !== null && !Array.isArray(tho) && !('tienXuLy' in tho)) throw loiThieuTienXuLy();
+  if (typeof tho === 'object' && tho !== null && !Array.isArray(tho)) {
+    // Thiếu cả mục hay thiếu một thông số (file bản cũ) đều là thiếu tiền xử lý (BR-X02), không phải file hỏng.
+    const txl: unknown = 'tienXuLy' in tho ? tho.tienXuLy : undefined;
+    const thieu = typeof txl !== 'object' || txl === null || Object.keys(TIEN_XU_LY_ANH).some((k) => !(k in txl));
+    if (thieu) throw loiThieuTienXuLy();
+  }
   const doc = schemaGoi.safeParse(tho);
   if (!doc.success) throw loiGoi();
   const d = doc.data;

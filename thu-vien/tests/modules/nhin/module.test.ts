@@ -183,6 +183,15 @@ describe('BR-X02, BR-X06: mở gói không đáng tin', () => {
     const khong = docJson(goiChuan.tep['nhin.json']);
     delete khong['tienXuLy'];
     expect((await loiCua(moduleNhin.moGoiMoHinh(voiNhin(goiChuan, () => khong)))).ma).toBe('BR-X02');
+    for (const k of Object.keys(TIEN_XU_LY_ANH)) {
+      const thieuMot = voiNhin(goiChuan, (d) => {
+        const txl = { ...(d['tienXuLy'] as Record<string, unknown>) };
+        delete txl[k];
+        return { ...d, tienXuLy: txl };
+      });
+      expect((await loiCua(moduleNhin.moGoiMoHinh(thieuMot))).ma, k).toBe('BR-X02');
+    }
+    expect((await loiCua(moduleNhin.moGoiMoHinh(voiNhin(goiChuan, (d) => ({ ...d, tienXuLy: null }))))).ma).toBe('BR-X02');
   });
 
   it('BR-X02: tiền xử lý khác bản đang chạy (cỡ ảnh, cách cắt, nền, đổi điểm ảnh, số đặc trưng) thì từ chối', async () => {

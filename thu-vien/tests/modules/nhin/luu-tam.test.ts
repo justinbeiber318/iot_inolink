@@ -184,6 +184,59 @@ describe('H.4: tải lại trang giữa chừng không mất ảnh đã chụp',
     expect(await soAnhTrongKho(kho)).toBe(6);
   });
 
+  it('cùng bộ tự lưu qua một lần Bắt đầu mới hay Kết thúc: ghi lại đủ ảnh, không trỏ tới ảnh đã bị xóa', async () => {
+    const kho = await khoNhin();
+    const bo = taoBoTuLuuNhin(kho);
+    let d = duLieuBaLop(2);
+    await bo.luu(d);
+    await kho.batDauMoi('nhin');
+    d = themAnh(d, 0, [anhMau(0, 60)]);
+    await bo.luu(d);
+    let ket = await taoBoTuLuuNhin(await taiLai(kho)).khoiPhuc();
+    expect(ket.soAnhHong).toBe(0);
+    expect(tomTat(ket.duLieu)).toEqual(tomTat(d));
+
+    const kho2 = await may.mo();
+    await kho2.tiepTuc();
+    const bo2 = taoBoTuLuuNhin(kho2);
+    await bo2.luu(d);
+    await kho2.ketThuc();
+    expect((await loiCua(bo2.luu(d))).ma).toBe('BR-S05');
+    await kho2.batDauMoi('nhin');
+    await bo2.luu(d);
+    ket = await taoBoTuLuuNhin(await taiLai(kho2)).khoiPhuc();
+    expect(ket.soAnhHong).toBe(0);
+    expect(tomTat(ket.duLieu)).toEqual(tomTat(d));
+  });
+
+  it('khôi phục rồi lưu tiếp trên cùng bộ sau khi danh sách hỏng: ghi lại ảnh đã bị dọn', async () => {
+    const kho = await khoNhin();
+    const bo = taoBoTuLuuNhin(kho);
+    const d = duLieuBaLop(1);
+    await bo.luu(d);
+    await kho.ghi(KHOA_LOP_NHIN, 'hỏng');
+    expect((await bo.khoiPhuc()).duLieu).toEqual([]);
+    await bo.luu(d);
+    const ket = await taoBoTuLuuNhin(await taiLai(kho)).khoiPhuc();
+    expect(ket.soAnhHong).toBe(0);
+    expect(tomTat(ket.duLieu)).toEqual(tomTat(d));
+  });
+
+  it('ảnh là một khúc của bộ đệm lớn hơn: chỉ ghi đúng phần của ảnh, không ghi cả bộ đệm', async () => {
+    const kho = await khoNhin();
+    const goc = anhMau(1, 9).diem;
+    const lon = new Uint8Array(goc.length + 100);
+    lon.set(goc, 50);
+    let d = themLopAnh([], 'Khúc');
+    d = themAnh(d, 0, [{ canh: 224, diem: lon.subarray(50, 50 + goc.length) }]);
+    await taoBoTuLuuNhin(kho).luu(d);
+    const ket = await taoBoTuLuuNhin(await taiLai(kho)).khoiPhuc();
+    expect(ket.soAnhHong).toBe(0);
+    const diem = ket.duLieu[0]?.anh[0]?.diem;
+    expect(diem).toEqual(goc);
+    expect(diem?.buffer.byteLength).toBe(goc.length);
+  });
+
   it('BR-S03: Kết thúc thì không còn ảnh nào trên máy', async () => {
     const kho = await khoNhin();
     await taoBoTuLuuNhin(kho).luu(duLieuBaLop(2));

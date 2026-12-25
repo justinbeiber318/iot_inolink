@@ -64,8 +64,16 @@ export function taoBoTuLuuNhin(kho: KhoBai): BoTuLuuNhin {
   let hangDoi: Promise<void> = Promise.resolve();
   let banCho: DuLieuNhin | undefined;
 
+  /** Mã ảnh đang thật sự có trên máy. Kho có thể đã bị xóa (Bắt đầu mới, Kết thúc) mà bộ này không biết. */
+  async function maTrenMay(): Promise<Set<string>> {
+    const cacKhoa = await kho.cacKhoa();
+    return new Set(cacKhoa.filter((k) => k.startsWith(TIEN_TO_ANH_NHIN)).map((k) => k.slice(TIEN_TO_ANH_NHIN.length)));
+  }
+
   async function ghiBan(d: DuLieuNhin): Promise<void> {
     kiemKhoNhin(kho);
+    const coTrenMay = await maTrenMay();
+    for (const ma of [...daCo]) if (!coTrenMay.has(ma)) daCo.delete(ma);
     const danhSach = {
       phienBan: PHIEN_BAN,
       lop: d.map((lop) => ({
@@ -100,8 +108,7 @@ export function taoBoTuLuuNhin(kho: KhoBai): BoTuLuuNhin {
 
   async function docLai(): Promise<KetQuaKhoiPhucNhin> {
     kiemKhoNhin(kho);
-    const cacKhoa = await kho.cacKhoa();
-    const coTrenMay = new Set(cacKhoa.filter((k) => k.startsWith(TIEN_TO_ANH_NHIN)).map((k) => k.slice(TIEN_TO_ANH_NHIN.length)));
+    const coTrenMay = await maTrenMay();
     const doc = schemaDanhSach.safeParse(await kho.doc(KHOA_LOP_NHIN));
     let duLieu: DuLieuNhin = [];
     let soAnhHong = 0;
@@ -146,8 +153,9 @@ export function taoBoTuLuuNhin(kho: KhoBai): BoTuLuuNhin {
         try {
           await ghiBan(ban);
         } catch (loi) {
-          // Ghi hỏng: giữ bản này cho lần gọi sau (nếu chưa có bản mới hơn).
-          banCho ??= ban;
+          // Ghi hỏng: giữ bản này cho lần gọi sau (nếu chưa có bản mới hơn). Bài đã Kết thúc hay đổi bài
+          // (BR-S05) thì không giữ ảnh trong bộ nhớ nữa: ghi lại cũng không được.
+          if (!(loi instanceof LoiHuanLuyenMay && loi.ma === 'BR-S05')) banCho ??= ban;
           throw loi;
         }
       });

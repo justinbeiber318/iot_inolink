@@ -63,6 +63,8 @@ let nhinLienTuc: NhinThuLienTuc | undefined;
 const hatGiong = taoHatGiong();
 /** Có khi học sinh bấm Bắt đầu bài mới hay Lấy lại ảnh (2D.4): mỗi thay đổi lớp, ảnh đều tự lưu. */
 let boLuu: BoTuLuuNhin | undefined;
+/** Lần tự lưu gần nhất (không bao giờ bị từ chối). Đổi bộ tự lưu thì chờ lần này xong, để hai bộ không ghi chồng. */
+let dangLuu: Promise<void> = Promise.resolve();
 let ketNoi: KetNoiKho | undefined;
 
 function ghiTrangThaiLuu(chu: string): void {
@@ -77,7 +79,7 @@ function datDuLieu(moi: DuLieuNhin): void {
   if (bo === undefined) return;
   const soAnh = moi.reduce((n, l) => n + l.anh.length, 0);
   ghiTrangThaiLuu('Đang lưu…');
-  bo.luu(moi).then(
+  dangLuu = bo.luu(moi).then(
     () => {
       if (boLuu === bo) ghiTrangThaiLuu(`Đã lưu trên máy: ${moi.length} lớp, ${soAnh} ảnh`);
       ketNoi?.capNhatNhan();
@@ -519,6 +521,8 @@ export function khoiTaoNhin(ketNoiKho: KetNoiKho): void {
   // ---------- 2D.4: tự lưu ảnh trên máy, xuất, nhập ----------
   khiBam('nhin-bat-dau-luu', kqLop, async () => {
     const lan = lanXoa;
+    boLuu = undefined;
+    await dangLuu;
     const kho = await ketNoiKho.moKhoNeuChua();
     await kho.batDauMoi('nhin');
     if (lan !== lanXoa) return 'Đã Kết thúc trong lúc mở kho: không tự lưu';
@@ -530,6 +534,8 @@ export function khoiTaoNhin(ketNoiKho: KetNoiKho): void {
 
   khiBam('nhin-lay-lai', kqLop, async () => {
     const lan = lanXoa;
+    boLuu = undefined;
+    await dangLuu;
     const kho = await ketNoiKho.moKhoNeuChua();
     if (kho.tinhTrang().loai === 'co-bai-cu') await kho.tiepTuc();
     const bo = taoBoTuLuuNhin(kho);
