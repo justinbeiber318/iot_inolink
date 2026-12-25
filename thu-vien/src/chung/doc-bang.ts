@@ -54,7 +54,13 @@ export async function docBang(duLieu: Uint8Array, tenTep: string, ma: MaLoiBang 
   if (duLieu.length === 0) throw loiBang('File trống, chưa có số liệu.');
 
   let chuCsv: string | undefined;
-  if (duoi === 'csv') chuCsv = giaiMaUtf8(duLieu, loiBang);
+  if (duoi === 'csv') {
+    chuCsv = giaiMaUtf8(duLieu, loiBang);
+    // SheetJS đoán định dạng từ mấy byte đầu, kể cả với chữ: "PK\x03\x04" là đọc như zip, bỏ qua kiemTraGiaiNen.
+    if (laDauNhiPhan(chuCsv)) {
+      throw loiBang('File .csv này không phải bảng chữ: nội dung giống một loại file khác (file nén, file Excel cũ). Hãy mở file bằng Excel rồi lưu lại dạng CSV.');
+    }
+  }
   if (duoi === 'xlsx') {
     if (!batDauBang(duLieu, [0x50, 0x4b, 0x03, 0x04])) throw loiBang(FILE_HONG);
     kiemTraGiaiNen(duLieu, loiBang);
@@ -151,6 +157,19 @@ function giaiMaUtf8(duLieu: Uint8Array, loiBang: LoiBang): string {
  * thật, cộng dồn mọi tệp (kể cả nhiều mục trỏ cùng một chỗ); quá giới hạn thì dừng ngay (P29).
  * SheetJS còn cấp bộ nhớ trước theo kích thước khai báo, nên khai quá giới hạn hay dùng ZIP64 cũng bị chặn.
  */
+/**
+ * Bốn byte đầu (UTF-8, như SheetJS đổi chữ về byte) mà SheetJS coi là định dạng nhị phân chứ không phải chữ:
+ * zip, BIFF, Lotus, DBF, ký tự điều khiển (xem `readSync` của xlsx). Các đường đó không qua kiemTraGiaiNen.
+ */
+function laDauNhiPhan(chu: string): boolean {
+  const [b0 = 0, b1 = 0, b2 = 0, b3 = 0] = new TextEncoder().encode(chu.slice(0, 4));
+  if (b0 < 0x09 || b0 === 0x0b || b0 === 0x0c || (b0 >= 0x0e && b0 < 0x20) || b0 === 0xff) return true;
+  if (b0 === 0x09 && b1 <= 0x08) return true;
+  if (b0 === 0x50 && b1 === 0x4b && b2 < 0x09 && b3 < 0x09) return true;
+  // DBF của SheetJS: byte đầu là phiên bản ('0', '1' nằm trong danh sách) và hai byte sau nhỏ.
+  return (b0 === 0x30 || b0 === 0x31) && b2 <= 12 && b3 <= 31;
+}
+
 function kiemTraGiaiNen(duLieu: Uint8Array, loiBang: LoiBang): void {
   const xem = new DataView(duLieu.buffer, duLieu.byteOffset, duLieu.byteLength);
   const u16 = (o: number) => xem.getUint16(o, true);
@@ -171,8 +190,12 @@ function kiemTraGiaiNen(duLieu: Uint8Array, loiBang: LoiBang): void {
 
   let viTriMuc = u32(cuoi + 16);
   let tong = 0;
+  // Chặn cả công giải nén, không chỉ số byte ra: mỗi tệp chỉ giải nén trong đúng phần nén mục lục khai,
+  // hai mục không được trỏ chung hay chồng vùng (nhiều mục trỏ một chỗ làm giải nén lại cùng dữ liệu mãi).
+  const vungNen: [number, number][] = [];
   for (let n = 0; n < soMuc; n++) {
     if (viTriMuc + 46 > duLieu.length) throw hong();
+    const nenKhai = u32(viTriMuc + 20);
     const daiTen = u16(viTriMuc + 28);
     const daiThem = u16(viTriMuc + 30);
     const viTriTep = u32(viTriMuc + 42);
@@ -186,14 +209,21 @@ function kiemTraGiaiNen(duLieu: Uint8Array, loiBang: LoiBang): void {
     coZip64(viTriTep + 30 + u16(viTriTep + 26), u16(viTriTep + 28));
     if (u16(viTriTep + 8) !== 8) continue; // không nén: không phình ra được, SheetJS tự báo kiểu lạ
     const batDau = viTriTep + 30 + u16(viTriTep + 26) + u16(viTriTep + 28);
-    if (batDau > duLieu.length) throw hong();
-    tong += demGiaiNen(duLieu.subarray(batDau), GIOI_HAN.dungLuongGiaiNenToiDa - tong, hong);
+    const ketThuc = batDau + nenKhai;
+    if (ketThuc > duLieu.length) throw hong();
+    vungNen.push([batDau, ketThuc]);
+    tong += demGiaiNen(duLieu.subarray(batDau, ketThuc), GIOI_HAN.dungLuongGiaiNenToiDa - tong, hong);
     if (tong > GIOI_HAN.dungLuongGiaiNenToiDa) throw quaLon();
   }
+  vungNen.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < vungNen.length; i++) if ((vungNen[i]?.[0] ?? 0) < (vungNen[i - 1]?.[1] ?? 0)) throw hong();
 }
 
 
-/** Giải nén thử một luồng deflate, chỉ đếm byte; vượt `conLai` thì dừng. Luồng hỏng thì báo file hỏng. */
+/**
+ * Giải nén thử một luồng deflate, chỉ đếm byte; vượt `conLai` thì dừng. Luồng hỏng, hoặc không kết thúc trong
+ * phần nén đã khai, thì báo file hỏng.
+ */
 function demGiaiNen(nen: Uint8Array, conLai: number, hong: () => LoiHuanLuyenMay): number {
   let dem = 0;
   let xong = false;
@@ -208,6 +238,8 @@ function demGiaiNen(nen: Uint8Array, conLai: number, hong: () => LoiHuanLuyenMay
   } catch {
     throw hong();
   }
+  // Không có test riêng: SheetJS cũng từ chối file như vậy. Giữ để chặn ngay ở đây, phòng SheetJS đọc luồng tới cuối.
+  if (!xong && dem <= conLai) throw hong();
   return dem;
 }
 

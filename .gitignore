@@ -42,3 +42,7 @@ Thumbs.db
 # Backend: mật khẩu PostgreSQL chỉ dùng cho test, dữ liệu bài khi chạy thử
 backend/.mat-khau-pg-test
 backend/du-lieu/
+
+# Cụm máy chủ: biến môi trường thật, chứng chỉ HTTPS
+may-chu/.env
+may-chu/chung-chi/

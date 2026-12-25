@@ -1,0 +1,80 @@
+# Nginx của cụm (3.3, P57). Biến ${HLM_...} được thay lúc khởi động (envsubst của image nginx).
+
+# Không ghi đường dẫn vào log: mã bài nằm trong đường dẫn và là chìa khóa mở bài (P47).
+# access_log đặt trong từng server: đặt ở đây không đè được log "main" (có đường dẫn) của nginx.conf mặc định.
+log_format khong_duong_dan '$remote_addr [$time_local] $request_method $status $body_bytes_sent';
+server_tokens off;
+
+# Giới hạn theo địa chỉ, chống làm đầy đĩa hay quá tải (A4). Ghi (lưu mới, ghi đè) chặt hơn đọc: mỗi địa chỉ
+# 30 lần ghi mỗi phút, dồn tối đa 40, đủ cho một lớp khoảng 40 em dùng chung một địa chỉ của trường (NAT) cùng
+# bấm lưu; lớp đông hơn thì vài em phải bấm lại sau ít giây (429). Backend còn chặn khi đĩa sắp đầy (507).
+map $request_method $dia_chi_ghi {
+    POST    $binary_remote_addr;
+    PUT     $binary_remote_addr;
+    default "";
+}
+limit_req_zone $binary_remote_addr zone=luu_bai:10m rate=10r/s;
+limit_req_zone $dia_chi_ghi zone=ghi_bai:10m rate=30r/m;
+limit_conn_zone $binary_remote_addr zone=ket_noi:10m;
+
+server {
+    listen 80;
+    server_name _;
+    access_log /var/log/nginx/access.log khong_duong_dan;
+    # NFR-08: mọi trang chạy trên HTTPS (camera, micro chỉ chạy trên HTTPS).
+    location / {
+        return 301 https://$host:${HLM_CONG_HTTPS}$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name _;
+    access_log /var/log/nginx/access.log khong_duong_dan;
+
+    ssl_certificate /etc/nginx/chung-chi/cert.pem;
+    ssl_certificate_key /etc/nginx/chung-chi/key.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # Bản build của web thật (có file .wasm của TF.js, cùng gốc với trang).
+    root /usr/share/nginx/html;
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Mô hình nền (NFR-11, P36): chỉ đúng dạng /<thư mục mô hình>/<tên>.json|.bin như server Vite của trang test;
+    # không liệt kê thư mục, không phát README hay tệp khác. Thư viện kiểm số byte và SHA-256 từng file.
+    location /mo-hinh-nen/ {
+        return 404;
+    }
+    location ~ ^/mo-hinh-nen/((mobilenet-v2-1\.0-224|yamnet-v1)/[A-Za-z0-9_-]+\.(json|bin))$ {
+        alias /usr/share/nginx/mo-hinh-nen/$1;
+        expires 1d;
+    }
+
+    # Lưu bài (P56): trình duyệt gọi cùng gốc, Nginx gắn khóa API rồi chuyển tới backend.
+    location /api/luu-bai/ {
+        # Error log mức thường ghi cả dòng yêu cầu (có mã bài) khi backend lỗi; ở đây chỉ ghi lỗi nghiêm trọng (P47).
+        error_log /var/log/nginx/error.log crit;
+        limit_req zone=luu_bai burst=40 nodelay;
+        limit_req zone=ghi_bai burst=40 nodelay;
+        limit_req_status 429;
+        limit_conn ket_noi 40;
+        limit_conn_status 429;
+        client_max_body_size 50m;
+        # Không gom cả file rồi mới gửi: backend tự chặn 50 MB trong lúc nhận (I9).
+        proxy_request_buffering off;
+        proxy_set_header X-API-Key "${HLM_API_KEY}";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header Host $host;
+        proxy_pass http://backend:8000/;
+        proxy_redirect off;
+    }
+}

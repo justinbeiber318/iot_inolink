@@ -1,6 +1,6 @@
 /**
  * Tự lưu lớp và ảnh của Dạy máy nhìn vào kho bài trên máy (`chung/luu-tru`, NFR-06), để tải lại trang
- * giữa chừng không mất ảnh đã chụp (H.4, P57). Ảnh chỉ nằm trên máy này (BR-H06), Kết thúc thì xóa sạch
+ * giữa chừng không mất ảnh đã chụp (H.4, P59). Ảnh chỉ nằm trên máy này (BR-H06), Kết thúc thì xóa sạch
  * (BR-S03, kho tự làm).
  *
  * Mỗi ảnh một mục `nhin/anh/<mã>`, danh sách lớp một mục `nhin/lop`. Lần lưu sau chỉ ghi ảnh mới và

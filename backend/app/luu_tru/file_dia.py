@@ -3,9 +3,14 @@
 import os
 import re
 import secrets
+import shutil
 from pathlib import Path
 
 _TEN_HOP_LE = re.compile(r"^[0-9a-f]{32}\.hlm$")
+
+
+class HetChoLuu(OSError):
+    """Đĩa sắp đầy: không nhận thêm bài (A4, P57)."""
 
 
 def tao_ten_tep() -> str:
@@ -13,7 +18,8 @@ def tao_ten_tep() -> str:
 
 
 class KhoFileDia:
-    def __init__(self, thu_muc: Path) -> None:
+    def __init__(self, thu_muc: Path, cho_trong_toi_thieu: int = 0) -> None:
+        self._cho_trong_toi_thieu = cho_trong_toi_thieu
         self._thu_muc = thu_muc.resolve()
         self._thu_muc.mkdir(parents=True, exist_ok=True)
 
@@ -24,6 +30,8 @@ class KhoFileDia:
 
     def ghi(self, ten: str, du_lieu: bytes) -> None:
         dich = self._duong_dan(ten)
+        if shutil.disk_usage(self._thu_muc).free - len(du_lieu) < self._cho_trong_toi_thieu:
+            raise HetChoLuu("Đĩa sắp đầy.")
         tam = dich.with_suffix(".tam")
         # Ghi ra tệp tạm rồi đổi tên: máy tắt ngang không để lại file .hlm nửa vời.
         try:

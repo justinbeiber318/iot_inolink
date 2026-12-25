@@ -3,7 +3,7 @@
  * `weights.bin` của bộ phân loại, `nhin.json` mang tên lớp và thông số tiền xử lý ảnh (cỡ, cách cắt,
  * nền ảnh trong suốt, cách đổi điểm ảnh, số đặc trưng) để máy khác chạy ra đúng kết quả (BR-X02).
  * Không kèm MobileNet (BR-X01), không kèm ảnh của học sinh (BR-H06). Mở gói thì kiểm chặt bằng Zod
- * trước khi tạo tensor (BR-X06, P57).
+ * trước khi tạo tensor (BR-X06, P59).
  */
 import { z } from 'zod';
 import { CAU_HINH } from '../../chung/cau-hinh.js';

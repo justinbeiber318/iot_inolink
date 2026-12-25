@@ -28,6 +28,8 @@ MO_HINH_NEN: dict[str, tuple[str | None, ...]] = {
 }
 
 DO_DAI_KHOA_TOI_THIEU = 32
+# Còn ít hơn chừng này chỗ trống trên đĩa thì không nhận bài mới (A4, P57). Đổi bằng HLM_CHO_TRONG_TOI_THIEU_MB.
+CHO_TRONG_TOI_THIEU_MAC_DINH = 1024 * MB
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,7 @@ class CauHinh:
     khoa_api: str
     database_url: str
     thu_muc_file: Path
+    cho_trong_toi_thieu: int = CHO_TRONG_TOI_THIEU_MAC_DINH
 
     def __post_init__(self) -> None:
         if len(self.khoa_api) < DO_DAI_KHOA_TOI_THIEU:
@@ -49,8 +52,12 @@ def doc_cau_hinh() -> CauHinh:
     thieu = [ten for ten in ("HLM_API_KEY", "HLM_DATABASE_URL", "HLM_THU_MUC_FILE") if not os.environ.get(ten)]
     if thieu:
         raise RuntimeError("Thiếu biến môi trường: " + ", ".join(thieu))
+    cho_trong = os.environ.get("HLM_CHO_TRONG_TOI_THIEU_MB")
+    if cho_trong is not None and not cho_trong.isdigit():
+        raise RuntimeError("HLM_CHO_TRONG_TOI_THIEU_MB phải là số nguyên MB.")
     return CauHinh(
         khoa_api=os.environ["HLM_API_KEY"],
         database_url=os.environ["HLM_DATABASE_URL"],
         thu_muc_file=Path(os.environ["HLM_THU_MUC_FILE"]),
+        cho_trong_toi_thieu=CHO_TRONG_TOI_THIEU_MAC_DINH if cho_trong is None else int(cho_trong) * MB,
     )

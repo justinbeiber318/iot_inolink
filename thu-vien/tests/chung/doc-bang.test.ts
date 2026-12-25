@@ -164,6 +164,54 @@ describe('UC-D1 luồng 1a: file không đọc được hoặc quá giới hạn
     });
   });
 
+  it.each([
+    ['zip', 'PK\u0003\u0004abcdef'],
+    ['ký tự điều khiển (DBF)', '\u0003abc,def'],
+    ['BIFF', '\t\u0004abc'],
+    ['DBF bắt đầu bằng 1', '1\t\t\t'],
+  ])('4.5: file .csv có dấu đầu của định dạng %s thì từ chối, không đưa SheetJS đọc như file nhị phân', async (_ten, chu) => {
+    await expect(docBang(csv(chu), 'bang.csv')).rejects.toMatchObject({
+      ma: 'UC-D1',
+      thongBao: expect.stringMatching(/không phải bảng chữ/) as unknown,
+    });
+  });
+
+  it('4.5: file .csv bắt đầu bằng cột "ID" hay "PK" bình thường vẫn đọc được', async () => {
+    expect((await docBang(csv('ID,Tên\n1,An\n'), 'a.csv')).tenCot).toEqual(['ID', 'Tên']);
+    expect((await docBang(csv('PKG,Tên\n1,An\n'), 'a.csv')).tenCot).toEqual(['PKG', 'Tên']);
+  });
+
+  it('4.5: nhiều mục trong mục lục trỏ chung một tệp thì từ chối, không giải nén lại cùng dữ liệu mãi', async () => {
+    const goc = zipSync({ 'a.xml': new TextEncoder().encode('x'.repeat(1000)) }, { level: 9 });
+    const v = new DataView(goc.buffer, goc.byteOffset, goc.byteLength);
+    let eocd = goc.length - 22;
+    while (v.getUint32(eocd, true) !== 0x06054b50) eocd--;
+    const viTriMuc = v.getUint32(eocd + 16, true);
+    const daiMuc = v.getUint32(eocd + 12, true);
+    const muc = goc.slice(viTriMuc, viTriMuc + daiMuc);
+    const soLan = 50;
+    const ra = new Uint8Array(viTriMuc + daiMuc * soLan + 22);
+    ra.set(goc.subarray(0, viTriMuc), 0);
+    for (let i = 0; i < soLan; i++) ra.set(muc, viTriMuc + i * daiMuc);
+    const vr = new DataView(ra.buffer);
+    const cuoi = viTriMuc + daiMuc * soLan;
+    ra.set(goc.subarray(eocd, eocd + 22), cuoi);
+    vr.setUint16(cuoi + 8, soLan, true);
+    vr.setUint16(cuoi + 10, soLan, true);
+    vr.setUint32(cuoi + 12, daiMuc * soLan, true);
+    await expect(docBang(ra, 'trung.xlsx')).rejects.toMatchObject({ ma: 'UC-D1' });
+  });
+
+  it('4.5: luồng nén chạy quá phần nén mục lục khai thì từ chối', async () => {
+    const goc = zipSync({ 'a.xml': new TextEncoder().encode('xin chào '.repeat(500)) }, { level: 9 });
+    const v = new DataView(goc.buffer, goc.byteOffset, goc.byteLength);
+    let eocd = goc.length - 22;
+    while (v.getUint32(eocd, true) !== 0x06054b50) eocd--;
+    const viTriMuc = v.getUint32(eocd + 16, true);
+    v.setUint32(viTriMuc + 20, 3, true); // khai phần nén chỉ 3 byte
+    await expect(docBang(goc, 'cut.xlsx')).rejects.toMatchObject({ ma: 'UC-D1' });
+  });
+
   it('file .xlsx là zip: chặn zip bomb trước khi đưa cho SheetJS', async () => {
     const bom = zipSync({ '[Content_Types].xml': new Uint8Array(10), 'xl/worksheets/sheet1.xml': new Uint8Array(60 * MB) }, { level: 9 });
     expect(bom.length).toBeLessThan(MB);

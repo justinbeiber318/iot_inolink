@@ -201,3 +201,12 @@ def test_xoa_tep_hong_sau_khi_da_xoa_bai_van_tra_thanh_cong(client: TestClient, 
     assert kho_du_an.bai == {}
     # Log chỉ có tên tệp server sinh, không có đường dẫn máy chủ.
     assert ten in caplog.text and str(thu_muc_file) not in caplog.text
+
+
+def test_a4_dia_day_thi_507_khong_luu_gi(thu_muc_file: Path, kho_du_an: KhoDuAnBoNho, khoa: dict[str, str]) -> None:
+    cau_hinh = CauHinh(khoa_api=KHOA, database_url="khong-dung", thu_muc_file=thu_muc_file)
+    app = tao_app(cau_hinh, kho_du_an, KhoFileDia(thu_muc_file, cho_trong_toi_thieu=10**18))
+    tl = TestClient(app).post("/v1/projects", content=mau("du-doan.hlm"), headers=khoa)
+    assert tl.status_code == 507
+    assert tl.json() == {"ma": "UC-S1", "thongBao": "Máy chủ lưu bài đã đầy, hãy báo thầy cô."}
+    assert kho_du_an.bai == {} and cac_tep(thu_muc_file) == []

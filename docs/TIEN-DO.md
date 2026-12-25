@@ -5,8 +5,8 @@
 ## Đang ở đâu
 
 - **Việc đang làm:** chưa có
-- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, 3.1, 3.2 xong (Huy). 1.7 vẫn Chờ kiểm tay
-- **Bước tiếp theo:** Huy làm 3.3 Docker (cả PostgreSQL), Nginx phát mô hình nền và proxy `/api/luu-bai` gắn khóa API (như proxy Vite, P56), tắt access log có mã bài (P47), HTTPS (NFR-08). Hoàng làm việc kế tiếp theo PHAN-CONG (2F Nghe: thu âm 16 kHz, YAMNet `yamnet-v1`, dùng lại `ml/bo-phan-loai.ts` và khuôn `moduleNhin` P57 cho xuất/nhập, tự lưu mẫu như `modules/nhin/luu-tam.ts`).
+- **Làm tới bước:** 1.2, 1.3, 1.6, 2C Đọc xong 5/5, 2D Nhìn xong 4/4 (Hoàng). 2A xong 4/4, 2B Dự đoán xong 5/5, 2E Chia nhóm xong 4/4, giai đoạn 3 backend xong 3/3, 4.4 rà NFR, 4.5 rà bảo mật xong (Huy). 1.7 trang test đã bấm thử xong
+- **Bước tiếp theo:** Hoàng làm 2F Nghe theo PHAN-CONG: thu âm 16 kHz, YAMNet `yamnet-v1`, dùng lại `ml/bo-phan-loai.ts` và khuôn `moduleNhin` P59 cho xuất/nhập, tự lưu mẫu như `luu-tam.ts`. Huy đã xong mọi việc phần B, có thể đỡ 2F hoặc 4.x. Xong 2F, 4.2, 4.3 thì rà lại các NFR còn mở trong `docs/RA-SOAT-NFR.md` (2D.4 đã xong)
 - **Đang vướng:** không
 - **Ai làm gì:** Hoàng là Người A, Huy là Người B. Phân công ở `docs/PHAN-CONG.xlsx`
 - **Code đang dở, test đang đỏ:** không
@@ -16,16 +16,16 @@
 | Phần | Xong |
 | --- | --- |
 | Giai đoạn 0. Khảo sát | 1/1 |
-| Giai đoạn 1. Nền móng của thư viện | 6/7 |
+| Giai đoạn 1. Nền móng của thư viện | 7/7 |
 | 2A. Tự chơi | 4/4 |
 | 2B. Dự đoán | 5/5 |
 | 2C. Đọc | 5/5 |
 | 2D. Nhìn | 4/4 |
 | 2E. Chia nhóm | 4/4 |
 | 2F. Nghe | 0/5 |
-| Giai đoạn 3. Backend Python | 2/3 |
-| Giai đoạn 4. Bàn giao | 0/5 |
-| **Tổng** | **31/43** |
+| Giai đoạn 3. Backend Python | 3/3 |
+| Giai đoạn 4. Bàn giao | 2/5 |
+| **Tổng** | **35/43** |
 
 ## Từng việc
 
@@ -47,7 +47,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 1.4 | Đọc và ghi file `.hlm` | Xong | 2026-12-22 | P27; BR-X02 giao cho module (2B.5, 2C.5, 2D.4, 2E.4, 2F.5) |
 | 1.5 | Tự lưu IndexedDB, vùng khách, trạng thái đã xuất, `ketThuc()` | Xong | 2026-12-22 | P6, P7, P30. BR-S04 (câu nhắc trong hộp thoại xuất) và hộp thoại BR-S02, beforeunload thuộc giao diện. Chưa thử IndexedDB thật trên trình duyệt |
 | 1.6 | Chạy nền không đơ trang, tiến độ, dừng | Xong | 2026-12-23 | Hoàng. P39. Chưa kiểm: bấm tay trên trình duyệt thật (ô "Thử không đơ trang" ở trang Module giả), tab chạy nền, máy yếu |
-| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Chờ kiểm tay | | Code, test, review xong. Cần chạy `npm run dev`, mở http://localhost:5173, bấm qua 5 mục (nhất là mục 5: module giả chạy trọn vòng) trên Chrome |
+| 1.7 | Trang test tạm: chọn chức năng, xem dữ liệu vào ra, xuất/nhập | Xong | 2026-12-25 | Bấm bằng Chrome headless qua CDP: kho, .hlm, bảng và cây, module giả trọn vòng (dừng, xuất, nhập, Kết thúc rồi mở lại trống), việc nặng; 0 lỗi console, 0 request ra ngoài. Chưa kiểm: Edge, Firefox, chuột tay |
 
 ### 2A. Tự chơi
 
@@ -85,7 +85,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 2D.1 | Nhận ảnh từ file và webcam, cắt vuông 224×224 | Xong | 2026-12-24 | P52. `chung/anh.ts`, `chung/nhan-anh.ts` (dùng chung Chia nhóm). Anh Hoàng bấm tay trên Chrome/Edge đạt hết (JPEG, PNG, WebP, file lỗi, ảnh xoay, webcam, từ chối camera vẫn tải ảnh). Chưa kiểm: Firefox, Safari, máy yếu |
 | 2D.2 | MobileNet rút đặc trưng, dùng chung với Chia nhóm | Xong | 2026-12-24 | P53. `ml/dac-trung.ts` `rutDacTrungAnh` (mỗi ảnh một lần, lô 4, quên khi Kết thúc). Test chạy MobileNet thật trên WASM; anh Hoàng bấm tay trên trang test đạt. Chưa kiểm: GPU thật (WebGPU, WebGL), máy yếu |
 | 2D.3 | Quản lý lớp và ảnh, huấn luyện, nhìn thử 10 phút không rò bộ nhớ | Xong | 2026-12-24 | P54. `modules/nhin/du-lieu.ts`, `nhin-thu.ts`, `loiCamera`. Test 300 khung liên tục không tăng tensor (MobileNet thật, WASM); anh Hoàng bấm tay trên trang test đạt (học 100%, webcam 9,8 khung/giây). Chưa kiểm: GPU thật, camera thật chạy đủ 10 phút, Firefox, Safari, máy yếu |
-| 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Xong | 2026-12-25 | P57. `modules/nhin/module.ts` (`moduleNhin`), `luu-tam.ts` (tự lưu ảnh). Nghiệm thu H.4: 3 lớp × 8 ảnh học trên WASM (test), 300 khung không tăng tensor (test, thay 10 phút), từ chối camera vẫn tải ảnh (bấm tay 2D.1), xuất rồi nhập lệch ≤ 1 điểm (test, cùng máy), tải lại không mất ảnh (test IndexedDB giả). Anh Hoàng bấm tay đạt: tải lại trang lấy lại đủ ảnh, xuất rồi nhập ở trình duyệt khác, Kết thúc xóa sạch. Chưa kiểm: WebGPU, WebGL thật, camera thật 10 phút, máy yếu |
+| 2D.4 | Xuất/nhập (BR-H06) và nghiệm thu mục H.4 | Xong | 2026-12-25 | P59. `modules/nhin/module.ts` (`moduleNhin`), `luu-tam.ts` (tự lưu ảnh). Nghiệm thu H.4: 3 lớp × 8 ảnh học trên WASM (test), 300 khung không tăng tensor (test, thay 10 phút), từ chối camera vẫn tải ảnh (bấm tay 2D.1), xuất rồi nhập lệch ≤ 1 điểm (test, cùng máy), tải lại không mất ảnh (test IndexedDB giả). Anh Hoàng bấm tay đạt: tải lại trang lấy lại đủ ảnh, xuất rồi nhập ở trình duyệt khác, Kết thúc xóa sạch. Chưa kiểm: WebGPU, WebGL thật, camera thật 10 phút, máy yếu |
 
 ### 2E. Chia nhóm
 
@@ -112,7 +112,7 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | --- | --- | --- | --- | --- |
 | 3.1 | API lưu, mở, ghi đè, xóa file `.hlm`, khóa API chung, PostgreSQL | Xong | 2026-12-23 | P47; 91 test backend qua (có PostgreSQL 17 thật trong Docker). Chưa kiểm: chạy uvicorn thật sau Nginx (3.3), máy chủ Linux |
 | 3.2 | Nối thư viện với backend, thử trên trang test | Xong | 2026-12-24 | P56. Chạy thật: thư viện → proxy Vite → backend → PostgreSQL 17 (lưu, mở, ghi đè, xóa, file xấu). Chưa kiểm: bấm tay các nút trên trình duyệt thật |
-| 3.3 | Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS | Chưa | |  |
+| 3.3 | Docker (cả PostgreSQL), Nginx phát mô hình nền, HTTPS | Xong | 2026-12-25 | P57; cụm chạy thật trên máy, `kiem-tra-cum.sh` đạt 13/13 (chứng chỉ tự ký). Chưa kiểm: chứng chỉ thật, máy chủ Linux, sao lưu PostgreSQL và thư mục bài |
 
 ### Giai đoạn 4. Bàn giao
 
@@ -121,8 +121,8 @@ Trạng thái: **Chưa** · **Đang làm** · **Vướng** (ghi lý do) · **Ch�
 | 4.1 | Tài liệu dùng thư viện và API cho người làm web thật | Chưa | | Chờ H3 |
 | 4.2 | CI: test, lint, build. Playwright trên Chrome, Edge, Firefox, WebKit | Chưa | |  |
 | 4.3 | Thử máy thật: có GPU, không GPU, máy phòng tin học cũ | Chưa | | Chờ H4, người làm |
-| 4.4 | Rà lại mọi NFR ở BA mục 11 | Chưa | |  |
-| 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Chưa | | Tốn token, hỏi trước khi chạy (P31) |
+| 4.4 | Rà lại mọi NFR ở BA mục 11 | Xong | 2026-12-25 | `docs/RA-SOAT-NFR.md`: không mục Chưa đạt ở phần đã làm; rà lại khi xong 2F, 2D.4, 4.2, 4.3 (NFR-01, 03, 04, 06, 15) |
+| 4.5 | Rà bảo mật toàn bộ: cài lại security-audit, chạy full audit | Xong | 2026-12-25 | Phần lõi, 4 phát hiện (2 vừa, 2 thấp) đã sửa (P58); chưa chạy dependency check, rà chéo vòng 2, lifecycle, variant |
 
 ## Nhật ký
 
@@ -130,7 +130,11 @@ Mới nhất ở trên, mỗi phiên một dòng. Quá 15 dòng thì gộp các 
 
 | Ngày | Việc | Đã làm | Kết quả test | Để lại cho phiên sau |
 | --- | --- | --- | --- | --- |
-| 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P57 | 959 + 16 qua; bấm tay đạt | 2F |
+| 2026-12-25 | 2D.4 | (Hoàng) moduleNhin xuất/nhập kèm tiền xử lý (thiếu hay khác thì BR-X02), tự lưu ảnh vào kho trên máy, trang test Bước 0 và 4; review subagent: bộ tự lưu nhớ ảnh bài cũ; P59 | 959 + 16 qua; bấm tay đạt; sau khi merge main (P57, P58 của Huy, 2D.4 thành P59): 969 + 16 | 2F |
+| 2026-12-25 | 1.7 | Bấm thử trang test bằng Chrome headless (CDP): 5 mục chạy được, module giả trọn vòng, Kết thúc rồi mở lại trống; 0 lỗi console, 0 request ngoài | 935 + 16 qua (không đổi) | đỡ 2F/4.x |
+| 2026-12-25 | 4.5 | security-audit phần lõi: 4 phát hiện đã sửa (csv nhị phân, vùng nén chồng, tiepTuc quá hạn, nhóm dưới 3 mẫu không xuất); P58 | 935 + 16 qua | 1.7 kiểm tay |
+| 2026-12-25 | 4.4 | docs/RA-SOAT-NFR.md: 15 NFR, 11 Đạt, 1 Ngoài phạm vi (Sentry, P15), 3 Chưa kiểm được (trình duyệt, máy thật); không Chưa đạt | 925 + 16 qua; backend 94 | 4.5 |
+| 2026-12-25 | 3.3 | may-chu/: compose PostgreSQL + backend + Nginx 1.30 HTTPS, proxy gắn khóa, log không mã bài, giới hạn ghi, chặn đĩa đầy; kiem-tra-cum 13/13; P57 | backend 94 qua; thu-vien 925 + 16 (không đổi) | 4.4 |
 | 2026-12-24 | 3.2 | chung/luu-bai.ts (khách lưu bài không giữ khóa), proxy Vite gắn khóa phía Node, nút trên trang .hlm; chạy thật tới PostgreSQL; review sửa 2 lỗi; P56 | 925 + 16 qua | 3.3 |
 | 2026-12-24 | 2E.2 (ảnh) | chiaNhomAnh, goiYKAnh, xepAnhMoi qua MobileNet (P53), module loại anh, gói khai MobileNet; review subagent sửa 3 điểm; P55 | 903 + 16 qua | 3.2 |
 | 2026-12-24 | 2D.3 | (Hoàng) lớp và ảnh, `huanLuyenNhin`, `nhinThu` có ngưỡng, `batDauNhinThu` tối đa 10 khung/giây không chồng lượt; trang test 3 bước; bấm tay đạt; review subagent: khiLoi sau dung, lỗi lạ bỏ lượt mãi; P54 | 890 + 16 qua; bấm tay đạt | 2D.4 |

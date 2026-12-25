@@ -210,6 +210,20 @@ export const moduleChiaNhom: ModuleChucNang<DuLieuModuleChiaNhom, MoHinhChiaNhom
   },
 
   dongGoiMoHinh(moHinh) {
+    // NFR-09, BR-X03: tâm của nhóm chỉ có 1 hay 2 mẫu gần như chính là số liệu (hay đặc trưng ảnh) của các mẫu
+    // đó; xuất ra là lộ dữ liệu từng mẫu dù không chọn "Kèm dữ liệu mẫu". Mô hình mở từ file không còn nhãn,
+    // nó đã qua lần kiểm này khi xuất lần đầu.
+    const nhoNhat = CN.soMauMoiNhom;
+    const nhomIt = moHinh.tenNhom.findIndex((_, c) => moHinh.nhan.length > 0 && moHinh.nhan.filter((v) => v === c).length < nhoNhat);
+    if (nhomIt >= 0) {
+      const so = moHinh.nhan.filter((v) => v === nhomIt).length;
+      return Promise.reject(
+        new LoiHuanLuyenMay({
+          ma: 'NFR-09',
+          thongBao: `Nhóm "${moHinh.tenNhom[nhomIt] ?? ''}" chỉ có ${so} mẫu: xuất ra thì lộ đúng số liệu của mẫu đó. Hãy chia lại với K nhỏ hơn, hoặc thêm mẫu, rồi xuất.`,
+        }),
+      );
+    }
     const noiDung = {
       phienBan: PHIEN_BAN_GOI,
       loai: moHinh.loai,

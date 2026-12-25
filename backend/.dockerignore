@@ -1,0 +1,8 @@
+.venv
+tests
+**/__pycache__
+.pytest_cache
+.mat-khau-pg-test
+du-lieu
+.env
+.env.*
